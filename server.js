@@ -67,6 +67,12 @@ const bots = [
 
 let online = {}, ocupados = {}, mercadoDark = [], nextDadoId = 100;
 
+function regExtrato(p, tipo, valor, desc) {
+    if (!p.extrato) p.extrato = [];
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    p.extrato.unshift({ hora, tipo, valor, desc });
+    if (p.extrato.length > 25) p.extrato.pop();
+}
 function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
     const alvo = bancoDados[nickAlvo];
     if (!alvo) return;
@@ -133,7 +139,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v4.7'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v4.8'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
@@ -163,6 +169,9 @@ io.on('connection', (socket) => {
                 if (bancoDados[nome].decrypt === undefined) bancoDados[nome].decrypt = 0;
                 if (bancoDados[nome].ssd === undefined) bancoDados[nome].ssd = 0;
                 if (bancoDados[nome].monitor === undefined) bancoDados[nome].monitor = 0;
+                if (bancoDados[nome].ram === undefined) bancoDados[nome].ram = 0;
+                if (bancoDados[nome].bancoCofre === undefined) bancoDados[nome].bancoCofre = 0;
+                if (!bancoDados[nome].extrato) bancoDados[nome].extrato = [];
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
@@ -483,13 +492,40 @@ io.on('connection', (socket) => {
             const ranking = Object.values(bancoDados).sort((a, b) => b.nivel - a.nivel || b.dinheiro - a.dinheiro).slice(0, 5);
             socket.emit('msg', { texto: '--- TOP 5 HACKERS ---', cor: '#ffe033' });
             ranking.forEach((r, i) => socket.emit('msg', `#${i+1} ${r.clan ? '['+r.clan+'] ' : ''}${r.nome} | Nv.${r.nivel} | ${r.dinheiro} GC`));
-        } else if (acao === 'pix') {
-            const dest = partes[1], val = parseInt(partes[2]);
-            if (!dest || isNaN(val)) return socket.emit('msg', { texto: '[TUTORIAL PIX] Para enviar Ghost Coins a outro jogador, digite: pix NickDoJogador Quantidade (Ex: pix dom 500)', cor: '#29f6ff' }); if (!bancoDados[dest] || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Jogador não encontrado ou saldo de GC insuficiente.', cor: '#ff3b5c' });
-            p.dinheiro -= val; bancoDados[dest].dinheiro += val;
+                } else if (acao === 'depositar_banco') {
+            const val = parseInt(partes[1]);
+            if (isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Saldo insuficiente na carteira para depositar.', cor: '#ff3b5c' });
+            p.dinheiro -= val; p.bancoCofre = (p.bancoCofre || 0) + val;
+            regExtrato(p, "IN", val, "Depósito no Cofre Bancário");
             salvarBanco(); atualizarHud(socket);
-            socket.emit('msg', { texto: `[+] Enviado ${val} GC para ${dest}.`, cor: '#1aff5c' });
-                } else if (acao === 'loja') {
+            socket.emit('msg', { texto: `[GHOST BANK] Depositado ${val} GC no Cofre Protegido!`, cor: '#1aff5c' });
+        } else if (acao === 'sacar_banco') {
+            const val = parseInt(partes[1]);
+            if (isNaN(val) || val <= 0 || (p.bancoCofre || 0) < val) return socket.emit('msg', { texto: 'Saldo insuficiente no Cofre Bancário.', cor: '#ff3b5c' });
+            p.bancoCofre -= val; p.dinheiro += val;
+            regExtrato(p, "OUT", val, "Saque do Cofre Bancário");
+            salvarBanco(); atualizarHud(socket);
+            socket.emit('msg', { texto: `[GHOST BANK] Sacado ${val} GC para a carteira!`, cor: '#ffe033' });
+        } else if (acao === 'pix') {
+            const rawDest = (partes[1] || "").trim();
+            const val = parseInt(partes[2]);
+            if (!rawDest || isNaN(val)) return socket.emit('msg', { texto: 'Abra o 🏦 GHOST BANK no menu ☰ para transferir.', cor: '#29f6ff' });
+            let alvoObj = null;
+            if (rawDest.startsWith("#")) {
+                const idBusca = parseInt(rawDest.slice(1));
+                alvoObj = Object.values(bancoDados).find(u => u.id === idBusca);
+            } else {
+                const k = Object.keys(bancoDados).find(u => u.toLowerCase() === rawDest.toLowerCase());
+                if (k) alvoObj = bancoDados[k];
+            }
+            if (!alvoObj || alvoObj.nome === p.nome || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Destinatário inválido ou saldo insuficiente na carteira.', cor: '#ff3b5c' });
+            p.dinheiro -= val; alvoObj.dinheiro += val;
+            regExtrato(p, "OUT", val, `Transferência enviada para ${alvoObj.nome} (#${alvoObj.id})`);
+            regExtrato(alvoObj, "IN", val, `Transferência recebida de ${p.nome} (#${p.id})`);
+            notificarJogador(alvoObj.nome, `[GHOST BANK] Você recebeu +${val} GC de ${p.nome} (#${p.id})!`, '#1aff5c');
+            salvarBanco(); atualizarHud(socket);
+            socket.emit('msg', { texto: `[GHOST BANK] Transferido ${val} GC para ${alvoObj.nome} (#${alvoObj.id})!`, cor: '#1aff5c' });
+} else if (acao === 'loja') {
             socket.emit('msg', { texto: '=== HARDWARE ===', cor: '#ffe033' });
             socket.emit('msg', `CPU Nv.${p.cpu} (${p.cpu * 150} GC) [BUY:cpu] | Firewall Nv.${p.firewall} (${p.firewall * 150} GC) [BUY:firewall]`);
             socket.emit('msg', `VPN Nv.${p.vpn} (${(p.vpn + 1) * 200} GC) [BUY:vpn] | Mining Rig Nv.${p.rig || 0} (${((p.rig || 0) + 1) * 300} GC) [BUY:rig]`);
@@ -511,6 +547,7 @@ io.on('connection', (socket) => {
                 decrypt: ((p.decrypt || 0) + 1) * 350,
                 ssd: ((p.ssd || 0) + 1) * 320,
                 monitor: ((p.monitor || 0) + 1) * 280,
+                ram: ((p.ram || 0) + 1) * 340,
                 escudo: 350,
                 proxy: 120
             };
@@ -527,6 +564,7 @@ io.on('connection', (socket) => {
             else if (item === 'decrypt') { p.decrypt = (p.decrypt || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDecryptor Nv.${p.decrypt} (+${p.decrypt * 25}% lucro revenda)!`, cor: '#29f6ff' }); }
             else if (item === 'ssd') { p.ssd = (p.ssd || 0) + 1; socket.emit('msg', { texto: `[PERIFÉRICO] SSD NVMe Nv.${p.ssd} instalado (Tarefas mais rápidas)!`, cor: '#1aff5c' }); }
             else if (item === 'monitor') { p.monitor = (p.monitor || 0) + 1; socket.emit('msg', { texto: `[PERIFÉRICO] Monitor Ultrawide Nv.${p.monitor} (+${p.monitor * 15}% XP)!`, cor: '#1aff5c' }); }
+            else if (item === 'ram') { p.ram = (p.ram || 0) + 1; socket.emit('msg', { texto: `[HARDWARE] Memória RAM Nv.${p.ram} (+${p.ram * 15}% lucro em invasões)!`, cor: '#1aff5c' }); }
             else if (item === 'escudo') { p.escudoAte = Date.now() + (30 * 60 * 1000); socket.emit('msg', { texto: `[TÁTICO] Escudo Fantasma ativado por 30 minutos!`, cor: '#e099ff' }); }
             else if (item === 'proxy') { p.rastreamento = 0; p.ip = gerarIp(); socket.emit('msg', { texto: `[TÁTICO] Novo IP: ${p.ip} | Rastro zerado!`, cor: '#e099ff' }); }
             salvarBanco(); atualizarHud(socket);
@@ -587,7 +625,8 @@ io.on('connection', (socket) => {
                 delete ocupados[socket.id];
                 if (bot) {
                     const atkTotal = p.cpu + (p.bruteforce || 0); if (atkTotal >= bot.def) {
-                        let ganho = Math.floor(bot.recompensa * getBonusClan(p));
+                        const bonusRam = 1 + ((p.ram || 0) * 0.15);
+                        let ganho = Math.floor(bot.recompensa * getBonusClan(p) * bonusRam);
                         p.xp += Math.floor(bot.xp * (1 + ((p.monitor || 0) * 0.15)));
                         p.rastreamento += Math.max(8, (bot.def * 22) - (p.firewall * 5));
                         socket.emit('msg', `[SUCESSO] Invadiu ${bot.nome}! +${ganho} GC`);
