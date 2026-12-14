@@ -6,101 +6,149 @@
     <title>GHOST Terminal</title>
     <style>
         :root {
-            --bg-main: #030704; --bg-panel: #08120a; --neon-green: #00ff41;
-            --neon-dim: #008f24; --neon-cyan: #00f3ff; --neon-red: #ff2a4b;
-            --neon-gold: #ffd700; --neon-purple: #d580ff; --border-color: rgba(0, 255, 65, 0.35);
+            --bg-main: #040905; --bg-panel: #0a170d; --neon-green: #1aff5c;
+            --neon-dim: #0d9e36; --neon-cyan: #29f6ff; --neon-red: #ff3b5c;
+            --neon-gold: #ffe033; --neon-purple: #e099ff; --border-color: rgba(26, 255, 92, 0.45);
         }
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         html, body {
-            background-color: var(--bg-main);
-            background-image: radial-gradient(circle at 50% 30%, #091c0e 0%, #020503 100%);
-            color: var(--neon-green); font-family: 'Courier New', Courier, monospace;
-            margin: 0; padding: 0; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+            background-color: var(--bg-main); color: var(--neon-green);
+            font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
+            -webkit-font-smoothing: antialiased; margin: 0; padding: 0; height: 100dvh; overflow: hidden; overscroll-behavior: none;
         }
-        body::after {
+        body.crt-on::after {
             content: ""; position: fixed; inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
             background-size: 100% 3px; pointer-events: none; z-index: 999;
         }
-        #app { display: flex; flex-direction: column; height: 100%; padding: 8px 8px 36px 8px; gap: 6px; }
+        #app { display: flex; flex-direction: column; height: 100%; padding: 8px 8px 36px 8px; gap: 6px; position: relative; }
         #hud {
             background: var(--bg-panel); border: 1px solid var(--neon-green);
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.15); border-radius: 6px;
-            padding: 8px 10px; font-size: 12px; display: grid;
-            grid-template-columns: 1.3fr 1fr; gap: 5px; flex-shrink: 0;
+            border-radius: 6px; padding: 8px 10px; font-size: 13px;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
         }
-        .hud-item { display: flex; align-items: center; gap: 5px; font-weight: bold; }
-        .hud-right { justify-content: flex-end; text-align: right; }
-        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon-red); display: inline-block; }
+        .hud-info { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+        .hud-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-red); display: inline-block; margin-right: 5px; }
         .status-dot.online { background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green); }
-        #h-money { color: var(--neon-gold); text-shadow: 0 0 6px rgba(255, 215, 0, 0.35); }
+        #h-money { color: var(--neon-gold); }
         .trace-danger { color: var(--neon-red) !important; animation: pulse 0.8s infinite alternate; }
         @keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
-        #log {
-            flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.5; min-height: 0;
-            padding: 8px; background: rgba(2, 8, 4, 0.75); border: 1px solid var(--border-color); border-radius: 6px;
+        #btn-gear {
+            background: #102916; color: var(--neon-cyan); border: 1px solid var(--neon-cyan);
+            border-radius: 6px; width: 38px; height: 38px; font-size: 20px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .log-banner { color: var(--neon-cyan); border-bottom: 1px dashed rgba(0, 243, 255, 0.3); padding-bottom: 5px; margin-bottom: 6px; font-weight: bold; }
-        .log-line { margin-bottom: 4px; word-wrap: break-word; }
+        #btn-gear:active { background: var(--neon-cyan); color: #000; }
+        #log {
+            flex: 1; overflow-y: auto; font-size: 14px; line-height: 1.5; min-height: 0;
+            padding: 10px; background: #030804; border: 1px solid var(--border-color); border-radius: 6px;
+        }
+        .log-banner { color: var(--neon-cyan); border-bottom: 1px dashed rgba(41, 246, 255, 0.4); padding-bottom: 5px; margin-bottom: 6px; font-weight: 700; }
+        .log-line { margin-bottom: 5px; word-wrap: break-word; font-weight: 500; }
         .cli-link {
-            background: rgba(0, 243, 255, 0.16); border: 1px solid rgba(0, 243, 255, 0.55);
-            color: #fff; padding: 1px 5px; border-radius: 3px; font-weight: bold; cursor: pointer;
+            background: rgba(41, 246, 255, 0.2); border: 1px solid var(--neon-cyan);
+            color: #fff; padding: 1px 6px; border-radius: 4px; font-weight: 700; cursor: pointer;
         }
         .cli-link:active { background: var(--neon-cyan); color: #000; }
         #prog-box {
-            display: none; background: rgba(0, 25, 30, 0.9); border: 1px solid var(--neon-cyan);
-            border-radius: 5px; padding: 6px 8px; font-size: 11px; color: var(--neon-cyan); flex-shrink: 0;
+            display: none; background: #031e24; border: 1px solid var(--neon-cyan);
+            border-radius: 5px; padding: 6px 8px; font-size: 12px; color: var(--neon-cyan); flex-shrink: 0;
         }
-        .prog-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+        .prog-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
         .barra-bg { width: 100%; height: 6px; background: #021417; border-radius: 3px; overflow: hidden; }
         #barra { height: 100%; background: var(--neon-cyan); width: 0%; }
-        #atalhos { display: flex; gap: 6px; overflow-x: auto; padding: 3px 0; flex-shrink: 0; }
+        #atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex-shrink: 0; }
         .btn-cmd {
-            background: #0b1e0f; color: var(--neon-green); border: 1px solid var(--neon-dim);
-            padding: 7px 11px; font-family: inherit; font-size: 12px; font-weight: bold;
-            border-radius: 4px; white-space: nowrap;
+            background: #0d2412; color: #fff; border: 1px solid var(--neon-dim);
+            padding: 8px 4px; font-family: inherit; font-size: 13px; font-weight: 700;
+            border-radius: 5px; text-align: center;
         }
-        .btn-cmd:active { background: var(--neon-green); color: #030704; }
-        .btn-cmd.arg { border-color: rgba(0, 243, 255, 0.65); color: var(--neon-cyan); }
-        .btn-cmd.dark { border-color: rgba(213, 128, 255, 0.7); color: var(--neon-purple); }
-        .btn-cmd.clan { border-color: rgba(255, 215, 0, 0.7); color: var(--neon-gold); }
+        .btn-cmd:active { background: var(--neon-green); color: #000; }
+        .btn-cmd.dark { border-color: var(--neon-purple); color: var(--neon-purple); }
+        .btn-cmd.clan { border-color: var(--neon-gold); color: var(--neon-gold); }
         #input-line {
-            display: flex; align-items: center; background: #061008; border: 1px solid var(--neon-green);
+            display: flex; align-items: center; background: #061209; border: 1px solid var(--neon-green);
             border-radius: 5px; padding: 7px 10px; flex-shrink: 0; font-size: 15px;
         }
-        .prompt-symbol { color: var(--neon-cyan); font-weight: bold; }
-        #cmd-display { flex: 1; margin-left: 8px; color: #fff; min-height: 18px; word-break: break-all; font-weight: bold; }
+        .prompt-symbol { color: var(--neon-cyan); font-weight: 700; }
+        #cmd-display { flex: 1; margin-left: 8px; color: #fff; min-height: 18px; word-break: break-all; font-weight: 700; }
         .cursor { display: inline-block; width: 8px; height: 16px; background: var(--neon-green); vertical-align: middle; margin-left: 2px; animation: blink 0.9s infinite; }
         @keyframes blink { 50% { opacity: 0; } }
-        #teclado { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; flex-shrink: 0; }
+        #teclado { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
         .kb-row { display: flex; gap: 4px; justify-content: center; }
         .key {
-            flex: 1; background: #0d1f11; color: var(--neon-green); border: 1px solid #164a22;
-            border-bottom: 3px solid #06210c; padding: 10px 0; text-align: center;
-            font-size: 14px; font-weight: bold; border-radius: 5px;
+            flex: 1; background: #0f2614; color: #eaffef; border: 1px solid #1e632f;
+            border-bottom: 3px solid #07290f; padding: 10px 0; text-align: center;
+            font-size: 15px; font-weight: 700; border-radius: 5px;
         }
-        .key:active { transform: translateY(2px); background: var(--neon-green); color: #030704; }
+        .key:active { transform: translateY(2px); background: var(--neon-green); color: #000; }
         .key-wide { flex: 1.6; font-size: 12px; }
-        .key-clr { background: #240d11; color: #ff6b81; border-color: #5c1924; font-size: 12px; }
-        .key-enter { flex: 2; background: #003d11; color: #fff; border-color: var(--neon-green); font-size: 13px; }
+        .key-clr { background: #2b0f14; color: #ff8599; border-color: #6e1e2b; font-size: 12px; }
+        .key-enter { flex: 2; background: #004d16; color: #fff; border-color: var(--neon-green); font-size: 13px; }
+        /* Modal Menu & Configurações */
+        #modal-cfg {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+            z-index: 1000; padding: 14px; overflow-y: auto;
+        }
+        .modal-box {
+            background: #08140b; border: 1px solid var(--neon-cyan); border-radius: 8px;
+            padding: 14px; max-width: 440px; margin: 10px auto; display: flex; flex-direction: column; gap: 12px;
+        }
+        .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1a3d22; padding-bottom: 8px; }
+        .modal-title { color: var(--neon-cyan); font-size: 16px; font-weight: 700; }
+        .btn-close { background: #2b0f14; color: #ff8599; border: 1px solid #6e1e2b; padding: 5px 10px; border-radius: 4px; font-weight: 700; }
+        .sec-title { font-size: 12px; color: #8fb899; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+        .grid-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .btn-danger { background: #2e0b12; color: #ff4d6d; border: 1px solid #ff4d6d; }
     </style>
 </head>
-<body>
+<body class="crt-on">
     <div id="app">
         <div id="hud">
-            <div class="hud-item"><span id="status-dot" class="status-dot"></span><span id="h-user">OFFLINE</span></div>
-            <div id="h-money" class="hud-item hud-right">Nv.0 | 0 GC</div>
-            <div id="h-hw" class="hud-item">CPU:1 | FW:1 | VPN:0</div>
-            <div id="h-trace" class="hud-item hud-right">RASTRO: 0%</div>
+            <div class="hud-info">
+                <div class="hud-row">
+                    <div><span id="status-dot" class="status-dot"></span><span id="h-user">OFFLINE</span></div>
+                    <div id="h-money">Nv.0 | 0 GC</div>
+                </div>
+                <div class="hud-row" style="font-size:12px; color:#9ce8b0;">
+                    <div id="h-hw">CPU:1 | FW:1 | VPN:0</div>
+                    <div id="h-trace">RASTRO: 0%</div>
+                </div>
+            </div>
+            <button id="btn-gear" onclick="abrirMenu()">⚙</button>
         </div>
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v3.0 [GHOST COINS & DARKNET] ===</div></div>
+
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v3.1 [HD TERMINAL] ===</div></div>
+
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
             <div class="barra-bg"><div id="barra"></div></div>
         </div>
+
         <div id="atalhos"></div>
+
         <div id="input-line"><span class="prompt-symbol">root@ghost:~$</span><div id="cmd-display"><span id="texto-cmd"></span><span class="cursor"></span></div></div>
         <div id="teclado"></div>
+    </div>
+
+    <div id="modal-cfg">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span class="modal-title">⚙ CENTRAL & CONFIGURAÇÕES</span>
+                <button class="btn-close" onclick="fecharMenu()">FECHAR ✕</button>
+            </div>
+            <div id="menu-dinamico"></div>
+            <div>
+                <div class="sec-title">Preferências do Sistema</div>
+                <div class="grid-menu">
+                    <button class="btn-cmd" id="btn-vib" onclick="toggleVib()">Vibração: ON</button>
+                    <button class="btn-cmd" id="btn-crt" onclick="toggleCrt()">Filtro CRT: ON</button>
+                    <button class="btn-cmd" onclick="limparTela(); fecharMenu();">Limpar Tela</button>
+                    <button class="btn-cmd btn-danger" onclick="confirmarReset()">Resetar Conta</button>
+                </div>
+            </div>
+        </div>
     </div>
     <script src="/socket.io/socket.io.js"></script>
     <script>
@@ -112,7 +160,9 @@
         const textoCmd = document.getElementById('texto-cmd');
         const teclado = document.getElementById('teclado');
         const atalhos = document.getElementById('atalhos');
-        let buffer = '';
+        const modalCfg = document.getElementById('modal-cfg');
+        const menuDinamico = document.getElementById('menu-dinamico');
+        let buffer = '', vibOn = true, crtOn = true, playerAtual = null;
 
         const linhasTeclado = [
             ['1','2','3','4','5','6','7','8','9','0'],
@@ -132,49 +182,92 @@
                 if (tecla === 'ESPAÇO' || tecla === 'APAGAR') btn.classList.add('key-wide');
                 if (tecla === 'CLR') btn.classList.add('key-clr');
                 if (tecla === 'ENTER') btn.classList.add('key-enter');
-                btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (navigator.vibrate) navigator.vibrate(12); pressionarTecla(tecla); });
+                btn.addEventListener('pointerdown', (e) => { e.preventDefault(); vibrar(12); pressionarTecla(tecla); });
                 rowDiv.appendChild(btn);
             });
             teclado.appendChild(rowDiv);
         });
 
-        function renderAtalhos(p) {
+        function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
+        function abrirMenu() { vibrar(15); renderMenuCompleto(playerAtual); modalCfg.style.display = 'block'; }
+        function fecharMenu() { modalCfg.style.display = 'none'; }
+
+        function toggleVib() {
+            vibOn = !vibOn;
+            document.getElementById('btn-vib').textContent = `Vibração: ${vibOn ? 'ON' : 'OFF'}`;
+        }
+        function toggleCrt() {
+            crtOn = !crtOn;
+            document.body.classList.toggle('crt-on', crtOn);
+            document.getElementById('btn-crt').textContent = `Filtro CRT: ${crtOn ? 'ON' : 'OFF'}`;
+        }
+        function confirmarReset() {
+            if (!playerAtual) return alert('Faça login primeiro!');
+            if (confirm('Tem certeza que deseja zerar seu nível, upgrades e voltar para 100 GC?')) {
+                rapido('resetar'); fecharMenu();
+            }
+        }
+
+        function renderEssenciais(p) {
             if (!p) {
-                atalhos.innerHTML = `<button class="btn-cmd arg" onclick="setCmd('login ')">login</button><button class="btn-cmd" onclick="rapido('help')">help</button>`;
+                atalhos.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                atalhos.innerHTML = `<button class="btn-cmd" onclick="setCmd('login ')">LOGIN</button><button class="btn-cmd" onclick="rapido('help')">AJUDA</button>`;
                 return;
             }
-            let clanBtns = '';
-            if (!p.clan) {
-                clanBtns = `<button class="btn-cmd clan" onclick="rapido('clan')">clãs</button><button class="btn-cmd clan" onclick="setCmd('criar_clan ')">criar_clan</button><button class="btn-cmd clan" onclick="setCmd('entrar_clan ')">ingressar_clan</button>`;
-            } else {
-                clanBtns = `<button class="btn-cmd clan" onclick="rapido('clan')">meu_clan</button><button class="btn-cmd clan" onclick="setCmd('cc ')">chat_clan</button><button class="btn-cmd clan" onclick="setCmd('doar_clan ')">doar_clan</button>`;
-                if (p.cargoClan === 'lider' || p.cargoClan === 'gerente') {
-                    clanBtns += `<button class="btn-cmd clan" onclick="rapido('upar_clan')">upar_clan</button><button class="btn-cmd clan" onclick="setCmd('expulsar_clan ')">expulsar</button>`;
-                }
-                if (p.cargoClan === 'lider') {
-                    clanBtns += `<button class="btn-cmd clan" onclick="setCmd('promover_clan ')">promover</button>`;
-                }
-                clanBtns += `<button class="btn-cmd clan" onclick="rapido('sair_clan')">sair_clan</button>`;
-            }
+            atalhos.style.gridTemplateColumns = 'repeat(3, 1fr)';
             atalhos.innerHTML = `
-                <button class="btn-cmd dark" onclick="setCmd('chat ')">chat_dark</button>
-                <button class="btn-cmd dark" onclick="rapido('mercado')">mercado</button>
-                <button class="btn-cmd dark" onclick="rapido('dados')">meus_dados</button>
-                <button class="btn-cmd" onclick="rapido('scan')">scan</button>
-                <button class="btn-cmd" onclick="rapido('minerar')">minerar</button>
-                <button class="btn-cmd" onclick="rapido('contrato')">contrato</button>
-                <button class="btn-cmd" onclick="rapido('limpar')">limpar</button>
-                <button class="btn-cmd" onclick="rapido('loja')">loja</button>
-                <button class="btn-cmd arg" onclick="setCmd('comprar ')">comprar</button>
-                ${clanBtns}
-                <button class="btn-cmd arg" onclick="setCmd('pix ')">pix_gc</button>
-                <button class="btn-cmd" onclick="rapido('top')">ranking</button>
-                <button class="btn-cmd" onclick="rapido('proxy')">proxy</button>
-                <button class="btn-cmd" onclick="rapido('help')">help</button>
-                <button class="btn-cmd" onclick="limparTela()">cls</button>
+                <button class="btn-cmd" onclick="rapido('scan')">SCAN</button>
+                <button class="btn-cmd" onclick="rapido('minerar')">MINERAR</button>
+                <button class="btn-cmd" onclick="rapido('limpar')">LIMPAR</button>
+                <button class="btn-cmd dark" onclick="setCmd('chat ')">CHAT DARK</button>
+                <button class="btn-cmd dark" onclick="rapido('mercado')">MERCADO</button>
+                <button class="btn-cmd clan" onclick="rapido('clan')">${p.clan ? 'MEU CLÃ' : 'CLÃS'}</button>
             `;
         }
-        renderAtalhos(null);
+        function renderMenuCompleto(p) {
+            if (!p) {
+                menuDinamico.innerHTML = `<div class="sec-title">Conta</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharMenu();">Fazer Login / Criar Conta</button>`;
+                return;
+            }
+            let clanHtml = '';
+            if (!p.clan) {
+                clanHtml = `
+                    <button class="btn-cmd clan" onclick="rapido('clan'); fecharMenu();">Ver Clãs</button>
+                    <button class="btn-cmd clan" onclick="setCmd('criar_clan '); fecharMenu();">Criar Clã (2500 GC)</button>
+                    <button class="btn-cmd clan" onclick="setCmd('entrar_clan '); fecharMenu();">Ingressar em Clã</button>
+                `;
+            } else {
+                clanHtml = `
+                    <button class="btn-cmd clan" onclick="rapido('clan'); fecharMenu();">Info do Clã</button>
+                    <button class="btn-cmd clan" onclick="setCmd('cc '); fecharMenu();">Chat do Clã</button>
+                    <button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharMenu();">Doar GC ao Clã</button>
+                `;
+                if (p.cargoClan === 'lider' || p.cargoClan === 'gerente') {
+                    clanHtml += `<button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharMenu();">Evoluir Clã</button><button class="btn-cmd clan" onclick="setCmd('expulsar_clan '); fecharMenu();">Expulsar Membro</button>`;
+                }
+                if (p.cargoClan === 'lider') {
+                    clanHtml += `<button class="btn-cmd clan" onclick="setCmd('promover_clan '); fecharMenu();">Promover Gerente</button>`;
+                }
+                clanHtml += `<button class="btn-cmd btn-danger" onclick="rapido('sair_clan'); fecharMenu();">Sair do Clã</button>`;
+            }
+
+            menuDinamico.innerHTML = `
+                <div class="sec-title">Operações & DarkNet</div>
+                <div class="grid-menu" style="margin-bottom:10px;">
+                    <button class="btn-cmd" onclick="rapido('contrato'); fecharMenu();">Contrato</button>
+                    <button class="btn-cmd" onclick="rapido('proxy'); fecharMenu();">Proxy (120 GC)</button>
+                    <button class="btn-cmd dark" onclick="rapido('dados'); fecharMenu();">Meus Dados</button>
+                    <button class="btn-cmd dark" onclick="setCmd('vender '); fecharMenu();">Vender Dados</button>
+                    <button class="btn-cmd" onclick="rapido('loja'); fecharMenu();">Loja Hardware</button>
+                    <button class="btn-cmd" onclick="setCmd('comprar '); fecharMenu();">Comprar Item</button>
+                    <button class="btn-cmd" onclick="rapido('top'); fecharMenu();">Ranking Top 5</button>
+                    <button class="btn-cmd" onclick="setCmd('pix '); fecharMenu();">Transferir GC</button>
+                </div>
+                <div class="sec-title">Área de Clã</div>
+                <div class="grid-menu">${clanHtml}</div>
+            `;
+        }
+        renderEssenciais(null);
 
         function formatarClicavel(txt) {
             let safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -186,15 +279,15 @@
         }
 
         function atualizarDisplay() { textoCmd.textContent = buffer; }
-        function setCmd(txt) { if (navigator.vibrate) navigator.vibrate(15); buffer = txt; atualizarDisplay(); }
+        function setCmd(txt) { vibrar(15); buffer = txt; atualizarDisplay(); }
         function limparTela() { log.innerHTML = '<div class="log-banner">=== TERMINAL LIMPO ===</div>'; }
-        function addLog(t, c = '#00ff41') {
+        function addLog(t, c = '#1aff5c') {
             const div = document.createElement('div');
             div.className = 'log-line'; div.style.color = c;
             div.innerHTML = formatarClicavel(t);
             log.appendChild(div); log.scrollTop = log.scrollHeight;
         }
-        function rapido(c) { if (navigator.vibrate) navigator.vibrate(15); addLog(`$ ${c}`, '#6b8e73'); socket.emit('comando', c); }
+        function rapido(c) { vibrar(15); addLog(`$ ${c}`, '#7ca386'); socket.emit('comando', c); }
 
         function pressionarTecla(t) {
             if (t === 'APAGAR') buffer = buffer.slice(0, -1);
@@ -204,7 +297,7 @@
                 const cmd = buffer.trim();
                 if (cmd) {
                     if (cmd.toLowerCase() === 'cls' || cmd.toLowerCase() === 'clear') limparTela();
-                    else { addLog(`$ ${cmd}`, '#6b8e73'); socket.emit('comando', cmd); }
+                    else { addLog(`$ ${cmd}`, '#7ca386'); socket.emit('comando', cmd); }
                     buffer = '';
                 }
             } else buffer += t;
@@ -213,6 +306,7 @@
 
         socket.on('msg', d => typeof d === 'string' ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
         socket.on('hud', p => {
+            playerAtual = p;
             document.getElementById('status-dot').classList.add('online');
             const tag = p.clan ? `[${p.clan}] ` : '';
             document.getElementById('h-user').textContent = `${tag}${p.nome} (${p.ip})`;
@@ -222,7 +316,7 @@
             tr.textContent = `RASTRO: ${p.rastreamento}%`;
             if (p.rastreamento >= 70) tr.classList.add('trace-danger');
             else tr.classList.remove('trace-danger');
-            renderAtalhos(p);
+            renderEssenciais(p);
         });
         socket.on('acao_progresso', d => {
             const box = document.getElementById('prog-box'), bar = document.getElementById('barra'), pctTxt = document.getElementById('prog-pct');
