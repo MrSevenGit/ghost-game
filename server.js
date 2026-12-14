@@ -84,6 +84,12 @@ function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
 function gerarIp() { return `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`; }
 function getBonusClan(p) { return p.clan && clans[p.clan] ? 1 + (clans[p.clan].nivel * 0.10) : 1; }
 
+function regHistClan(c, txt) {
+    if (!c.historico) c.historico = [];
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    c.historico.unshift(`[${hora}] ${txt}`);
+    if (c.historico.length > 20) c.historico.pop();
+}
 function getCargoClan(c, nome) {
     if (!c) return null;
     if (c.lider === nome) return "chefe";
@@ -103,6 +109,8 @@ function atualizarHud(s) {
         clanData = {
             tag: c.tag, nome: c.nome, lider: c.lider, nivel: c.nivel, cofre: c.cofre,
             rep: c.rep || 0, mural: c.mural || "", pendentes: c.pendentes || [],
+            historico: (c.historico || []).slice(0, 12),
+            chatLog: (c.chatLog || []).slice(-30),
             listaMembros: c.membros.map(m => ({ nome: m, cargo: getCargoClan(c, m), online: onSet.has(m) }))
         };
     }
@@ -291,8 +299,7 @@ io.on('connection', (socket) => {
                 if (usado + val > 5000) return socket.emit('msg', { texto: `[LIMITE DIÁRIO] Gerente pode retirar no máximo 5.000 GC/dia (Restante hoje: ${5000 - usado} GC).`, cor: '#ff3b5c' });
                 c.saquesGer[p.nome] = { data: hoje, total: usado + val };
             }
-            c.cofre -= val; p.dinheiro += val;
-            salvarBanco(); atualizarHud(socket);
+            c.cofre -= val; p.dinheiro += val; regHistClan(c, `-${val} GC sacado por ${p.nome} (${isGer ? "GERENTE" : "CHEFE"})`); if (isGer) notificarJogador(c.lider, `[ALERTA COFRE ${c.tag}] O Gerente ${p.nome} sacou ${val} GC do cofre!`, "#ff3b5c"); salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `[COFRE] Sacou ${val} GC do cofre de [${c.tag}]! (Cofre restante: ${c.cofre} GC)`, cor: '#1aff5c' });
         } else if (acao === 'doar_membro') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
@@ -310,7 +317,7 @@ io.on('connection', (socket) => {
                 if (usado + val > 5000) return socket.emit('msg', { texto: `[LIMITE DIÁRIO] Gerente só pode movimentar 5.000 GC/dia do cofre (Restante: ${5000 - usado} GC).`, cor: '#ff3b5c' });
                 c.saquesGer[p.nome] = { data: hoje, total: usado + val };
             }
-            c.cofre -= val; bancoDados[alvo].dinheiro += val;
+            c.cofre -= val; bancoDados[alvo].dinheiro += val; regHistClan(c, `-${val} GC enviado p/ ${alvo} por ${p.nome}`); if (isGer) notificarJogador(c.lider, `[ALERTA COFRE ${c.tag}] O Gerente ${p.nome} transferiu ${val} GC do cofre para ${alvo}!`, "#ffe033");
             notificarJogador(alvo, `[COFRE ${c.tag}] ${p.nome} enviou ${val} GC do cofre do clã para você!`, '#1aff5c');
             salvarBanco();
             socket.emit('msg', { texto: `[+] Enviado ${val} GC do cofre para o membro ${alvo}!`, cor: '#1aff5c' });
@@ -351,7 +358,7 @@ io.on('connection', (socket) => {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const val = parseInt(partes[1]);
             if (isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Use: doar_clan [GC]', cor: '#ff3b5c' });
-            p.dinheiro -= val; clans[p.clan].cofre += val;
+            p.dinheiro -= val; clans[p.clan].cofre += val; regHistClan(clans[p.clan], `+${val} GC doado por ${p.nome}`);
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `[+] Doou ${val} GC para [${p.clan}]! Cofre: ${clans[p.clan].cofre} GC`, cor: '#ffe033' });
         } else if (acao === 'upar_clan') {
@@ -393,12 +400,22 @@ io.on('connection', (socket) => {
             socket.emit('msg', { texto: `${alvo} foi expulso do clã.`, cor: '#ff3b5c' });
         } else if (acao === 'cc') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
-            const txt = partes.slice(1).join(' ');
+            const txt = partes.slice(1).join(' ').slice(0, 140);
             if (!txt) return;
+            const c = clans[p.clan];
+            if (!c.chatLog) c.chatLog = [];
+            const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            const msgObj = { autor: p.nome, cargo: getCargoClan(c, p.nome), texto: txt, hora };
+            c.chatLog.push(msgObj);
+            if (c.chatLog.length > 40) c.chatLog.shift();
+            salvarBanco();
             Object.entries(online).forEach(([sId, n]) => {
                 if (bancoDados[n] && bancoDados[n].clan === p.clan) {
                     const mSock = io.sockets.sockets.get(sId);
-                    if (mSock) mSock.emit('msg', { texto: `[CLÃ ${p.clan}] ${p.nome}: ${txt}`, cor: '#00ffaa' });
+                    if (mSock) {
+                        mSock.emit('msg', { texto: `[CLÃ ${p.clan}] ${p.nome}: ${txt}`, cor: '#00ffaa' });
+                        mSock.emit('clan_chat', msgObj);
+                    }
                 }
             });
         } else if (acao === 'sair_clan') {
