@@ -15,6 +15,13 @@ app.use((req, res, next) => {
 });
 app.use(express.static('public', { etag: false, lastModified: false }));
 
+app.get("/api/stats", (req, res) => {
+    res.json({
+        online: Object.keys(online).length,
+        contas: Object.keys(bancoDados).length,
+        clas: Object.keys(clans).length
+    });
+});
 const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://tonylimaoliver553_db_user:nwK7Bh6N3XlHWNus@cluster0.z8pwk5y.mongodb.net/ghostgame?retryWrites=true&w=majority';
 mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
 
