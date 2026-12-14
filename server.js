@@ -84,15 +84,30 @@ function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
 function gerarIp() { return `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`; }
 function getBonusClan(p) { return p.clan && clans[p.clan] ? 1 + (clans[p.clan].nivel * 0.10) : 1; }
 
+function getCargoClan(c, nome) {
+    if (!c) return null;
+    if (c.lider === nome) return "chefe";
+    if ((c.gerentes || []).includes(nome)) return "gerente";
+    if ((c.veteranos || []).includes(nome)) return "membro";
+    return "novato";
+}
 function atualizarHud(s) {
     if (!online[s.id]) return;
     const p = bancoDados[online[s.id]];
     let cargo = null;
+    let clanData = null;
     if (p.clan && clans[p.clan]) {
         const c = clans[p.clan];
-        cargo = c.lider === p.nome ? 'lider' : ((c.gerentes || []).includes(p.nome) ? 'gerente' : 'membro');
+        cargo = getCargoClan(c, p.nome);
+        const onSet = new Set(Object.values(online));
+        clanData = {
+            tag: c.tag, nome: c.nome, lider: c.lider, nivel: c.nivel, cofre: c.cofre,
+            rep: c.rep || 0, mural: c.mural || "", pendentes: c.pendentes || [],
+            listaMembros: c.membros.map(m => ({ nome: m, cargo: getCargoClan(c, m), online: onSet.has(m) }))
+        };
     }
-    const naoLidas = (p.notifs || []).filter(n => !n.lida).length; s.emit('hud', { ...p, cargoClan: cargo, xpProx: p.nivel * 100, naoLidas });
+    const naoLidas = (p.notifs || []).filter(n => !n.lida).length;
+    s.emit('hud', { ...p, cargoClan: cargo, clanData, xpProx: p.nivel * 100, naoLidas });
 }
 
 function verificarNivel(p, s) {
@@ -235,7 +250,7 @@ io.on('connection', (socket) => {
             if (!c.membros.includes(cand)) c.membros.push(cand);
             notificarJogador(cand, `[GANGUE] Seu pedido foi APROVADO! Você agora faz parte de [${c.tag}] ${c.nome}!`, '#1aff5c');
             salvarBanco();
-            io.emit('msg', { texto: `[GANGUE] ${cand} entrou para [${c.tag}] ${c.nome}!`, cor: '#1aff5c' });
+            atualizarHud(socket); io.emit('msg', { texto: `[GANGUE] ${cand} ingressou como NOVATO em [${c.tag}] ${c.nome}!`, cor: '#1aff5c' });
         } else if (acao === 'recusar_clan') {
             if (!p.clan) return;
             const c = clans[p.clan];
@@ -253,10 +268,10 @@ io.on('connection', (socket) => {
             socket.emit('msg', { texto: `=== MEMBROS DE [${c.tag}] ${c.nome} (Total: ${c.membros.length}) ===`, cor: '#ffe033' });
             c.membros.forEach(m => {
                 const st = onSet.has(m) ? "[ONLINE]" : "[OFFLINE]";
-                const cargo = m === c.lider ? "LÍDER" : ((c.gerentes || []).includes(m) ? "GERENTE" : "MEMBRO");
+                const cargo = getCargoClan(c, m).toUpperCase();
                 let btns = "";
                 if (m !== c.lider && m !== p.nome) {
-                    if (isLider) btns += ` [PROMOVER:${m}]`;
+                    if (isLider) btns += ` [CARGO:${m}]`;
                     if (isLider || isGer) btns += ` [EXPULSAR:${m}]`;
                 }
                 socket.emit('msg', `${st} ${m} (${cargo})${btns}`);
@@ -347,16 +362,24 @@ io.on('connection', (socket) => {
             if (c.cofre < custo) return socket.emit('msg', { texto: `Cofre precisa de ${custo} GC.`, cor: '#ff3b5c' });
             c.cofre -= custo; c.nivel++; salvarBanco();
             io.emit('msg', { texto: `[CLÃ UP] [${c.tag}] ${c.nome} subiu para Nv.${c.nivel}!`, cor: '#ffe033' });
-        } else if (acao === 'promover_clan') {
+                } else if (acao === 'cargo_clan' || acao === 'promover_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            if (c.lider !== p.nome) return socket.emit('msg', { texto: 'Apenas o Líder pode promover gerentes.', cor: '#ff3b5c' });
-            const alvo = partes[1];
-            if (!c.membros.includes(alvo) || alvo === p.nome) return socket.emit('msg', { texto: 'Membro inválido.', cor: '#ff3b5c' });
-            if (!c.gerentes) c.gerentes = [];
-            if (c.gerentes.includes(alvo)) { c.gerentes = c.gerentes.filter(g => g !== alvo); socket.emit('msg', { texto: `${alvo} foi rebaixado.`, cor: '#ffe033' }); }
-            else { c.gerentes.push(alvo); socket.emit('msg', { texto: `${alvo} agora é Gerente do clã!`, cor: '#1aff5c' }); }
-            salvarBanco();
+            const meuCargo = getCargoClan(c, p.nome);
+            if (meuCargo !== "chefe" && meuCargo !== "gerente") return socket.emit('msg', { texto: 'Sem permissão para alterar cargos.', cor: '#ff3b5c' });
+            const alvo = partes[1], novoCargo = (partes[2] || "").toLowerCase();
+            if (!alvo || !c.membros.includes(alvo) || alvo === c.lider || alvo === p.nome) return socket.emit('msg', { texto: 'Membro inválido.', cor: '#ff3b5c' });
+            if (!["novato", "membro", "gerente"].includes(novoCargo)) return socket.emit('msg', { texto: 'Use: cargo_clan Nick [novato/membro/gerente]', cor: '#ff3b5c' });
+            if (meuCargo === "gerente" && novoCargo === "gerente") return socket.emit('msg', { texto: 'Apenas o CHEFE pode nomear Gerentes.', cor: '#ff3b5c' });
+
+            c.gerentes = (c.gerentes || []).filter(x => x !== alvo);
+            c.veteranos = (c.veteranos || []).filter(x => x !== alvo);
+            if (novoCargo === "gerente") c.gerentes.push(alvo);
+            else if (novoCargo === "membro") c.veteranos.push(alvo);
+
+            notificarJogador(alvo, `[HIERARQUIA ${c.tag}] Seu cargo foi alterado para ${novoCargo.toUpperCase()} por ${p.nome}!`, '#ffe033');
+            salvarBanco(); atualizarHud(socket);
+            socket.emit('msg', { texto: `[+] ${alvo} agora é ${novoCargo.toUpperCase()} em [${c.tag}]!`, cor: '#1aff5c' });
         } else if (acao === 'expulsar_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];

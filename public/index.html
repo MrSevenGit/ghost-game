@@ -97,6 +97,21 @@
         .key-sym { flex: 0.9; font-size: 16px; }
         .key-enter { flex: 2.2; background: #005919; color: #fff; border-color: var(--neon-green); font-size: 14px; }
 
+        
+        .clan-card { background: #0c1f11; border: 1px solid rgba(255, 224, 51, 0.45); border-radius: 7px; padding: 10px; margin-bottom: 8px; }
+        .clan-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .clan-tag-big { font-size: 16px; font-weight: 800; color: var(--neon-gold); }
+        .clan-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; background: #061209; padding: 6px; border-radius: 5px; font-size: 11px; }
+        .clan-mural-box { background: rgba(41, 246, 255, 0.08); border-left: 3px solid var(--neon-cyan); padding: 6px 8px; font-size: 12px; color: #d6fbff; margin-top: 8px; border-radius: 0 4px 4px 0; }
+        .member-row { display: flex; justify-content: space-between; align-items: center; background: #07140b; border: 1px solid #163b20; padding: 6px 8px; border-radius: 5px; margin-bottom: 5px; font-size: 12px; }
+        .badge-cargo { padding: 2px 5px; border-radius: 3px; font-size: 10px; font-weight: 800; margin-left: 4px; }
+        .c-chefe { background: rgba(255, 224, 51, 0.2); color: #ffe033; border: 1px solid #ffe033; }
+        .c-gerente { background: rgba(41, 246, 255, 0.2); color: #29f6ff; border: 1px solid #29f6ff; }
+        .c-membro { background: rgba(26, 255, 92, 0.15); color: #1aff5c; border: 1px solid #1aff5c; }
+        .c-novato { background: rgba(160, 160, 160, 0.15); color: #bbb; border: 1px solid #777; }
+        .mini-btn { padding: 4px 7px; font-size: 11px; font-weight: 700; border-radius: 4px; border: 1px solid var(--neon-cyan); background: #0d291e; color: #fff; margin-left: 4px; }
+        .mini-btn.red { border-color: #ff3b5c; background: #2b0f14; color: #ff8599; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -318,41 +333,93 @@ function renderMenuCompleto(p) {
         </div>
     `;
 }
+function abrirSeletorCargo(nickAlvo, meuCargo) {
+    let opcoes = `<button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} novato'); fecharModais();">NOVATO</button>
+                  <button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} membro'); fecharModais();">MEMBRO</button>`;
+    if (meuCargo === "chefe") {
+        opcoes += `<button class="btn-cmd clan" style="grid-column:span 2" onclick="rapido('cargo_clan ${nickAlvo} gerente'); fecharModais();">GERENTE (Sub-Líder)</button>`;
+    }
+    menuClanDinamico.innerHTML = `
+        <div class="sec-title">Definir Cargo de ${nickAlvo}</div>
+        <div class="grid-menu" style="margin-bottom:10px;">${opcoes}</div>
+        <button class="btn-cmd" style="width:100%" onclick="renderMenuClan(playerAtual)">← Voltar ao Clã</button>
+    `;
+}
+
 function renderMenuClan(p) {
     if (!p) {
         menuClanDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Fazer Login</button>`;
         return;
     }
-    if (!p.clan) {
+    if (!p.clan || !p.clanData) {
         menuClanDinamico.innerHTML = `
             <div class="sec-title">Recrutamento & Gangues</div>
             <div class="grid-menu">
                 <button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Listar Clãs</button>
-                <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Ranking Clãs</button>
+                <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Gangues</button>
                 <button class="btn-cmd clan" onclick="setCmd('criar_clan '); fecharModais();">Criar Clã (2500 GC)</button>
                 <button class="btn-cmd clan" onclick="setCmd('entrar_clan '); fecharModais();">Pedir Entrada</button>
             </div>
         `;
         return;
     }
-    const isCargo = p.cargoClan === "lider" || p.cargoClan === "gerente";
-    let gestaoHtml = isCargo ? `
+    const c = p.clanData;
+    const isChefe = p.cargoClan === "chefe";
+    const isGerente = p.cargoClan === "gerente";
+    const isLideranca = isChefe || isGerente;
+
+    let pendHtml = "";
+    if (isLideranca && c.pendentes && c.pendentes.length > 0) {
+        pendHtml = `<div class="sec-title" style="color:#ffe033">Solicitações Pendentes (${c.pendentes.length})</div>`;
+        c.pendentes.forEach(cand => {
+            pendHtml += `<div class="member-row"><span><b>${cand}</b> quer entrar</span><div><button class="mini-btn" onclick="rapido('aceitar_clan ${cand}'); fecharModais();">ACEITAR</button><button class="mini-btn red" onclick="rapido('recusar_clan ${cand}'); fecharModais();">RECUSAR</button></div></div>`;
+        });
+    }
+
+    let membrosHtml = `<div class="sec-title" style="margin-top:8px;">Membros (${c.listaMembros.length})</div>`;
+    c.listaMembros.forEach(m => {
+        const dot = m.online ? `<span style="color:#1aff5c">●</span>` : `<span style="color:#666">●</span>`;
+        let acoes = "";
+        if (m.nome !== c.lider && m.nome !== p.nome && isLideranca) {
+            if (!(isGerente && m.cargo === "gerente")) {
+                acoes += `<button class="mini-btn" onclick="abrirSeletorCargo('${m.nome}', '${p.cargoClan}')">CARGO</button>`;
+                acoes += `<button class="mini-btn red" onclick="rapido('expulsar_clan ${m.nome}'); fecharModais();">X</button>`;
+            }
+        }
+        membrosHtml += `<div class="member-row"><div>${dot} <b>${m.nome}</b><span class="badge-cargo c-${m.cargo}">${m.cargo.toUpperCase()}</span></div><div>${acoes}</div></div>`;
+    });
+
+    let gestaoHtml = isLideranca ? `
         <div class="sec-title" style="margin-top:8px;">Gestão da Liderança</div>
         <div class="grid-menu">
-            <button class="btn-cmd clan" onclick="rapido('pedidos_clan'); fecharModais();">Pedidos Entrada</button>
-            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Evoluir Servidor</button><button class="btn-cmd clan" onclick="setCmd('sacar_clan '); fecharModais();">Sacar Cofre</button><button class="btn-cmd clan" onclick="setCmd('doar_membro '); fecharModais();">Doar p/ Membro</button>
-            <button class="btn-cmd clan" onclick="setCmd('atacar_clan '); fecharModais();">Atacar Rival</button>
+            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Upar Clã (${c.nivel * 1500} GC)</button>
+            <button class="btn-cmd clan" onclick="setCmd('sacar_clan '); fecharModais();">Sacar Cofre</button>
+            <button class="btn-cmd clan" onclick="setCmd('doar_membro '); fecharModais();">Doar p/ Membro</button>
             <button class="btn-cmd clan" onclick="setCmd('mural_clan '); fecharModais();">Editar Mural</button>
+            <button class="btn-cmd clan" onclick="setCmd('atacar_clan '); fecharModais();">Atacar Gangue</button>
+            <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Gangues</button>
         </div>` : "";
+
     menuClanDinamico.innerHTML = `
-        <div class="sec-title">Comandos do Clã [${p.clan}]</div>
+        <div class="clan-card">
+            <div class="clan-header-row">
+                <span class="clan-tag-big">[${c.tag}] ${c.nome}</span>
+                <span class="badge-cargo c-${p.cargoClan}">${p.cargoClan.toUpperCase()}</span>
+            </div>
+            <div class="clan-stats-grid">
+                <div><div style="color:#8fb899">NÍVEL</div><b>Nv.${c.nivel} (+${c.nivel*10}%)</b></div>
+                <div><div style="color:#8fb899">COFRE</div><b style="color:#ffe033">${c.cofre} GC</b></div>
+                <div><div style="color:#8fb899">REPUTAÇÃO</div><b style="color:#29f6ff">${c.rep} REP</b></div>
+            </div>
+            ${c.mural ? `<div class="clan-mural-box"><b>MURAL:</b> ${c.mural}</div>` : ""}
+        </div>
+        ${pendHtml}
+        ${membrosHtml}
+        <div class="sec-title" style="margin-top:8px;">Ações Rápidas</div>
         <div class="grid-menu">
-            <button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Info & Cofre</button>
-            <button class="btn-cmd clan" onclick="rapido('membros_clan'); fecharModais();">Ver Membros</button>
             <button class="btn-cmd clan" onclick="setCmd('cc '); fecharModais();">Chat do Clã</button>
-            <button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharModais();">Doar GC</button>
-            <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Clãs</button>
-            <button class="btn-cmd btn-danger" onclick="rapido('sair_clan'); fecharModais();">Sair do Clã</button>
+            <button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharModais();">Doar ao Cofre</button>
+            <button class="btn-cmd btn-danger" style="grid-column:span 2" onclick="rapido('sair_clan'); fecharModais();">Sair do Clã</button>
         </div>
         ${gestaoHtml}
     `;
