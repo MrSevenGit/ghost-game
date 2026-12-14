@@ -5,50 +5,116 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>GHOST Terminal</title>
     <style>
+        :root {
+            --bg-main: #030704;
+            --bg-panel: #08120a;
+            --neon-green: #00ff41;
+            --neon-dim: #008f24;
+            --neon-cyan: #00f3ff;
+            --neon-red: #ff2a4b;
+            --neon-gold: #ffd700;
+            --border-color: rgba(0, 255, 65, 0.35);
+        }
         * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        html, body { background: #050505; color: #00ff41; font-family: monospace; margin: 0; padding: 0; height: 100dvh; overflow: hidden; }
-        #app { display: flex; flex-direction: column; height: 100%; padding: 8px; }
-        #hud { background: #0d140d; border: 1px solid #00ff41; padding: 6px 8px; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 6px; flex-shrink: 0; }
-        #log { flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.4; min-height: 0; padding-bottom: 4px; }
-        #prog-box { display: none; border: 1px solid #00ffff; padding: 5px; margin: 4px 0; font-size: 12px; color: #00ffff; flex-shrink: 0; }
-        #barra { height: 5px; background: #00ffff; width: 0%; margin-top: 4px; }
-        #atalhos { display: flex; gap: 5px; overflow-x: auto; padding: 5px 0; flex-shrink: 0; }
-        .btn-cmd { background: #0d1a0d; color: #00ff41; border: 1px solid #00ff41; padding: 5px 8px; font-family: monospace; font-size: 12px; border-radius: 3px; white-space: nowrap; }
-        #input-line { display: flex; align-items: center; border-top: 1px solid #00ff41; border-bottom: 1px solid #1a331a; padding: 6px 0; flex-shrink: 0; font-size: 15px; }
-        #cmd-display { flex: 1; margin-left: 6px; color: #00ff41; min-height: 18px; word-break: break-all; }
-        .cursor { display: inline-block; width: 8px; height: 15px; background: #00ff41; vertical-align: middle; animation: blink 1s infinite; }
+        html, body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 50% 30%, #091c0e 0%, #020503 100%);
+            color: var(--neon-green);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+        }
+        body::after {
+            content: ""; position: fixed; inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+            background-size: 100% 3px; pointer-events: none; z-index: 999;
+        }
+        #app { display: flex; flex-direction: column; height: 100%; padding: 8px; gap: 6px; }
+        #hud {
+            background: var(--bg-panel); border: 1px solid var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.15), inset 0 0 8px rgba(0, 255, 65, 0.08);
+            border-radius: 6px; padding: 8px 10px; font-size: 12px;
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 5px; flex-shrink: 0;
+        }
+        .hud-item { display: flex; align-items: center; gap: 5px; font-weight: bold; }
+        .hud-right { justify-content: flex-end; text-align: right; }
+        .status-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--neon-red); box-shadow: 0 0 6px var(--neon-red); display: inline-block;
+        }
+        .status-dot.online { background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green); }
+        #h-money { color: var(--neon-gold); text-shadow: 0 0 6px rgba(255, 215, 0, 0.3); }
+        .trace-danger { color: var(--neon-red) !important; animation: pulse 0.8s infinite alternate; }
+        @keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
+        #log {
+            flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.45; min-height: 0;
+            padding: 8px; background: rgba(2, 8, 4, 0.75); border: 1px solid var(--border-color);
+            border-radius: 6px; text-shadow: 0 0 4px rgba(0, 255, 65, 0.25);
+        }
+        .log-banner { color: var(--neon-cyan); border-bottom: 1px dashed rgba(0, 243, 255, 0.3); padding-bottom: 5px; margin-bottom: 6px; font-weight: bold; }
+        .log-line { margin-bottom: 3px; word-wrap: break-word; }
+        #prog-box {
+            display: none; background: rgba(0, 25, 30, 0.9); border: 1px solid var(--neon-cyan);
+            border-radius: 5px; padding: 6px 8px; font-size: 11px; color: var(--neon-cyan); flex-shrink: 0;
+        }
+        .prog-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+        .barra-bg { width: 100%; height: 6px; background: #021417; border-radius: 3px; overflow: hidden; }
+        #barra { height: 100%; background: var(--neon-cyan); box-shadow: 0 0 8px var(--neon-cyan); width: 0%; }
+        #atalhos { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+        .btn-cmd {
+            background: #0b1e0f; color: var(--neon-green); border: 1px solid var(--neon-dim);
+            padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: bold;
+            border-radius: 4px; white-space: nowrap;
+        }
+        .btn-cmd:active { background: var(--neon-green); color: #030704; }
+        .btn-cmd.arg { border-color: rgba(0, 243, 255, 0.5); color: var(--neon-cyan); }
+        #input-line {
+            display: flex; align-items: center; background: #061008; border: 1px solid var(--neon-green);
+            border-radius: 5px; padding: 7px 10px; flex-shrink: 0; font-size: 15px;
+        }
+        .prompt-symbol { color: var(--neon-cyan); font-weight: bold; }
+        #cmd-display { flex: 1; margin-left: 8px; color: #fff; min-height: 18px; word-break: break-all; font-weight: bold; }
+        .cursor { display: inline-block; width: 8px; height: 16px; background: var(--neon-green); vertical-align: middle; margin-left: 2px; animation: blink 0.9s infinite; }
         @keyframes blink { 50% { opacity: 0; } }
-        #teclado { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; flex-shrink: 0; }
-        .kb-row { display: flex; gap: 3px; justify-content: center; }
-        .key { flex: 1; background: #0a140a; color: #00ff41; border: 1px solid #008f24; padding: 10px 0; text-align: center; font-size: 14px; font-weight: bold; border-radius: 3px; }
-        .key:active { background: #00ff41; color: #050505; }
-        .key-wide { flex: 1.6; background: #102010; }
-        .key-enter { flex: 2; background: #00330d; border-color: #00ff41; }
+        #teclado { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; flex-shrink: 0; }
+        .kb-row { display: flex; gap: 4px; justify-content: center; }
+        .key {
+            flex: 1; background: #0d1f11; color: var(--neon-green); border: 1px solid #164a22;
+            border-bottom: 3px solid #06210c; padding: 10px 0; text-align: center;
+            font-size: 14px; font-weight: bold; border-radius: 5px;
+        }
+        .key:active { transform: translateY(2px); background: var(--neon-green); color: #030704; }
+        .key-wide { flex: 1.6; font-size: 12px; }
+        .key-clr { background: #240d11; color: #ff6b81; border-color: #5c1924; font-size: 12px; }
+        .key-enter { flex: 2; background: #003d11; color: #fff; border-color: var(--neon-green); font-size: 13px; }
     </style>
 </head>
 <body>
     <div id="app">
         <div id="hud">
-            <div id="h-user">Desconectado</div>
-            <div id="h-money" style="text-align:right">$0</div>
-            <div id="h-hw">CPU: 1 | FW: 1</div>
-            <div id="h-trace" style="text-align:right">RASTRO: 0%</div>
+            <div class="hud-item"><span id="status-dot" class="status-dot"></span><span id="h-user">OFFLINE</span></div>
+            <div id="h-money" class="hud-item hud-right">Nv.0 | $0</div>
+            <div id="h-hw" class="hud-item">CPU: 1 | FW: 1</div>
+            <div id="h-trace" class="hud-item hud-right">RASTRO: 0%</div>
         </div>
-        <div id="log"><div>=== GHOST NETWORK v2.0 ===</div></div>
-        <div id="prog-box"><div id="prog-txt">...</div><div id="barra"></div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v2.1 [SECURE SHELL] ===</div></div>
+        <div id="prog-box">
+            <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
+            <div class="barra-bg"><div id="barra"></div></div>
+        </div>
         <div id="atalhos">
-            <button class="btn-cmd" onclick="setCmd('login ')">login</button>
+            <button class="btn-cmd arg" onclick="setCmd('login ')">login</button>
             <button class="btn-cmd" onclick="rapido('help')">help</button>
             <button class="btn-cmd" onclick="rapido('scan')">scan</button>
             <button class="btn-cmd" onclick="rapido('minerar')">minerar</button>
             <button class="btn-cmd" onclick="rapido('contrato')">contrato</button>
             <button class="btn-cmd" onclick="rapido('limpar')">limpar</button>
             <button class="btn-cmd" onclick="rapido('loja')">loja</button>
-            <button class="btn-cmd" onclick="setCmd('hack ')">hack</button>
-            <button class="btn-cmd" onclick="setCmd('comprar ')">comprar</button>
-            <button class="btn-cmd" onclick="setCmd('chat ')">chat</button>
+            <button class="btn-cmd arg" onclick="setCmd('hack ')">hack</button>
+            <button class="btn-cmd arg" onclick="setCmd('comprar ')">comprar</button>
+            <button class="btn-cmd arg" onclick="setCmd('chat ')">chat</button>
+            <button class="btn-cmd" onclick="limparTela()">cls</button>
         </div>
-        <div id="input-line"><span>$</span><div id="cmd-display"><span id="texto-cmd"></span><span class="cursor"></span></div></div>
+        <div id="input-line"><span class="prompt-symbol">root@ghost:~$</span><div id="cmd-display"><span id="texto-cmd"></span><span class="cursor"></span></div></div>
         <div id="teclado"></div>
     </div>
     <script src="/socket.io/socket.io.js"></script>
@@ -75,9 +141,11 @@
                 btn.className = 'key';
                 btn.textContent = tecla;
                 if (tecla === 'ESPAÇO' || tecla === 'APAGAR') btn.classList.add('key-wide');
+                if (tecla === 'CLR') btn.classList.add('key-clr');
                 if (tecla === 'ENTER') btn.classList.add('key-enter');
                 btn.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
+                    if (navigator.vibrate) navigator.vibrate(12);
                     pressionarTecla(tecla);
                 });
                 rowDiv.appendChild(btn);
@@ -86,47 +154,54 @@
         });
 
         function atualizarDisplay() { textoCmd.textContent = buffer; }
-        function setCmd(txt) { buffer = txt; atualizarDisplay(); }
-        function addLog(t, c = '#00ff41') { log.innerHTML += `<div style="color:${c}">${t}</div>`; log.scrollTop = log.scrollHeight; }
-        function rapido(c) { addLog(`$ ${c}`, '#888'); socket.emit('comando', c); }
+        function setCmd(txt) { if (navigator.vibrate) navigator.vibrate(15); buffer = txt; atualizarDisplay(); }
+        function limparTela() { log.innerHTML = '<div class="log-banner">=== TERMINAL LIMPO ===</div>'; }
+        function addLog(t, c = '#00ff41') {
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.style.color = c;
+            div.textContent = t;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+        function rapido(c) { if (navigator.vibrate) navigator.vibrate(15); addLog(`$ ${c}`, '#6b8e73'); socket.emit('comando', c); }
 
         function pressionarTecla(t) {
-            if (t === 'APAGAR') {
-                buffer = buffer.slice(0, -1);
-            } else if (t === 'CLR') {
-                buffer = '';
-            } else if (t === 'ESPAÇO') {
-                buffer += ' ';
-            } else if (t === 'ENTER') {
-                if (buffer.trim()) {
-                    addLog(`$ ${buffer.trim()}`, '#888');
-                    socket.emit('comando', buffer.trim());
+            if (t === 'APAGAR') buffer = buffer.slice(0, -1);
+            else if (t === 'CLR') buffer = '';
+            else if (t === 'ESPAÇO') buffer += ' ';
+            else if (t === 'ENTER') {
+                const cmd = buffer.trim();
+                if (cmd) {
+                    if (cmd.toLowerCase() === 'cls' || cmd.toLowerCase() === 'clear') limparTela();
+                    else { addLog(`$ ${cmd}`, '#6b8e73'); socket.emit('comando', cmd); }
                     buffer = '';
                 }
-            } else {
-                buffer += t;
-            }
+            } else buffer += t;
             atualizarDisplay();
         }
 
         socket.on('msg', d => typeof d === 'string' ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
         socket.on('hud', p => {
-            document.getElementById('h-user').textContent = `${p.nome} (${p.ip})`;
+            document.getElementById('status-dot').classList.add('online');
+            document.getElementById('h-user').textContent = `${p.nome} [${p.ip}]`;
             document.getElementById('h-money').textContent = `Nv.${p.nivel} | $${p.dinheiro}`;
             document.getElementById('h-hw').textContent = `CPU:${p.cpu} | FW:${p.firewall}`;
             const tr = document.getElementById('h-trace');
             tr.textContent = `RASTRO: ${p.rastreamento}%`;
-            tr.style.color = p.rastreamento >= 70 ? '#ff4444' : '#00ff41';
+            if (p.rastreamento >= 70) tr.classList.add('trace-danger');
+            else tr.classList.remove('trace-danger');
         });
         socket.on('acao_progresso', d => {
-            const box = document.getElementById('prog-box'), bar = document.getElementById('barra');
-            box.style.display = 'block'; document.getElementById('prog-txt').textContent = d.texto; bar.style.width = '0%';
+            const box = document.getElementById('prog-box'), bar = document.getElementById('barra'), pctTxt = document.getElementById('prog-pct');
+            box.style.display = 'block'; document.getElementById('prog-txt').textContent = d.texto.toUpperCase();
+            bar.style.width = '0%'; pctTxt.textContent = '0%';
             let ini = Date.now();
             const iv = setInterval(() => {
-                let pct = Math.min(100, ((Date.now() - ini) / d.tempo) * 100);
-                bar.style.width = pct + '%';
-                if (pct >= 100) { clearInterval(iv); setTimeout(() => box.style.display = 'none', 150); }
-            }, 50);
+                let pct = Math.min(100, Math.floor(((Date.now() - ini) / d.tempo) * 100));
+                bar.style.width = pct + '%'; pctTxt.textContent = pct + '%';
+                if (pct >= 100) { clearInterval(iv); setTimeout(() => box.style.display = 'none', 200); }
+            }, 40);
         });
     </script>
 </body>
