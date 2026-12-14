@@ -35,6 +35,12 @@ async function carregarBanco() {
         if (!doc) doc = await Estado.create({ _id: 'global', bancoDados: {}, clans: {} });
         bancoDados = doc.bancoDados || {};
         clans = doc.clans || {};
+        let maxId = 1;
+        if (bancoDados['dom']) bancoDados['dom'].id = 1;
+        Object.values(bancoDados).forEach(u => {
+            if (!u.id) { maxId++; u.id = maxId; }
+            else if (u.id > maxId) maxId = u.id;
+        });
         console.log('Dados carregados da nuvem!');
     } catch (e) { console.error(e); }
 }
@@ -105,7 +111,7 @@ io.on('connection', (socket) => {
 
             if (!bancoDados[nome]) {
                 bancoDados[nome] = {
-                    nome, senha, ip: gerarIp(), dinheiro: 100, xp: 0, nivel: 1,
+                    id: Object.keys(bancoDados).length + 1, id: Object.keys(bancoDados).length + 1, nome, senha, ip: gerarIp(), dinheiro: 100, xp: 0, nivel: 1,
                     cpu: 1, firewall: 1, vpn: 0, rastreamento: 0, contratoAtual: null, inventario: [], clan: null
                 };
                 salvarBanco();
@@ -129,7 +135,7 @@ io.on('connection', (socket) => {
         if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
 
-        if (acao === 'bonus_criador') { p.dinheiro += 3000; salvarBanco(); atualizarHud(socket); return socket.emit('msg', { texto: '[FUNDADOR] +3.000 Ghost Coins creditados! Use: criar_clan TAG Nome', cor: '#ffe033' }); } else if (acao === 'resetar') {
+        if (acao === 'bonus_criador') { if (p.id !== 1) return socket.emit('msg', { texto: '[ERRO] Acesso restrito ao Jogador ID #1!', cor: '#ff3b5c' }); p.dinheiro += 5000; salvarBanco(); atualizarHud(socket); return socket.emit('msg', { texto: '[FUNDADOR #1] +5.000 Ghost Coins creditados!', cor: '#ffe033' }); } else if (acao === 'resetar') {
             p.dinheiro = 100; p.xp = 0; p.nivel = 1; p.cpu = 1; p.firewall = 1; p.vpn = 0;
             p.rastreamento = 0; p.contratoAtual = null; p.inventario = [];
             salvarBanco(); atualizarHud(socket);

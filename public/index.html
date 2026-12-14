@@ -292,7 +292,7 @@ function pressionarTecla(t) {
 socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
 socket.on("hud", p => {
     playerAtual = p; document.getElementById("status-dot").classList.add("online");
-    document.getElementById("h-user").textContent = `${p.clan ? "["+p.clan+"] " : ""}${p.nome} (${p.ip})`;
+    document.getElementById("h-user").textContent = `#${p.id || 1} ${p.clan ? "["+p.clan+"] " : ""}${p.nome}`;
     document.getElementById("h-money").textContent = `${p.dinheiro} GC`;
     document.getElementById("h-hw").textContent = `CPU:${p.cpu} | FW:${p.firewall} | VPN:${p.vpn||0}`;
     document.getElementById("h-lvl").textContent = `NV.${p.nivel}`;
