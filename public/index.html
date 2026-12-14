@@ -177,7 +177,7 @@
         document.addEventListener('gesturestart', e => e.preventDefault());
         document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-        const socket = io();
+        const socket = io(); socket.on('versao', v => { if (localStorage.getItem('gv') !== v) { localStorage.setItem('gv', v); location.replace('/?v=' + v); } });
         const log = document.getElementById('log');
         const textoCmd = document.getElementById('texto-cmd');
         const teclado = document.getElementById('teclado');
