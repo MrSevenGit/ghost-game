@@ -1,0 +1,10 @@
+{
+  "ip": "192.168.1.105",
+  "dinheiro": 100,
+  "xp": 0,
+  "nivel": 1,
+  "cpu": 1,
+  "firewall": 1,
+  "rastreamento": 0,
+  "contratoAtual": null
+}

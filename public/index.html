@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GHOST Terminal</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        html, body { background: #050505; color: #00ff41; font-family: monospace; margin: 0; padding: 0; height: 100dvh; overflow: hidden; }
+        #app { display: flex; flex-direction: column; height: 100%; padding: 8px; }
+        #hud { background: #0d140d; border: 1px solid #00ff41; padding: 6px 8px; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 6px; flex-shrink: 0; }
+        #log { flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.4; min-height: 0; padding-bottom: 4px; }
+        #prog-box { display: none; border: 1px solid #00ffff; padding: 5px; margin: 4px 0; font-size: 12px; color: #00ffff; flex-shrink: 0; }
+        #barra { height: 5px; background: #00ffff; width: 0%; margin-top: 4px; }
+        #atalhos { display: flex; gap: 5px; overflow-x: auto; padding: 5px 0; flex-shrink: 0; }
+        .btn-cmd { background: #0d1a0d; color: #00ff41; border: 1px solid #00ff41; padding: 5px 8px; font-family: monospace; font-size: 12px; border-radius: 3px; white-space: nowrap; }
+        #input-line { display: flex; align-items: center; border-top: 1px solid #00ff41; border-bottom: 1px solid #1a331a; padding: 6px 0; flex-shrink: 0; font-size: 15px; }
+        #cmd-display { flex: 1; margin-left: 6px; color: #00ff41; min-height: 18px; word-break: break-all; }
+        .cursor { display: inline-block; width: 8px; height: 15px; background: #00ff41; vertical-align: middle; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        #teclado { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; flex-shrink: 0; }
+        .kb-row { display: flex; gap: 3px; justify-content: center; }
+        .key { flex: 1; background: #0a140a; color: #00ff41; border: 1px solid #008f24; padding: 10px 0; text-align: center; font-size: 14px; font-weight: bold; border-radius: 3px; }
+        .key:active { background: #00ff41; color: #050505; }
+        .key-wide { flex: 1.6; background: #102010; }
+        .key-enter { flex: 2; background: #00330d; border-color: #00ff41; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="hud">
+            <div id="h-user">Desconectado</div>
+            <div id="h-money" style="text-align:right">$0</div>
+            <div id="h-hw">CPU: 1 | FW: 1</div>
+            <div id="h-trace" style="text-align:right">RASTRO: 0%</div>
+        </div>
+        <div id="log"><div>=== GHOST NETWORK v2.0 ===</div></div>
+        <div id="prog-box"><div id="prog-txt">...</div><div id="barra"></div></div>
+        <div id="atalhos">
+            <button class="btn-cmd" onclick="setCmd('login ')">login</button>
+            <button class="btn-cmd" onclick="rapido('help')">help</button>
+            <button class="btn-cmd" onclick="rapido('scan')">scan</button>
+            <button class="btn-cmd" onclick="rapido('minerar')">minerar</button>
+            <button class="btn-cmd" onclick="rapido('contrato')">contrato</button>
+            <button class="btn-cmd" onclick="rapido('limpar')">limpar</button>
+            <button class="btn-cmd" onclick="rapido('loja')">loja</button>
+            <button class="btn-cmd" onclick="setCmd('hack ')">hack</button>
+            <button class="btn-cmd" onclick="setCmd('comprar ')">comprar</button>
+            <button class="btn-cmd" onclick="setCmd('chat ')">chat</button>
+        </div>
+        <div id="input-line"><span>$</span><div id="cmd-display"><span id="texto-cmd"></span><span class="cursor"></span></div></div>
+        <div id="teclado"></div>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const log = document.getElementById('log');
+        const textoCmd = document.getElementById('texto-cmd');
+        const teclado = document.getElementById('teclado');
+        let buffer = '';
+
+        const linhasTeclado = [
+            ['1','2','3','4','5','6','7','8','9','0'],
+            ['q','w','e','r','t','y','u','i','o','p'],
+            ['a','s','d','f','g','h','j','k','l'],
+            ['z','x','c','v','b','n','m','.','_','-'],
+            ['CLR', 'ESPAÇO', 'APAGAR', 'ENTER']
+        ];
+
+        linhasTeclado.forEach(linha => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'kb-row';
+            linha.forEach(tecla => {
+                const btn = document.createElement('div');
+                btn.className = 'key';
+                btn.textContent = tecla;
+                if (tecla === 'ESPAÇO' || tecla === 'APAGAR') btn.classList.add('key-wide');
+                if (tecla === 'ENTER') btn.classList.add('key-enter');
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    pressionarTecla(tecla);
+                });
+                rowDiv.appendChild(btn);
+            });
+            teclado.appendChild(rowDiv);
+        });
+
+        function atualizarDisplay() { textoCmd.textContent = buffer; }
+        function setCmd(txt) { buffer = txt; atualizarDisplay(); }
+        function addLog(t, c = '#00ff41') { log.innerHTML += `<div style="color:${c}">${t}</div>`; log.scrollTop = log.scrollHeight; }
+        function rapido(c) { addLog(`$ ${c}`, '#888'); socket.emit('comando', c); }
+
+        function pressionarTecla(t) {
+            if (t === 'APAGAR') {
+                buffer = buffer.slice(0, -1);
+            } else if (t === 'CLR') {
+                buffer = '';
+            } else if (t === 'ESPAÇO') {
+                buffer += ' ';
+            } else if (t === 'ENTER') {
+                if (buffer.trim()) {
+                    addLog(`$ ${buffer.trim()}`, '#888');
+                    socket.emit('comando', buffer.trim());
+                    buffer = '';
+                }
+            } else {
+                buffer += t;
+            }
+            atualizarDisplay();
+        }
+
+        socket.on('msg', d => typeof d === 'string' ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
+        socket.on('hud', p => {
+            document.getElementById('h-user').textContent = `${p.nome} (${p.ip})`;
+            document.getElementById('h-money').textContent = `Nv.${p.nivel} | $${p.dinheiro}`;
+            document.getElementById('h-hw').textContent = `CPU:${p.cpu} | FW:${p.firewall}`;
+            const tr = document.getElementById('h-trace');
+            tr.textContent = `RASTRO: ${p.rastreamento}%`;
+            tr.style.color = p.rastreamento >= 70 ? '#ff4444' : '#00ff41';
+        });
+        socket.on('acao_progresso', d => {
+            const box = document.getElementById('prog-box'), bar = document.getElementById('barra');
+            box.style.display = 'block'; document.getElementById('prog-txt').textContent = d.texto; bar.style.width = '0%';
+            let ini = Date.now();
+            const iv = setInterval(() => {
+                let pct = Math.min(100, ((Date.now() - ini) / d.tempo) * 100);
+                bar.style.width = pct + '%';
+                if (pct >= 100) { clearInterval(iv); setTimeout(() => box.style.display = 'none', 150); }
+            }, 50);
+        });
+    </script>
+</body>
+</html>
