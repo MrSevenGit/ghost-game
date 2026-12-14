@@ -22,31 +22,31 @@
             background-size: 100% 3px; pointer-events: none; z-index: 999;
         }
         #app { display: flex; flex-direction: column; height: 100%; padding: 6px 6px 34px 6px; gap: 5px; position: relative; }
-        /* HUD Superior Aprimorada */
+        /* HUD Superior Estilo Cyberpunk / Hacknet */
         #hud {
-            background: linear-gradient(180deg, #0d2113 0%, #07120a 100%);
+            background: linear-gradient(180deg, #0d2113 0%, #061009 100%);
             border: 1px solid var(--neon-green); box-shadow: 0 0 12px rgba(26, 255, 92, 0.15);
-            border-radius: 7px; padding: 7px 9px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+            border-radius: 7px; padding: 7px 9px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
         }
-        .hud-main { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-        .hud-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
-        .hud-user-box { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hud-row-1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .hud-user-box { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-red); flex-shrink: 0; }
         .status-dot.online { background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green); }
-        #h-money { color: var(--neon-gold); background: rgba(255, 224, 51, 0.1); border: 1px solid rgba(255, 224, 51, 0.4); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
-        .hud-mid { display: flex; justify-content: space-between; font-size: 11px; color: #a3f0b8; font-weight: 700; }
-        .xp-wrap { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--neon-purple); font-weight: 700; }
-        .xp-bar-bg { flex: 1; height: 5px; background: #140b1f; border-radius: 3px; overflow: hidden; border: 1px solid rgba(224, 153, 255, 0.3); }
+        #h-money { color: var(--neon-gold); background: rgba(255, 224, 51, 0.12); border: 1px solid rgba(255, 224, 51, 0.45); padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+        .hud-row-2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #a3f0b8; }
+        .xp-wrap { display: flex; align-items: center; gap: 5px; flex: 1; max-width: 150px; color: var(--neon-purple); font-size: 10px; }
+        .xp-bar-bg { flex: 1; height: 5px; background: #140b1f; border-radius: 3px; overflow: hidden; border: 1px solid rgba(224, 153, 255, 0.35); }
         #xp-bar { height: 100%; background: var(--neon-purple); width: 0%; transition: width 0.2s; }
         .trace-danger { color: var(--neon-red) !important; animation: pulse 0.8s infinite alternate; }
         @keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
-        .hud-btns { display: flex; gap: 5px; flex-shrink: 0; }
-        .btn-icon {
-            background: #102916; color: var(--neon-cyan); border: 1px solid var(--neon-cyan);
-            border-radius: 6px; width: 36px; height: 42px; font-size: 18px; font-weight: bold;
-            display: flex; align-items: center; justify-content: center;
+        .hud-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; border-top: 1px solid rgba(26, 255, 92, 0.2); padding-top: 6px; }
+        .btn-nav {
+            background: #0d2413; color: var(--neon-cyan); border: 1px solid rgba(41, 246, 255, 0.45);
+            border-radius: 5px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         }
-        .btn-icon:active { background: var(--neon-cyan); color: #000; }
+        .btn-nav:active { background: var(--neon-cyan); color: #000; }
+        .btn-nav span.ico { font-size: 15px; line-height: 1; }
+        .btn-nav span.lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.3px; }
         #log {
             flex: 1; overflow-y: auto; font-size: 14px; line-height: 1.48; min-height: 0;
             padding: 8px 10px; background: #030804; border: 1px solid var(--border-color); border-radius: 6px;
@@ -152,31 +152,40 @@
 <body class="crt-on">
     <div id="app">
         <div id="hud">
-            <div class="hud-main">
-                <div class="hud-top">
-                    <div class="hud-user-box"><span id="status-dot" class="status-dot"></span><span id="h-user">OFFLINE</span></div>
-                    <div id="h-money">0 GC</div>
-                </div>
-                <div class="hud-mid">
-                    <div id="h-hw">CPU:1 | FW:1 | VPN:0</div>
-                    <div id="h-trace">RASTRO: 0%</div>
-                </div>
+            <div class="hud-row-1">
+                <div class="hud-user-box"><span id="status-dot" class="status-dot"></span><span id="h-user">OFFLINE</span></div>
+                <div id="h-money">0 GC</div>
+            </div>
+            <div class="hud-row-2">
+                <div id="h-hw">CPU:1 | FW:1 | VPN:0</div>
                 <div class="xp-wrap">
                     <span id="h-lvl">NV.1</span>
                     <div class="xp-bar-bg"><div id="xp-bar"></div></div>
-                    <span id="h-xp">0/100 XP</span>
+                    <span id="h-xp">0/100</span>
                 </div>
+                <div id="h-trace">RASTRO: 0%</div>
             </div>
-            <div class="hud-btns">
-                <button class="btn-icon" id="btn-bell" onclick="abrirNotifs()" style="position:relative">🔔<span id="badge-notif" style="display:none;position:absolute;top:-4px;right:-4px;background:#ff3b5c;color:#fff;font-size:10px;padding:1px 4px;border-radius:8px;">0</span></button>
-                <button class="btn-icon" style="color:var(--neon-gold);border-color:var(--neon-gold)" onclick="abrirClan()">🛡</button>
-                <button class="btn-icon" onclick="abrirOps()">☰</button>
-                <button class="btn-icon" style="color:var(--neon-green);border-color:var(--neon-green)" onclick="abrirGuia('inicio')">❓</button>
-                <button class="btn-icon" onclick="abrirCfg()">⚙</button>
+            <div class="hud-nav">
+                <button class="btn-nav" onclick="abrirNotifs()" style="position:relative;color:#ffe033;border-color:rgba(255,224,51,0.45)">
+                    <span class="ico">🔔</span><span class="lbl">AVISOS</span>
+                    <span id="badge-notif" style="display:none;position:absolute;top:-4px;right:2px;background:#ff3b5c;color:#fff;font-size:9px;padding:1px 4px;border-radius:8px;font-weight:800;">0</span>
+                </button>
+                <button class="btn-nav" onclick="abrirClan()" style="color:var(--neon-gold);border-color:rgba(255,224,51,0.45)">
+                    <span class="ico">🛡</span><span class="lbl">CLÃ</span>
+                </button>
+                <button class="btn-nav" onclick="abrirOps()">
+                    <span class="ico">☰</span><span class="lbl">AÇÕES</span>
+                </button>
+                <button class="btn-nav" onclick="abrirGuia('inicio')" style="color:var(--neon-green);border-color:rgba(26,255,92,0.45)">
+                    <span class="ico">❓</span><span class="lbl">GUIA</span>
+                </button>
+                <button class="btn-nav" onclick="abrirCfg()" style="color:#b8d4c0;border-color:rgba(184,212,192,0.4)">
+                    <span class="ico">⚙</span><span class="lbl">CONFIG</span>
+                </button>
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.4 [GANGS & GUIDE] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.5 [CYBER HUD] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -613,7 +622,7 @@ socket.on("hud", p => {
     document.getElementById("h-hw").textContent = `CPU:${p.cpu} | FW:${p.firewall} | VPN:${p.vpn||0}`;
     document.getElementById("h-lvl").textContent = `NV.${p.nivel}`;
     const xpMax = p.xpProx || (p.nivel * 100);
-    document.getElementById("h-xp").textContent = `${p.xp}/${xpMax} XP`;
+    document.getElementById("h-xp").textContent = `${p.xp}/${xpMax}`;
     document.getElementById("xp-bar").style.width = Math.min(100, (p.xp / xpMax) * 100) + "%";
     const tr = document.getElementById("h-trace"); tr.textContent = `RASTRO: ${p.rastreamento}%`;
     tr.classList.toggle("trace-danger", p.rastreamento >= 70); const bdg = document.getElementById("badge-notif");
