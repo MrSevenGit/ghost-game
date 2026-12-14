@@ -122,6 +122,16 @@
         .chat-input-fake { flex: 1; background: #061209; border: 1px solid var(--neon-gold); color: #fff; padding: 8px; border-radius: 5px; font-size: 13px; min-height: 36px; word-break: break-all; }
         .hist-box { background: #050f08; border: 1px solid #163b20; border-radius: 5px; padding: 6px 8px; max-height: 110px; overflow-y: auto; font-size: 11px; color: #b7e3c2; }
 
+        
+        .tab-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+        .tab-btn { background: #0c1f11; color: #8fb899; border: 1px solid #1c4a27; padding: 7px 2px; font-size: 11px; font-weight: 800; border-radius: 4px; text-align: center; }
+        .tab-btn.active { background: var(--neon-cyan); color: #000; border-color: #fff; }
+        .faq-card { background: #07140b; border-left: 3px solid var(--neon-green); padding: 8px 10px; border-radius: 0 5px 5px 0; margin-bottom: 7px; }
+        .faq-q { color: var(--neon-gold); font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+        .faq-a { color: #d6f5de; font-size: 12px; line-height: 1.45; }
+        .clan-input-line { display: flex; align-items: center; background: #040d06; border: 1px solid var(--neon-gold); border-radius: 5px; padding: 6px 8px; margin: 6px 0; font-size: 14px; }
+        #clan-kb .key { padding: 10px 0; font-size: 15px; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -161,11 +171,12 @@
                 <button class="btn-icon" id="btn-bell" onclick="abrirNotifs()" style="position:relative">🔔<span id="badge-notif" style="display:none;position:absolute;top:-4px;right:-4px;background:#ff3b5c;color:#fff;font-size:10px;padding:1px 4px;border-radius:8px;">0</span></button>
                 <button class="btn-icon" style="color:var(--neon-gold);border-color:var(--neon-gold)" onclick="abrirClan()">🛡</button>
                 <button class="btn-icon" onclick="abrirOps()">☰</button>
+                <button class="btn-icon" style="color:var(--neon-green);border-color:var(--neon-green)" onclick="abrirGuia('inicio')">❓</button>
                 <button class="btn-icon" onclick="abrirCfg()">⚙</button>
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v3.2 [CLOUD EDITION] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.4 [GANGS & GUIDE] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -178,7 +189,22 @@
         <div id="teclado"></div>
     </div>
 
-        <!-- Modal Exclusivo de Cla / Gangue -->
+            <div id="modal-guia" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-green)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-green)">❓ CENTRAL DE DÚVIDAS & GUIA</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div class="tab-row">
+                <button class="tab-btn" id="tab-inicio" onclick="abrirGuia('inicio')">🚀 INÍCIO</button>
+                <button class="tab-btn" id="tab-pvp" onclick="abrirGuia('pvp')">💻 HACK/PVP</button>
+                <button class="tab-btn" id="tab-dark" onclick="abrirGuia('dark')">🕶 DARKNET</button>
+                <button class="tab-btn" id="tab-clan" onclick="abrirGuia('clan')">🛡 GANGUES</button>
+            </div>
+            <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+    <!-- Modal Exclusivo de Cla / Gangue -->
     <div id="modal-clan" class="modal-overlay">
         <div class="modal-box" style="border-color:var(--neon-gold)">
             <div class="modal-top">
@@ -282,9 +308,39 @@
         desenharTeclado();
 
         function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
-        function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
+        function abrirGuia(aba) {
+    vibrar(15); fecharModais();
+    const mg = document.getElementById("modal-guia"), gc = document.getElementById("guia-conteudo");
+    if (!mg || !gc) return;
+    mg.style.display = "block";
+    ["inicio", "pvp", "dark", "clan"].forEach(t => { const el = document.getElementById("tab-" + t); if (el) el.classList.toggle("active", t === aba); });
+    const dados = {
+        inicio: [
+            { q: "Como ganho Ghost Coins (GC)?", a: "Toque em MINERAR para ganhar GC com segurança, ou toque em SCAN e depois toque direto no IP azul de um alvo para invadir sem precisar digitar!" },
+            { q: "O que é o RASTRO e como evitar a polícia?", a: "Toda invasão aumenta seu RASTRO. Se chegar a 100%, a polícia confisca metade dos seus GC! Use LIMPAR (-35%) ou PROXY no menu ☰ (zera rastro e troca IP por 120 GC)." },
+            { q: "Para que servem os Contratos?", a: "No menu ☰, toque em Contrato (+GC) para receber um alvo prioritário que paga +80% de bônus!" }
+        ],
+        pvp: [
+            { q: "Para que servem CPU, Firewall e VPN?", a: "CPU aumenta ataque e lucro da mineração. Firewall reduz rastro e defende invasões. VPN aumenta defesa contra outros jogadores." },
+            { q: "Como invadir outros jogadores (PvP)?", a: "Use SCAN para ver hackers online. Se sua CPU for maior que a Defesa (Firewall + VPN) do alvo, você rouba 25% dos GC e extrai dados da memória dele!" },
+            { q: "Como enviar Ghost Coins (PIX)?", a: "Abra o menu ☰, toque em Transferir GC e digite: pix NickDoAmigo Valor (Ex: pix dom 500)." }
+        ],
+        dark: [
+            { q: "Como lucrar com Dados Roubados?", a: "Ao invadir alvos, você extrai pacotes de dados. Vá em Meus Dados no menu ☰, toque no #ID e defina um preço em GC para vender no Mercado Dark." },
+            { q: "Vale a pena comprar dados no Mercado Dark?", a: "Sim! Ao tocar em [COMPRAR] em uma oferta, você revende o arquivo com lucro de +40% sobre o valor base + XP extra!" },
+            { q: "Chat Dark vs Chat Privado (PM)?", a: "Chat Dark é público para todos online. Chat Privado (pm Nick Mensagem) envia mensagem secreta mesmo se o jogador estiver offline!" }
+        ],
+        clan: [
+            { q: "Para que serve subir o Nível do Clã?", a: "Cada nível dá +10% de bônus permanente de GC em minerações e invasões para TODOS os membros da gangue e aumenta força nas guerras!" },
+            { q: "Para que serve o Cofre e doar GC?", a: "Financia: 1) Upar Clã; 2) Ataques DDoS contra gangues rivais (500 GC); 3) Ajuda direta aos membros com o botão Doar p/ Membro." },
+            { q: "Como funciona a Hierarquia?", a: "CHEFE: controle total e saques ilimitados. GERENTE: aprova pedidos, evolui clã, edita mural, inicia guerras e movimenta até 5.000 GC/dia do cofre (com alerta ao Chefe). MEMBRO: veterano. NOVATO: cargo inicial ao entrar." }
+        ]
+    };
+    gc.innerHTML = dados[aba].map(i => `<div class="faq-card"><div class="faq-q">${i.q}</div><div class="faq-a">${i.a}</div></div>`).join("");
+}
+function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; }
 
         function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
 function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
@@ -356,21 +412,64 @@ function abrirSeletorCargo(nickAlvo, meuCargo) {
     `;
 }
 
+let clanBuffer = "", clanShift = 0;
+function desenharTecladoClan() {
+    const cKb = document.getElementById("clan-kb");
+    if (!cKb) return;
+    cKb.innerHTML = "";
+    linhasTeclado.forEach(linha => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        linha.forEach(tecla => {
+            const btn = document.createElement("div");
+            btn.className = "key";
+            if (tecla === "SHIFT") { btn.textContent = clanShift === 2 ? "⇪" : "⇧"; btn.classList.add("key-shift"); if (clanShift > 0) btn.classList.add("ativo"); }
+            else if (tecla === "APAGAR") { btn.textContent = "⌫"; btn.classList.add("key-del"); }
+            else if (tecla === "ESPAÇO") { btn.textContent = "ESPAÇO"; btn.classList.add("key-space"); }
+            else if (tecla === "ENTER") { btn.textContent = "ENVIAR"; btn.classList.add("key-enter"); }
+            else if ([".", "_", "-"].includes(tecla)) { btn.textContent = tecla; btn.classList.add("key-sym"); }
+            else { btn.textContent = clanShift > 0 ? tecla.toUpperCase() : tecla; }
+            btn.addEventListener("pointerdown", (e) => {
+                e.preventDefault(); vibrar(12);
+                if (tecla === "SHIFT") { clanShift = (clanShift + 1) % 3; desenharTecladoClan(); return; }
+                else if (tecla === "APAGAR") clanBuffer = clanBuffer.slice(0, -1);
+                else if (tecla === "ESPAÇO") clanBuffer += " ";
+                else if (tecla === "ENTER") {
+                    const msg = clanBuffer.trim();
+                    if (msg) { socket.emit("comando", "cc " + msg); clanBuffer = ""; }
+                } else {
+                    clanBuffer += clanShift > 0 ? tecla.toUpperCase() : tecla;
+                    if (clanShift === 1) { clanShift = 0; desenharTecladoClan(); }
+                }
+                const disp = document.getElementById("clan-texto-cmd");
+                if (disp) disp.textContent = clanBuffer;
+            });
+            rowDiv.appendChild(btn);
+        });
+        cKb.appendChild(rowDiv);
+    });
+}
+
 function abrirChatClanVisual() {
     if (!playerAtual || !playerAtual.clanData) return;
     const c = playerAtual.clanData;
+    clanBuffer = "";
     let msgsHtml = (c.chatLog || []).length
         ? c.chatLog.map(m => `<div class="chat-bubble ${m.cargo}"><div class="chat-meta"><span>${m.autor} [${m.cargo.toUpperCase()}]</span><span style="color:#777">${m.hora}</span></div><div style="color:#fff">${m.texto}</div></div>`).join("")
-        : `<div style="color:#777;text-align:center;margin-top:80px;">Nenhuma mensagem no chat da gangue ainda.</div>`;
+        : `<div id="chat-vazio-aviso" style="color:#777;text-align:center;margin-top:60px;">Nenhuma mensagem no chat da gangue ainda.</div>`;
     menuClanDinamico.innerHTML = `
         <div class="clan-header-row">
             <span class="clan-tag-big">💬 CHAT INTERNO [${c.tag}]</span>
             <button class="mini-btn" onclick="renderMenuClan(playerAtual)">← Voltar</button>
         </div>
-        <div id="clan-chat-feed" class="chat-box-area">${msgsHtml}</div>
-        <div style="font-size:11px;color:#8fb899;margin-top:6px;">Toque abaixo para digitar no teclado e aperte ENTER:</div>
-        <button class="btn-cmd clan" style="width:100%;margin-top:4px;" onclick="setCmd('cc '); fecharModais();">✍ Escrever Mensagem no Chat do Clã</button>
+        <div id="clan-chat-feed" class="chat-box-area" style="height:175px;">${msgsHtml}</div>
+        <div class="clan-input-line">
+            <span style="color:var(--neon-gold);font-weight:bold;">[${c.tag}]&gt;</span>
+            <div style="flex:1;margin-left:6px;color:#fff;font-weight:bold;min-height:18px;word-break:break-all;"><span id="clan-texto-cmd"></span><span class="cursor"></span></div>
+        </div>
+        <div id="clan-kb" style="display:flex;flex-direction:column;gap:4px;"></div>
     `;
+    desenharTecladoClan();
     const feed = document.getElementById("clan-chat-feed");
     if (feed) feed.scrollTop = feed.scrollHeight;
 }
@@ -505,7 +604,7 @@ function pressionarTecla(t) {
             }
             atualizarDisplay();
         }
-        socket.on("clan_chat", m => { if (playerAtual && playerAtual.clanData) { if (!playerAtual.clanData.chatLog) playerAtual.clanData.chatLog = []; playerAtual.clanData.chatLog.push(m); const feed = document.getElementById("clan-chat-feed"); if (feed) { feed.innerHTML += `<div class="chat-bubble ${m.cargo}"><div class="chat-meta"><span>${m.autor} [${m.cargo.toUpperCase()}]</span><span style="color:#777">${m.hora}</span></div><div style="color:#fff">${m.texto}</div></div>`; feed.scrollTop = feed.scrollHeight; } } });
+        socket.on("clan_chat", m => { if (playerAtual && playerAtual.clanData) { if (!playerAtual.clanData.chatLog) playerAtual.clanData.chatLog = []; playerAtual.clanData.chatLog.push(m); const feed = document.getElementById("clan-chat-feed"); if (feed) { const vz = document.getElementById("chat-vazio-aviso"); if (vz) vz.remove(); feed.innerHTML += `<div class="chat-bubble ${m.cargo}"><div class="chat-meta"><span>${m.autor} [${m.cargo.toUpperCase()}]</span><span style="color:#777">${m.hora}</span></div><div style="color:#fff">${m.texto}</div></div>`; feed.scrollTop = feed.scrollHeight; } } });
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
 socket.on("hud", p => {
     playerAtual = p; document.getElementById("status-dot").classList.add("online");

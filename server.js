@@ -133,7 +133,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v3.3'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v4.4'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
@@ -413,7 +413,6 @@ io.on('connection', (socket) => {
                 if (bancoDados[n] && bancoDados[n].clan === p.clan) {
                     const mSock = io.sockets.sockets.get(sId);
                     if (mSock) {
-                        mSock.emit('msg', { texto: `[CLÃ ${p.clan}] ${p.nome}: ${txt}`, cor: '#00ffaa' });
                         mSock.emit('clan_chat', msgObj);
                     }
                 }
