@@ -13,6 +13,7 @@ app.use((req, res, next) => {
     res.set('Expires', '0');
     next();
 });
+app.get("/ping", (req, res) => res.status(200).send("OK"));
 app.use(express.static('public', { etag: false, lastModified: false }));
 
 app.get("/api/stats", (req, res) => {
