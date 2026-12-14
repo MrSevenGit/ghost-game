@@ -133,6 +133,7 @@
                 </div>
             </div>
             <div class="hud-btns">
+                <button class="btn-icon" id="btn-bell" onclick="abrirNotifs()" style="position:relative">🔔<span id="badge-notif" style="display:none;position:absolute;top:-4px;right:-4px;background:#ff3b5c;color:#fff;font-size:10px;padding:1px 4px;border-radius:8px;">0</span></button>
                 <button class="btn-icon" style="color:var(--neon-gold);border-color:var(--neon-gold)" onclick="abrirClan()">🛡</button>
                 <button class="btn-icon" onclick="abrirOps()">☰</button>
                 <button class="btn-icon" onclick="abrirCfg()">⚙</button>
@@ -257,7 +258,7 @@
 
         function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
         function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
-        function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
+        function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
         function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; }
 
         function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
@@ -310,7 +311,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd" onclick="rapido('proxy'); fecharModais();">Proxy (120 GC)</button>
             <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
-            <button class="btn-cmd dark" onclick="setCmd('pm '); fecharModais();">Chat Privado</button>
+            <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
             <button class="btn-cmd" onclick="rapido('loja'); fecharModais();">Loja Hardware</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
             <button class="btn-cmd" onclick="setCmd('pix '); fecharModais();">Transferir GC</button>
@@ -408,7 +409,10 @@ socket.on("hud", p => {
     document.getElementById("h-xp").textContent = `${p.xp}/${xpMax} XP`;
     document.getElementById("xp-bar").style.width = Math.min(100, (p.xp / xpMax) * 100) + "%";
     const tr = document.getElementById("h-trace"); tr.textContent = `RASTRO: ${p.rastreamento}%`;
-    tr.classList.toggle("trace-danger", p.rastreamento >= 70); renderEssenciais(p);
+    tr.classList.toggle("trace-danger", p.rastreamento >= 70); const bdg = document.getElementById("badge-notif");
+    if (p.naoLidas > 0) { bdg.style.display = "inline-block"; bdg.textContent = p.naoLidas; }
+    else { bdg.style.display = "none"; }
+    renderEssenciais(p);
 });
 socket.on("acao_progresso", d => {
     const box = document.getElementById("prog-box"), bar = document.getElementById("barra"), pctTxt = document.getElementById("prog-pct");

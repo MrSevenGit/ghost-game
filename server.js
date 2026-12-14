@@ -67,6 +67,20 @@ const bots = [
 
 let online = {}, ocupados = {}, mercadoDark = [], nextDadoId = 100;
 
+function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
+    const alvo = bancoDados[nickAlvo];
+    if (!alvo) return;
+    if (!alvo.notifs) alvo.notifs = [];
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    alvo.notifs.unshift({ texto: `[${hora}] ${texto}`, cor, lida: false });
+    if (alvo.notifs.length > 25) alvo.notifs.pop();
+    Object.entries(online).forEach(([sId, n]) => {
+        if (n === nickAlvo) {
+            const s = io.sockets.sockets.get(sId);
+            if (s) { s.emit("msg", { texto, cor }); atualizarHud(s); }
+        }
+    });
+}
 function gerarIp() { return `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`; }
 function getBonusClan(p) { return p.clan && clans[p.clan] ? 1 + (clans[p.clan].nivel * 0.10) : 1; }
 
@@ -78,7 +92,7 @@ function atualizarHud(s) {
         const c = clans[p.clan];
         cargo = c.lider === p.nome ? 'lider' : ((c.gerentes || []).includes(p.nome) ? 'gerente' : 'membro');
     }
-    s.emit('hud', { ...p, cargoClan: cargo, xpProx: p.nivel * 100 });
+    const naoLidas = (p.notifs || []).filter(n => !n.lida).length; s.emit('hud', { ...p, cargoClan: cargo, xpProx: p.nivel * 100, naoLidas });
 }
 
 function verificarNivel(p, s) {
@@ -123,7 +137,7 @@ io.on('connection', (socket) => {
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
-                socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!`, cor: '#1aff5c' });
+                socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!`, cor: '#1aff5c' }); const nl = (bancoDados[nome].notifs || []).filter(n => !n.lida).length; if (nl > 0) socket.emit('msg', { texto: `[NOTIFICAÇÕES] Você tem ${nl} aviso(s) novo(s)! Toque no sino 🔔 acima.`, cor: '#ffe033' });
             }
             online[socket.id] = nome;
             atualizarHud(socket);
@@ -135,7 +149,25 @@ io.on('connection', (socket) => {
         if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
 
-        if (acao === 'bonus_criador') { if (p.id !== 1) return socket.emit('msg', { texto: '[ERRO] Acesso restrito ao Jogador ID #1!', cor: '#ff3b5c' }); p.dinheiro += 5000; salvarBanco(); atualizarHud(socket); return socket.emit('msg', { texto: '[FUNDADOR #1] +5.000 Ghost Coins creditados!', cor: '#ffe033' }); } else if (acao === 'resetar') {
+        if (acao === 'notifs') {
+            const lista = p.notifs || [];
+            if (!lista.length) return socket.emit('msg', { texto: 'Nenhuma notificação salva.', cor: '#888' });
+            socket.emit('msg', { texto: '--- CENTRAL DE NOTIFICAÇÕES ---', cor: '#ffe033' });
+            lista.forEach(n => { n.lida = true; socket.emit('msg', { texto: n.texto, cor: n.cor }); });
+            salvarBanco(); atualizarHud(socket);
+            return;
+        } else if (acao === 'limpar_notifs') {
+            p.notifs = []; salvarBanco(); atualizarHud(socket);
+            return socket.emit('msg', { texto: 'Notificações apagadas.', cor: '#888' });
+        } else if (acao === 'pm') {
+            const dest = partes[1], txt = partes.slice(2).join(' ');
+            if (!dest || !txt) return socket.emit('msg', { texto: '[TUTORIAL CHAT PRIVADO] Digite: pm NickDoJogador SuaMensagem (Funciona mesmo se ele estiver offline!)', cor: '#ff66cc' });
+            const alvoKey = Object.keys(bancoDados).find(k => k.toLowerCase() === dest.toLowerCase());
+            if (!alvoKey) return socket.emit('msg', { texto: 'Jogador não encontrado no servidor.', cor: '#ff3b5c' });
+            notificarJogador(alvoKey, `[PRIVADO de ${p.nome}]: ${txt} [PM:${p.nome}]`, '#ff66cc');
+            salvarBanco();
+            return socket.emit('msg', { texto: `[PRIVADO enviado para ${alvoKey}]: ${txt}`, cor: '#ff66cc' });
+        } else if (acao === 'bonus_criador') { if (p.id !== 1) return socket.emit('msg', { texto: '[ERRO] Acesso restrito ao Jogador ID #1!', cor: '#ff3b5c' }); p.dinheiro += 5000; salvarBanco(); atualizarHud(socket); return socket.emit('msg', { texto: '[FUNDADOR #1] +5.000 Ghost Coins creditados!', cor: '#ffe033' }); } else if (acao === 'resetar') {
             p.dinheiro = 100; p.xp = 0; p.nivel = 1; p.cpu = 1; p.firewall = 1; p.vpn = 0;
             p.rastreamento = 0; p.contratoAtual = null; p.inventario = [];
             salvarBanco(); atualizarHud(socket);
@@ -172,13 +204,47 @@ io.on('connection', (socket) => {
             }
         }
         else if (acao === 'entrar_clan') {
-            if (p.clan) return socket.emit('msg', { texto: 'Você já está em um clã.', cor: '#ff3b5c' });
+            if (p.clan) return socket.emit('msg', { texto: 'Você já pertence a um clã.', cor: '#ff3b5c' });
             const tag = (partes[1] || '').toUpperCase();
-            if (!clans[tag]) return socket.emit('msg', { texto: 'Clã não encontrado.', cor: '#ff3b5c' });
-            p.clan = tag;
-            if (!clans[tag].membros.includes(p.nome)) clans[tag].membros.push(p.nome);
-            salvarBanco(); atualizarHud(socket);
-            io.emit('msg', { texto: `[CLÃ] ${p.nome} ingressou em [${tag}] ${clans[tag].nome}!`, cor: '#ffe033' });
+            const c = clans[tag];
+            if (!c) return socket.emit('msg', { texto: 'Clã não encontrado.', cor: '#ff3b5c' });
+            if (!c.pendentes) c.pendentes = [];
+            if (c.pendentes.includes(p.nome)) return socket.emit('msg', { texto: 'Solicitação já enviada. Aguarde aprovação do Líder ou Gerente!', cor: '#ffe033' });
+            c.pendentes.push(p.nome);
+            socket.emit('msg', { texto: `[SOLICITAÇÃO ENVIADA] Pedido enviado para [${tag}] ${c.nome}. Aguarde aprovação!`, cor: '#29f6ff' });
+            const chefes = [c.lider, ...(c.gerentes || [])];
+            chefes.forEach(chefe => notificarJogador(chefe, `[RECRUTAMENTO ${tag}] ${p.nome} (Nv.${p.nivel}) pediu para entrar! [ACEITAR:${p.nome}] [RECUSAR:${p.nome}]`, '#ffe033'));
+            salvarBanco();
+        } else if (acao === 'pedidos_clan') {
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
+            const c = clans[p.clan];
+            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Sem permissão.', cor: '#ff3b5c' });
+            const pend = c.pendentes || [];
+            if (!pend.length) return socket.emit('msg', { texto: 'Nenhuma solicitação pendente.', cor: '#888' });
+            socket.emit('msg', { texto: `--- PENDENTES [${c.tag}] ---`, cor: '#ffe033' });
+            pend.forEach(cand => socket.emit('msg', `Candidato: ${cand} [ACEITAR:${cand}] [RECUSAR:${cand}]`));
+        } else if (acao === 'aceitar_clan') {
+            if (!p.clan) return;
+            const c = clans[p.clan];
+            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Sem permissão.', cor: '#ff3b5c' });
+            const cand = partes[1];
+            if (!cand || !(c.pendentes || []).includes(cand)) return socket.emit('msg', { texto: 'Pedido não encontrado.', cor: '#ff3b5c' });
+            c.pendentes = c.pendentes.filter(x => x !== cand);
+            if (!bancoDados[cand] || bancoDados[cand].clan) return socket.emit('msg', { texto: 'Jogador indisponível.', cor: '#ff3b5c' });
+            bancoDados[cand].clan = c.tag;
+            if (!c.membros.includes(cand)) c.membros.push(cand);
+            notificarJogador(cand, `[GANGUE] Seu pedido foi APROVADO! Você agora faz parte de [${c.tag}] ${c.nome}!`, '#1aff5c');
+            salvarBanco();
+            io.emit('msg', { texto: `[GANGUE] ${cand} entrou para [${c.tag}] ${c.nome}!`, cor: '#1aff5c' });
+        } else if (acao === 'recusar_clan') {
+            if (!p.clan) return;
+            const c = clans[p.clan];
+            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return;
+            const cand = partes[1];
+            c.pendentes = (c.pendentes || []).filter(x => x !== cand);
+            notificarJogador(cand, `[GANGUE] Sua solicitação para [${c.tag}] foi recusada.`, '#ff3b5c');
+            salvarBanco();
+            socket.emit('msg', { texto: `Pedido de ${cand} recusado.`, cor: '#ff3b5c' });
         } else if (acao === 'doar_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const val = parseInt(partes[1]);
@@ -391,10 +457,7 @@ io.on('connection', (socket) => {
                         p.inventario.push(dadoPlayer);
                         socket.emit('msg', { texto: `[PVP] Invadiu ${alvo.nome}! +${roubado} GC + ID: #${dadoPlayer.id}!`, cor: '#1aff5c' });
                         const alvoSock = io.sockets.sockets.get(alvoId);
-                        if (alvoSock) {
-                            alvoSock.emit('msg', { texto: `[ALERTA] ${p.nome} invadiu você e roubou ${roubado} GC!`, cor: '#ff3b5c' });
-                            atualizarHud(alvoSock);
-                        }
+                        notificarJogador(alvo.nome, `[ALERTA INVASÃO] ${p.nome} invadiu seu sistema e roubou ${roubado} GC!`, '#ff3b5c');
                         verificarNivel(p, socket); verificarRastro(p, socket);
                     } else {
                         p.rastreamento += 25;
