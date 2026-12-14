@@ -192,7 +192,7 @@
             </div>
             <div class="sec-title" style="margin-top:6px;">Conta & Segurança</div>
             <div class="grid-menu">
-                <button class="btn-cmd" onclick="sairConta()">Trocar Conta</button>
+                <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033" onclick="sairConta()">Sair / Desligar</button>
                 <button class="btn-cmd btn-danger" onclick="confirmarReset()">Resetar Conta</button>
             </div>
         </div>
@@ -314,7 +314,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
             <button class="btn-cmd" onclick="rapido('loja'); fecharModais();">Loja Hardware</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
-            <button class="btn-cmd" onclick="setCmd('pix '); fecharModais();">Transferir GC</button>
+            <button class="btn-cmd" onclick="setCmd('pix '); addLog('[TUTORIAL PIX] Para enviar Ghost Coins a outro jogador, digite: pix NickDoJogador Valor (Ex: pix dom 500)', '#29f6ff'); fecharModais();">Transferir GC</button>
         </div>
     `;
 }
@@ -340,7 +340,7 @@ function renderMenuClan(p) {
         <div class="sec-title" style="margin-top:8px;">Gestão da Liderança</div>
         <div class="grid-menu">
             <button class="btn-cmd clan" onclick="rapido('pedidos_clan'); fecharModais();">Pedidos Entrada</button>
-            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Evoluir Servidor</button>
+            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Evoluir Servidor</button><button class="btn-cmd clan" onclick="setCmd('sacar_clan '); fecharModais();">Sacar Cofre</button><button class="btn-cmd clan" onclick="setCmd('doar_membro '); fecharModais();">Doar p/ Membro</button>
             <button class="btn-cmd clan" onclick="setCmd('atacar_clan '); fecharModais();">Atacar Rival</button>
             <button class="btn-cmd clan" onclick="setCmd('mural_clan '); fecharModais();">Editar Mural</button>
         </div>` : "";
