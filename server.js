@@ -133,7 +133,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v4.5'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v4.6'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
@@ -157,6 +157,10 @@ io.on('connection', (socket) => {
                 if (bancoDados[nome].senha !== senha) return socket.emit('msg', { texto: '[ERRO] Senha incorreta!', cor: '#ff3b5c' });
                 if (!bancoDados[nome].inventario) bancoDados[nome].inventario = [];
                 if (bancoDados[nome].vpn === undefined) bancoDados[nome].vpn = 0;
+                if (bancoDados[nome].rig === undefined) bancoDados[nome].rig = 0;
+                if (bancoDados[nome].bruteforce === undefined) bancoDados[nome].bruteforce = 0;
+                if (bancoDados[nome].cleaner === undefined) bancoDados[nome].cleaner = 0;
+                if (bancoDados[nome].decrypt === undefined) bancoDados[nome].decrypt = 0;
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
@@ -459,7 +463,7 @@ io.on('connection', (socket) => {
             mercadoDark.splice(idx, 1); p.dinheiro -= oferta.preco;
             if (bancoDados[oferta.vendedor]) bancoDados[oferta.vendedor].dinheiro += oferta.preco;
 
-            const lucro = Math.floor(oferta.valor * 1.4), xp = Math.floor(oferta.valor * 0.25) + 30;
+            const multDec = 1.4 + ((p.decrypt || 0) * 0.25); const lucro = Math.floor(oferta.valor * multDec), xp = Math.floor(oferta.valor * 0.25) + 30;
             p.dinheiro += lucro; p.xp += xp;
             verificarNivel(p, socket); salvarBanco(); atualizarHud(socket);
 
@@ -483,16 +487,44 @@ io.on('connection', (socket) => {
             p.dinheiro -= val; bancoDados[dest].dinheiro += val;
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `[+] Enviado ${val} GC para ${dest}.`, cor: '#1aff5c' });
-        } else if (acao === 'loja') {
-            socket.emit('msg', { texto: `--- DARK MARKET (GC) ---`, cor: '#ffe033' });
-            socket.emit('msg', `CPU Nv.${p.cpu} (${p.cpu * 150} GC) [BUY:cpu] | FW Nv.${p.firewall} (${p.firewall * 150} GC) [BUY:firewall] | VPN Nv.${p.vpn} (${(p.vpn + 1) * 200} GC) [BUY:vpn]`);
+                } else if (acao === 'loja') {
+            socket.emit('msg', { texto: '=== HARDWARE ===', cor: '#ffe033' });
+            socket.emit('msg', `CPU Nv.${p.cpu} (${p.cpu * 150} GC) [BUY:cpu] | Firewall Nv.${p.firewall} (${p.firewall * 150} GC) [BUY:firewall]`);
+            socket.emit('msg', `VPN Nv.${p.vpn} (${(p.vpn + 1) * 200} GC) [BUY:vpn] | Mining Rig Nv.${p.rig || 0} (${((p.rig || 0) + 1) * 300} GC) [BUY:rig]`);
+            socket.emit('msg', { texto: '=== SOFTWARES & EXPLOITS ===', cor: '#29f6ff' });
+            socket.emit('msg', `BruteForce.exe Nv.${p.bruteforce || 0} (${((p.bruteforce || 0) + 1) * 400} GC) [BUY:bruteforce]`);
+            socket.emit('msg', `LogCleaner Pro Nv.${p.cleaner || 0} (${((p.cleaner || 0) + 1) * 250} GC) [BUY:cleaner]`);
+            socket.emit('msg', `CryptoDecryptor Nv.${p.decrypt || 0} (${((p.decrypt || 0) + 1) * 350} GC) [BUY:decrypt]`);
+            socket.emit('msg', { texto: '=== UTILITÁRIOS TÁTICOS ===', cor: '#e099ff' });
+            socket.emit('msg', `Escudo Fantasma 30min (350 GC) [BUY:escudo] | Proxy Tor (120 GC) [BUY:proxy]`);
         } else if (acao === 'comprar') {
             const item = (partes[1] || '').toLowerCase();
-            if (item === 'cpu' && p.dinheiro >= p.cpu * 150) { p.dinheiro -= p.cpu * 150; p.cpu++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] CPU Nv.${p.cpu}!`); }
-            else if (item === 'firewall' && p.dinheiro >= p.firewall * 150) { p.dinheiro -= p.firewall * 150; p.firewall++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] Firewall Nv.${p.firewall}!`); }
-            else if (item === 'vpn' && p.dinheiro >= (p.vpn + 1) * 200) { p.dinheiro -= (p.vpn + 1) * 200; p.vpn++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] VPN Nv.${p.vpn}!`); }
-            else { socket.emit('msg', { texto: 'GC insuficiente ou item inválido.', cor: '#ff3b5c' }); }
-        } else if (acao === 'scan') {
+            const precos = {
+                cpu: p.cpu * 150,
+                firewall: p.firewall * 150,
+                vpn: (p.vpn + 1) * 200,
+                rig: ((p.rig || 0) + 1) * 300,
+                bruteforce: ((p.bruteforce || 0) + 1) * 400,
+                cleaner: ((p.cleaner || 0) + 1) * 250,
+                decrypt: ((p.decrypt || 0) + 1) * 350,
+                escudo: 350,
+                proxy: 120
+            };
+            if (!precos[item]) return socket.emit('msg', { texto: 'Item inválido. Abra a Loja no menu ☰.', cor: '#ff3b5c' });
+            if (p.dinheiro < precos[item]) return socket.emit('msg', { texto: `Ghost Coins insuficientes! Custa ${precos[item]} GC.`, cor: '#ff3b5c' });
+
+            p.dinheiro -= precos[item];
+            if (item === 'cpu') { p.cpu++; socket.emit('msg', { texto: `[HARDWARE] CPU atualizada para Nv.${p.cpu}!`, cor: '#1aff5c' }); }
+            else if (item === 'firewall') { p.firewall++; socket.emit('msg', { texto: `[HARDWARE] Firewall atualizado para Nv.${p.firewall}!`, cor: '#1aff5c' }); }
+            else if (item === 'vpn') { p.vpn++; socket.emit('msg', { texto: `[HARDWARE] Placa VPN atualizada para Nv.${p.vpn}!`, cor: '#1aff5c' }); }
+            else if (item === 'rig') { p.rig = (p.rig || 0) + 1; socket.emit('msg', { texto: `[HARDWARE] Mining Rig Nv.${p.rig} instalado (+${p.rig * 35} GC por mineração)!`, cor: '#ffe033' }); }
+            else if (item === 'bruteforce') { p.bruteforce = (p.bruteforce || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] BruteForce.exe Nv.${p.bruteforce} (+${p.bruteforce} Poder de Ataque)!`, cor: '#29f6ff' }); }
+            else if (item === 'cleaner') { p.cleaner = (p.cleaner || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] LogCleaner Pro Nv.${p.cleaner} instalado!`, cor: '#29f6ff' }); }
+            else if (item === 'decrypt') { p.decrypt = (p.decrypt || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDecryptor Nv.${p.decrypt} (+${p.decrypt * 25}% lucro revenda)!`, cor: '#29f6ff' }); }
+            else if (item === 'escudo') { p.escudoAte = Date.now() + (30 * 60 * 1000); socket.emit('msg', { texto: `[TÁTICO] Escudo Fantasma ativado por 30 minutos!`, cor: '#e099ff' }); }
+            else if (item === 'proxy') { p.rastreamento = 0; p.ip = gerarIp(); socket.emit('msg', { texto: `[TÁTICO] Novo IP: ${p.ip} | Rastro zerado!`, cor: '#e099ff' }); }
+            salvarBanco(); atualizarHud(socket);
+} else if (acao === 'scan') {
             socket.emit('msg', { texto: '--- HACKERS ONLINE (Toque no IP) ---', cor: '#29f6ff' });
             Object.entries(online).forEach(([id, n]) => {
                 const j = bancoDados[n];
@@ -521,7 +553,7 @@ io.on('connection', (socket) => {
             socket.emit('acao_progresso', { texto: 'Minerando GC...', tempo: 1800 });
             setTimeout(() => {
                 delete ocupados[socket.id];
-                const ganho = Math.floor(40 * p.cpu * getBonusClan(p));
+                const ganho = Math.floor(((40 * p.cpu) + ((p.rig || 0) * 35)) * getBonusClan(p));
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, 1800);
@@ -531,7 +563,7 @@ io.on('connection', (socket) => {
             socket.emit('acao_progresso', { texto: 'Limpando logs...', tempo: 1200 });
             setTimeout(() => {
                 delete ocupados[socket.id];
-                p.rastreamento = Math.max(0, p.rastreamento - 35);
+                const reducao = 35 + ((p.cleaner || 0) * 15); p.rastreamento = Math.max(0, p.rastreamento - reducao);
                 salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Rastro: ${p.rastreamento}%`);
             }, 1200);
@@ -548,7 +580,7 @@ io.on('connection', (socket) => {
             setTimeout(() => {
                 delete ocupados[socket.id];
                 if (bot) {
-                    if (p.cpu >= bot.def) {
+                    const atkTotal = p.cpu + (p.bruteforce || 0); if (atkTotal >= bot.def) {
                         let ganho = Math.floor(bot.recompensa * getBonusClan(p));
                         p.xp += bot.xp;
                         p.rastreamento += Math.max(8, (bot.def * 22) - (p.firewall * 5));
@@ -573,9 +605,9 @@ io.on('connection', (socket) => {
                 } else {
                     const [alvoId, alvoNick] = pEntry;
                     const alvo = bancoDados[alvoNick];
-                    if (p.clan && p.clan === alvo.clan) return socket.emit('msg', { texto: 'Mesmo clã!', cor: '#ffe033' });
+                    if (p.clan && p.clan === alvo.clan) return socket.emit('msg', { texto: 'Mesmo clã!', cor: '#ffe033' }); if (alvo.escudoAte && alvo.escudoAte > Date.now()) return socket.emit('msg', { texto: '[BLOQUEADO] Este jogador está protegido por um Escudo Fantasma!', cor: '#e099ff' });
                     const defesaTotal = alvo.firewall + (alvo.vpn || 0);
-                    if (p.cpu > defesaTotal) {
+                    const atkPvp = p.cpu + (p.bruteforce || 0); if (atkPvp > defesaTotal) {
                         const roubado = Math.floor(alvo.dinheiro * 0.25);
                         alvo.dinheiro -= roubado; p.dinheiro += roubado;
                         p.xp += 60; p.rastreamento += 25;

@@ -132,6 +132,14 @@
         .clan-input-line { display: flex; align-items: center; background: #040d06; border: 1px solid var(--neon-gold); border-radius: 5px; padding: 6px 8px; margin: 6px 0; font-size: 14px; }
         #clan-kb .key { padding: 10px 0; font-size: 15px; }
 
+        
+        .shop-item { background: #07140b; border: 1px solid #1c4a27; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .shop-info { flex: 1; }
+        .shop-name { font-size: 13px; font-weight: 800; color: #fff; }
+        .shop-desc { font-size: 11px; color: #99c7a6; margin-top: 2px; }
+        .btn-buy { background: #004d16; color: #fff; border: 1px solid var(--neon-green); padding: 7px 10px; border-radius: 5px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .btn-buy:active { background: var(--neon-green); color: #000; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -185,7 +193,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.5 [CYBER HUD] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.6 [CYBER SHOP] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -211,6 +219,20 @@
                 <button class="tab-btn" id="tab-clan" onclick="abrirGuia('clan')">🛡 GANGUES</button>
             </div>
             <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+        <div id="modal-loja" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-gold)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-gold)">🛒 LOJA CYBERNET</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div class="tab-row" style="grid-template-columns: repeat(3, 1fr);">
+                <button class="tab-btn" id="stab-hw" onclick="abrirLoja('hw')">🖥 HARDWARE</button>
+                <button class="tab-btn" id="stab-sw" onclick="abrirLoja('sw')">💿 SOFTWARE</button>
+                <button class="tab-btn" id="stab-ut" onclick="abrirLoja('ut')">🛡 TÁTICO</button>
+            </div>
+            <div id="loja-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -317,7 +339,34 @@
         desenharTeclado();
 
         function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
-        function abrirGuia(aba) {
+        function abrirLoja(aba) {
+    if (!playerAtual) return alert("Faça login primeiro!");
+    vibrar(15); fecharModais();
+    const ml = document.getElementById("modal-loja"), lc = document.getElementById("loja-conteudo");
+    ml.style.display = "block";
+    ["hw", "sw", "ut"].forEach(t => { const el = document.getElementById("stab-" + t); if (el) el.classList.toggle("active", t === aba); });
+    const p = playerAtual;
+    const itens = {
+        hw: [
+            { id: "cpu", nome: `Processador CPU (Nv.${p.cpu})`, desc: "Aumenta poder de invasão e +40 GC na mineração.", preco: p.cpu * 150 },
+            { id: "firewall", nome: `Firewall Físico (Nv.${p.firewall})`, desc: "Reduz rastro ganho e aumenta defesa PvP.", preco: p.firewall * 150 },
+            { id: "vpn", nome: `Roteador VPN (Nv.${p.vpn || 0})`, desc: "Oculta IP e soma defesa extra contra hackers.", preco: ((p.vpn || 0) + 1) * 200 },
+            { id: "rig", nome: `Mining Rig ASIC (Nv.${p.rig || 0})`, desc: "Gera +35 GC extras toda vez que você minera.", preco: ((p.rig || 0) + 1) * 300 }
+        ],
+        sw: [
+            { id: "bruteforce", nome: `BruteForce.exe (Nv.${p.bruteforce || 0})`, desc: "Software de ataque: +1 de força total em invasões.", preco: ((p.bruteforce || 0) + 1) * 400 },
+            { id: "cleaner", nome: `LogCleaner Pro (Nv.${p.cleaner || 0})`, desc: "Aumenta em +15% a limpeza de rastro ao usar LIMPAR.", preco: ((p.cleaner || 0) + 1) * 250 },
+            { id: "decrypt", nome: `CryptoDecryptor (Nv.${p.decrypt || 0})`, desc: "Aumenta em +25% o lucro ao comprar dados no Mercado.", preco: ((p.decrypt || 0) + 1) * 350 }
+        ],
+        ut: [
+            { id: "escudo", nome: "Escudo Fantasma (30 min)", desc: "Bloqueia ataques PvP de outros jogadores por 30 minutos.", preco: 350 },
+            { id: "proxy", nome: "Proxy Tor Instantâneo", desc: "Zera seu rastro imediatamente e gera um novo IP.", preco: 120 }
+        ]
+    };
+    lc.innerHTML = `<div style="font-size:12px;color:#ffe033;margin-bottom:8px;font-weight:bold;">Seu Saldo: ${p.dinheiro} GC</div>` +
+        itens[aba].map(it => `<div class="shop-item"><div class="shop-info"><div class="shop-name">${it.nome}</div><div class="shop-desc">${it.desc}</div></div><button class="btn-buy" onclick="rapido('comprar ${it.id}'); setTimeout(() => abrirLoja('${aba}'), 250);">${it.preco} GC</button></div>`).join("");
+}
+function abrirGuia(aba) {
     vibrar(15); fecharModais();
     const mg = document.getElementById("modal-guia"), gc = document.getElementById("guia-conteudo");
     if (!mg || !gc) return;
@@ -349,7 +398,7 @@
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; }
 
         function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
 function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
@@ -402,7 +451,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
-            <button class="btn-cmd" onclick="rapido('loja'); fecharModais();">Loja Hardware</button>
+            <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
             <button class="btn-cmd" onclick="setCmd('pix '); addLog('[TUTORIAL PIX] Para enviar Ghost Coins a outro jogador, digite: pix NickDoJogador Valor (Ex: pix dom 500)', '#29f6ff'); fecharModais();">Transferir GC</button>
         </div>
