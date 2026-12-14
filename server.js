@@ -72,7 +72,7 @@ function atualizarHud(s) {
         const c = clans[p.clan];
         cargo = c.lider === p.nome ? 'lider' : ((c.gerentes || []).includes(p.nome) ? 'gerente' : 'membro');
     }
-    s.emit('hud', { ...p, cargoClan: cargo });
+    s.emit('hud', { ...p, cargoClan: cargo, xpProx: p.nivel * 100 });
 }
 
 function verificarNivel(p, s) {
@@ -129,7 +129,7 @@ io.on('connection', (socket) => {
         if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
 
-        if (acao === 'resetar') {
+        if (acao === 'bonus_criador') { p.dinheiro += 3000; salvarBanco(); atualizarHud(socket); return socket.emit('msg', { texto: '[FUNDADOR] +3.000 Ghost Coins creditados! Use: criar_clan TAG Nome', cor: '#ffe033' }); } else if (acao === 'resetar') {
             p.dinheiro = 100; p.xp = 0; p.nivel = 1; p.cpu = 1; p.firewall = 1; p.vpn = 0;
             p.rastreamento = 0; p.contratoAtual = null; p.inventario = [];
             salvarBanco(); atualizarHud(socket);
