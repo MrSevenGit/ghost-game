@@ -133,6 +133,7 @@
                 </div>
             </div>
             <div class="hud-btns">
+                <button class="btn-icon" style="color:var(--neon-gold);border-color:var(--neon-gold)" onclick="abrirClan()">🛡</button>
                 <button class="btn-icon" onclick="abrirOps()">☰</button>
                 <button class="btn-icon" onclick="abrirCfg()">⚙</button>
             </div>
@@ -151,11 +152,21 @@
         <div id="teclado"></div>
     </div>
 
-    <!-- Modal 1: Central de Operações & Clã -->
+        <!-- Modal Exclusivo de Cla / Gangue -->
+    <div id="modal-clan" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-gold)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-gold)">🛡 ÁREA DE CLÃ & GANGUE</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div id="menu-clan-dinamico"></div>
+        </div>
+    </div>
+    <!-- Modal 1: Central de Operações -->
     <div id="modal-ops" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-top">
-                <span class="modal-title">☰ OPERAÇÕES & CLÃ</span>
+                <span class="modal-title">☰ OPERAÇÕES & DARKNET</span>
                 <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
             </div>
             <div id="menu-dinamico"></div>
@@ -195,7 +206,7 @@
         const textoCmd = document.getElementById('texto-cmd');
         const teclado = document.getElementById('teclado');
         const atalhos = document.getElementById('atalhos');
-        const modalOps = document.getElementById('modal-ops');
+        const modalOps = document.getElementById('modal-ops'), modalClan = document.getElementById('modal-clan'), menuClanDinamico = document.getElementById('menu-clan-dinamico');
         const modalCfg = document.getElementById('modal-cfg');
         const menuDinamico = document.getElementById('menu-dinamico');
         let buffer = '', vibOn = true, crtOn = true, dicasOn = true, fontIdx = 1, playerAtual = null; const fontes = [{n:"Pequena",s:"12px"},{n:"Média",s:"14px"},{n:"Grande",s:"16px"}];
@@ -245,9 +256,9 @@
         desenharTeclado();
 
         function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
-        function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; }
+        function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; }
 
         function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
 function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
@@ -289,13 +300,61 @@ function renderEssenciais(p) {
 }
 function renderMenuCompleto(p) {
     if (!p) {
-        menuDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Digite: login SeuNome SuaSenha</button>`;
+        menuDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Fazer Login</button>`;
         return;
     }
-    let cHtml = !p.clan
-        ? `<button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Ver Clãs</button><button class="btn-cmd clan" onclick="setCmd('criar_clan '); fecharModais();">Criar Clã (2500 GC)</button><button class="btn-cmd clan" onclick="setCmd('entrar_clan '); fecharModais();">Ingressar em Clã</button>`
-        : `<button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Info do Clã</button><button class="btn-cmd clan" onclick="setCmd('cc '); fecharModais();">Chat do Clã</button><button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharModais();">Doar GC ao Clã</button>${(p.cargoClan==="lider"||p.cargoClan==="gerente") ? `<button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Evoluir Clã</button><button class="btn-cmd clan" onclick="setCmd('expulsar_clan '); fecharModais();">Expulsar</button>` : ""}${p.cargoClan==="lider" ? `<button class="btn-cmd clan" onclick="setCmd('promover_clan '); fecharModais();">Promover Gerente</button>` : ""}<button class="btn-cmd btn-danger" onclick="rapido('sair_clan'); fecharModais();">Sair do Clã</button>`;
-    menuDinamico.innerHTML = `<div class="sec-title">Operações & DarkNet</div><div class="grid-menu" style="margin-bottom:10px;"><button class="btn-cmd" onclick="rapido('contrato'); fecharModais();">Contrato (+GC)</button><button class="btn-cmd" onclick="rapido('proxy'); fecharModais();">Proxy (120 GC)</button><button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button><button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button><button class="btn-cmd dark" onclick="setCmd('pm '); fecharModais();">Chat Privado</button><button class="btn-cmd" onclick="rapido('loja'); fecharModais();">Loja Hardware</button><button class="btn-cmd" onclick="setCmd('comprar '); fecharModais();">Comprar Item</button><button class="btn-cmd" onclick="rapido('top'); fecharModais();">Ranking Top 5</button><button class="btn-cmd" onclick="setCmd('pix '); fecharModais();">Transferir GC</button></div><div class="sec-title">Área de Clã</div><div class="grid-menu">${cHtml}</div>`;
+    menuDinamico.innerHTML = `
+        <div class="sec-title">Operações & DarkNet</div>
+        <div class="grid-menu">
+            <button class="btn-cmd" onclick="rapido('contrato'); fecharModais();">Contrato (+GC)</button>
+            <button class="btn-cmd" onclick="rapido('proxy'); fecharModais();">Proxy (120 GC)</button>
+            <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
+            <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
+            <button class="btn-cmd dark" onclick="setCmd('pm '); fecharModais();">Chat Privado</button>
+            <button class="btn-cmd" onclick="rapido('loja'); fecharModais();">Loja Hardware</button>
+            <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
+            <button class="btn-cmd" onclick="setCmd('pix '); fecharModais();">Transferir GC</button>
+        </div>
+    `;
+}
+function renderMenuClan(p) {
+    if (!p) {
+        menuClanDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Fazer Login</button>`;
+        return;
+    }
+    if (!p.clan) {
+        menuClanDinamico.innerHTML = `
+            <div class="sec-title">Recrutamento & Gangues</div>
+            <div class="grid-menu">
+                <button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Listar Clãs</button>
+                <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Ranking Clãs</button>
+                <button class="btn-cmd clan" onclick="setCmd('criar_clan '); fecharModais();">Criar Clã (2500 GC)</button>
+                <button class="btn-cmd clan" onclick="setCmd('entrar_clan '); fecharModais();">Pedir Entrada</button>
+            </div>
+        `;
+        return;
+    }
+    const isCargo = p.cargoClan === "lider" || p.cargoClan === "gerente";
+    let gestaoHtml = isCargo ? `
+        <div class="sec-title" style="margin-top:8px;">Gestão da Liderança</div>
+        <div class="grid-menu">
+            <button class="btn-cmd clan" onclick="rapido('pedidos_clan'); fecharModais();">Pedidos Entrada</button>
+            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Evoluir Servidor</button>
+            <button class="btn-cmd clan" onclick="setCmd('atacar_clan '); fecharModais();">Atacar Rival</button>
+            <button class="btn-cmd clan" onclick="setCmd('mural_clan '); fecharModais();">Editar Mural</button>
+        </div>` : "";
+    menuClanDinamico.innerHTML = `
+        <div class="sec-title">Comandos do Clã [${p.clan}]</div>
+        <div class="grid-menu">
+            <button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Info & Cofre</button>
+            <button class="btn-cmd clan" onclick="rapido('membros_clan'); fecharModais();">Ver Membros</button>
+            <button class="btn-cmd clan" onclick="setCmd('cc '); fecharModais();">Chat do Clã</button>
+            <button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharModais();">Doar GC</button>
+            <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Clãs</button>
+            <button class="btn-cmd btn-danger" onclick="rapido('sair_clan'); fecharModais();">Sair do Clã</button>
+        </div>
+        ${gestaoHtml}
+    `;
 }
 renderEssenciais(null);
 function formatarClicavel(txt) {

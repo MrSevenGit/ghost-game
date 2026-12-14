@@ -166,7 +166,7 @@ io.on('connection', (socket) => {
                 const c = clans[p.clan];
                 const gers = (c.gerentes || []).length ? c.gerentes.join(', ') : 'Nenhum';
                 socket.emit('msg', { texto: `=== CLÃ [${c.tag}] ${c.nome} ===`, cor: '#ffe033' });
-                socket.emit('msg', `Líder: ${c.lider} | Gerentes: ${gers}`);
+                if (c.mural) socket.emit('msg', { texto: `[MURAL]: ${c.mural}`, cor: '#29f6ff' }); socket.emit('msg', `Líder: ${c.lider} | Gerentes: ${gers} | Reputação: ${c.rep || 0}`);
                 socket.emit('msg', `Nível: Nv.${c.nivel} (+${c.nivel * 10}% GC) | Cofre: ${c.cofre} GC (Up: ${c.nivel * 1500} GC)`);
                 socket.emit('msg', `Membros (${c.membros.length}): ${c.membros.join(', ')}`);
             }
@@ -293,7 +293,7 @@ io.on('connection', (socket) => {
             socket.emit('msg', { texto: `[+] Enviado ${val} GC para ${dest}.`, cor: '#1aff5c' });
         } else if (acao === 'loja') {
             socket.emit('msg', { texto: `--- DARK MARKET (GC) ---`, cor: '#ffe033' });
-            socket.emit('msg', `cpu (${p.cpu * 150} GC) | firewall (${p.firewall * 150} GC) | vpn (${(p.vpn + 1) * 200} GC)`);
+            socket.emit('msg', `CPU Nv.${p.cpu} (${p.cpu * 150} GC) [BUY:cpu] | FW Nv.${p.firewall} (${p.firewall * 150} GC) [BUY:firewall] | VPN Nv.${p.vpn} (${(p.vpn + 1) * 200} GC) [BUY:vpn]`);
         } else if (acao === 'comprar') {
             const item = (partes[1] || '').toLowerCase();
             if (item === 'cpu' && p.dinheiro >= p.cpu * 150) { p.dinheiro -= p.cpu * 150; p.cpu++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] CPU Nv.${p.cpu}!`); }
