@@ -1,27 +1,52 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-const fs = require('fs');
+const mongoose = require('mongoose');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static('public'));
+app.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    next();
+});
+app.use(express.static('public', { etag: false, lastModified: false }));
 
-const SAVE_FILE = 'saves.json';
-const CLAN_FILE = 'clans.json';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://tonylimaoliver553_db_user:nwK7Bh6N3XlHWNus@cluster0.z8pwk5y.mongodb.net/ghostgame?retryWrites=true&w=majority';
+mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
+
+const EstadoSchema = new mongoose.Schema({
+    _id: String,
+    bancoDados: { type: Object, default: {} },
+    clans: { type: Object, default: {} }
+}, { minimize: false });
+const Estado = mongoose.model('Estado', EstadoSchema);
+
 const CUSTO_CRIAR_CLAN = 2500;
-
 let bancoDados = {};
 let clans = {};
 
-if (fs.existsSync(SAVE_FILE)) { try { bancoDados = JSON.parse(fs.readFileSync(SAVE_FILE, 'utf8')); } catch (e) {} }
-if (fs.existsSync(CLAN_FILE)) { try { clans = JSON.parse(fs.readFileSync(CLAN_FILE, 'utf8')); } catch (e) {} }
+async function carregarBanco() {
+    try {
+        let doc = await Estado.findById('global');
+        if (!doc) doc = await Estado.create({ _id: 'global', bancoDados: {}, clans: {} });
+        bancoDados = doc.bancoDados || {};
+        clans = doc.clans || {};
+        console.log('Dados carregados da nuvem!');
+    } catch (e) { console.error(e); }
+}
 
-function salvarBanco() {
-    fs.writeFileSync(SAVE_FILE, JSON.stringify(bancoDados, null, 2));
-    fs.writeFileSync(CLAN_FILE, JSON.stringify(clans, null, 2));
+let salvando = false;
+async function salvarBanco() {
+    if (salvando) return;
+    salvando = true;
+    try {
+        await Estado.findByIdAndUpdate('global', { bancoDados, clans }, { upsert: true });
+    } catch (e) { console.error(e); }
+    salvando = false;
 }
 
 const bots = [
@@ -53,7 +78,7 @@ function atualizarHud(s) {
 function verificarNivel(p, s) {
     while (p.xp >= p.nivel * 100) {
         p.xp -= p.nivel * 100; p.nivel++;
-        s.emit('msg', { texto: `[LEVEL UP!] Nível ${p.nivel}!`, cor: '#d580ff' });
+        s.emit('msg', { texto: `[LEVEL UP!] Nível ${p.nivel}!`, cor: '#e099ff' });
     }
 }
 
@@ -61,12 +86,12 @@ function verificarRastro(p, s) {
     if (p.rastreamento >= 100) {
         const multa = Math.floor(p.dinheiro * 0.5);
         p.dinheiro -= multa; p.rastreamento = 0; p.ip = gerarIp();
-        s.emit('msg', { texto: `[POLÍCIA] IP rastreado! Multa de ${multa} GC e novo IP: ${p.ip}`, cor: '#ff2a4b' });
+        s.emit('msg', { texto: `[POLÍCIA] IP rastreado! Multa de ${multa} GC e novo IP: ${p.ip}`, cor: '#ff3b5c' });
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('msg', { texto: '=== DARKNET SHELL CONECTADO ===', cor: '#00f3ff' });
-    socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#00ff41' });
+    socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
         const partes = raw.trim().split(' ');
@@ -76,7 +101,7 @@ io.on('connection', (socket) => {
         if (acao === 'login') {
             const nome = (partes[1] || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 15);
             const senha = (partes[2] || '').trim();
-            if (!nome || !senha) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff2a4b' });
+            if (!nome || !senha) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
 
             if (!bancoDados[nome]) {
                 bancoDados[nome] = {
@@ -84,118 +109,108 @@ io.on('connection', (socket) => {
                     cpu: 1, firewall: 1, vpn: 0, rastreamento: 0, contratoAtual: null, inventario: [], clan: null
                 };
                 salvarBanco();
-                socket.emit('msg', { texto: `[+] Conta criada: ${nome} (100 GC iniciais)`, cor: '#00ff41' });
+                socket.emit('msg', { texto: `[+] Conta criada na nuvem: ${nome} (100 GC)`, cor: '#1aff5c' });
             } else {
-                if (!bancoDados[nome].senha) bancoDados[nome].senha = senha;
-                if (bancoDados[nome].senha !== senha) return socket.emit('msg', { texto: '[ERRO] Senha incorreta!', cor: '#ff2a4b' });
+                if (bancoDados[nome].senha !== senha) return socket.emit('msg', { texto: '[ERRO] Senha incorreta!', cor: '#ff3b5c' });
                 if (!bancoDados[nome].inventario) bancoDados[nome].inventario = [];
                 if (bancoDados[nome].vpn === undefined) bancoDados[nome].vpn = 0;
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
-                socket.emit('msg', { texto: `[+] Acesso autorizado: ${nome}`, cor: '#00ff41' });
+                socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!`, cor: '#1aff5c' });
             }
             online[socket.id] = nome;
             atualizarHud(socket);
             const tag = bancoDados[nome].clan ? `[${bancoDados[nome].clan}] ` : '';
-            io.emit('msg', { texto: `[DARKNET] ${tag}${nome} conectou-se (${bancoDados[nome].ip}).`, cor: '#00bfff' });
+            io.emit('msg', { texto: `[DARKNET] ${tag}${nome} conectou-se (${bancoDados[nome].ip}).`, cor: '#29f6ff' });
             return;
         }
 
-        if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff2a4b' });
+        if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
 
-        if (acao === 'help') {
+        if (acao === 'resetar') {
+            p.dinheiro = 100; p.xp = 0; p.nivel = 1; p.cpu = 1; p.firewall = 1; p.vpn = 0;
+            p.rastreamento = 0; p.contratoAtual = null; p.inventario = [];
+            salvarBanco(); atualizarHud(socket);
+            return socket.emit('msg', { texto: '[SISTEMA] Conta resetada para o início (100 GC)!', cor: '#ff3b5c' });
+        } else if (acao === 'help') {
             socket.emit('msg', 'scan | hack [IP] | minerar | contrato | limpar | proxy | loja | comprar [cpu/firewall/vpn] | top | pix [nick] [GC]');
             socket.emit('msg', 'chat [msg] | dados | vender [ID] [GC] | mercado | comprar_dados [ID]');
-            if (!p.clan) {
-                socket.emit('msg', { texto: `CLÃS: clan | criar_clan [TAG] [Nome] (${CUSTO_CRIAR_CLAN} GC) | entrar_clan [TAG]`, cor: '#ffd700' });
-            } else {
-                const c = clans[p.clan];
-                const isLider = c.lider === p.nome, isGer = (c.gerentes || []).includes(p.nome);
-                let cmds = 'clan | cc [msg] | doar_clan [GC] | sair_clan';
-                if (isLider || isGer) cmds += ' | upar_clan | expulsar_clan [nick]';
-                if (isLider) cmds += ' | promover_clan [nick]';
-                socket.emit('msg', { texto: `SEU CLÃ: ${cmds}`, cor: '#ffd700' });
-            }
+            socket.emit('msg', `clan | criar_clan [TAG] [Nome] (${CUSTO_CRIAR_CLAN} GC) | entrar_clan [TAG] | doar_clan [GC] | upar_clan | cc [msg]`);
         } else if (acao === 'criar_clan') {
-            if (p.clan) return socket.emit('msg', { texto: 'Você já pertence a um clã.', cor: '#ff2a4b' });
+            if (p.clan) return socket.emit('msg', { texto: 'Você já pertence a um clã.', cor: '#ff3b5c' });
             const tag = (partes[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
             const nomeClan = partes.slice(2).join(' ').slice(0, 20);
-            if (!tag || !nomeClan) return socket.emit('msg', { texto: 'Use: criar_clan [TAG até 4 letras] [Nome]', cor: '#ff2a4b' });
-            if (clans[tag]) return socket.emit('msg', { texto: 'TAG já existe!', cor: '#ff2a4b' });
-            if (p.dinheiro < CUSTO_CRIAR_CLAN) return socket.emit('msg', { texto: `Precisa de ${CUSTO_CRIAR_CLAN} GC.`, cor: '#ff2a4b' });
+            if (!tag || !nomeClan) return socket.emit('msg', { texto: 'Use: criar_clan [TAG até 4 letras] [Nome]', cor: '#ff3b5c' });
+            if (clans[tag]) return socket.emit('msg', { texto: 'TAG já existe!', cor: '#ff3b5c' });
+            if (p.dinheiro < CUSTO_CRIAR_CLAN) return socket.emit('msg', { texto: `Precisa de ${CUSTO_CRIAR_CLAN} GC.`, cor: '#ff3b5c' });
 
             p.dinheiro -= CUSTO_CRIAR_CLAN; p.clan = tag;
             clans[tag] = { tag, nome: nomeClan, lider: p.nome, gerentes: [], nivel: 1, cofre: 0, membros: [p.nome] };
             salvarBanco(); atualizarHud(socket);
-            io.emit('msg', { texto: `[NOVO CLÃ] ${p.nome} fundou [${tag}] ${nomeClan}!`, cor: '#ffd700' });
+            io.emit('msg', { texto: `[NOVO CLÃ] ${p.nome} fundou [${tag}] ${nomeClan}!`, cor: '#ffe033' });
         } else if (acao === 'clan') {
             if (!p.clan) {
                 const lista = Object.values(clans);
-                socket.emit('msg', { texto: `--- CLÃS DISPONÍVEIS (Criar: ${CUSTO_CRIAR_CLAN} GC) ---`, cor: '#ffd700' });
+                socket.emit('msg', { texto: `--- CLÃS DISPONÍVEIS (Criar: ${CUSTO_CRIAR_CLAN} GC) ---`, cor: '#ffe033' });
                 if (!lista.length) socket.emit('msg', 'Nenhum clã fundado. Use: criar_clan [TAG] [Nome]');
                 else lista.forEach(c => socket.emit('msg', `[CLÃ-TAG:${c.tag}] ${c.nome} | Nv.${c.nivel} | Membros: ${c.membros.length} | Líder: ${c.lider}`));
             } else {
                 const c = clans[p.clan];
                 const gers = (c.gerentes || []).length ? c.gerentes.join(', ') : 'Nenhum';
-                socket.emit('msg', { texto: `=== CLÃ [${c.tag}] ${c.nome} ===`, cor: '#ffd700' });
+                socket.emit('msg', { texto: `=== CLÃ [${c.tag}] ${c.nome} ===`, cor: '#ffe033' });
                 socket.emit('msg', `Líder: ${c.lider} | Gerentes: ${gers}`);
                 socket.emit('msg', `Nível: Nv.${c.nivel} (+${c.nivel * 10}% GC) | Cofre: ${c.cofre} GC (Up: ${c.nivel * 1500} GC)`);
                 socket.emit('msg', `Membros (${c.membros.length}): ${c.membros.join(', ')}`);
             }
         }
         else if (acao === 'entrar_clan') {
-            if (p.clan) return socket.emit('msg', { texto: 'Você já está em um clã.', cor: '#ff2a4b' });
+            if (p.clan) return socket.emit('msg', { texto: 'Você já está em um clã.', cor: '#ff3b5c' });
             const tag = (partes[1] || '').toUpperCase();
-            if (!clans[tag]) return socket.emit('msg', { texto: 'Clã não encontrado.', cor: '#ff2a4b' });
+            if (!clans[tag]) return socket.emit('msg', { texto: 'Clã não encontrado.', cor: '#ff3b5c' });
             p.clan = tag;
             if (!clans[tag].membros.includes(p.nome)) clans[tag].membros.push(p.nome);
             salvarBanco(); atualizarHud(socket);
-            io.emit('msg', { texto: `[CLÃ] ${p.nome} ingressou em [${tag}] ${clans[tag].nome}!`, cor: '#ffd700' });
+            io.emit('msg', { texto: `[CLÃ] ${p.nome} ingressou em [${tag}] ${clans[tag].nome}!`, cor: '#ffe033' });
         } else if (acao === 'doar_clan') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const val = parseInt(partes[1]);
-            if (isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Use: doar_clan [GC]', cor: '#ff2a4b' });
+            if (isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Use: doar_clan [GC]', cor: '#ff3b5c' });
             p.dinheiro -= val; clans[p.clan].cofre += val;
             salvarBanco(); atualizarHud(socket);
-            socket.emit('msg', { texto: `[+] Doou ${val} GC para [${p.clan}]! Cofre: ${clans[p.clan].cofre} GC`, cor: '#ffd700' });
+            socket.emit('msg', { texto: `[+] Doou ${val} GC para [${p.clan}]! Cofre: ${clans[p.clan].cofre} GC`, cor: '#ffe033' });
         } else if (acao === 'upar_clan') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode evoluir.', cor: '#ff2a4b' });
+            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode evoluir.', cor: '#ff3b5c' });
             const custo = c.nivel * 1500;
-            if (c.cofre < custo) return socket.emit('msg', { texto: `Cofre precisa de ${custo} GC.`, cor: '#ff2a4b' });
+            if (c.cofre < custo) return socket.emit('msg', { texto: `Cofre precisa de ${custo} GC.`, cor: '#ff3b5c' });
             c.cofre -= custo; c.nivel++; salvarBanco();
-            io.emit('msg', { texto: `[CLÃ UP] [${c.tag}] ${c.nome} subiu para Nv.${c.nivel}!`, cor: '#ffd700' });
+            io.emit('msg', { texto: `[CLÃ UP] [${c.tag}] ${c.nome} subiu para Nv.${c.nivel}!`, cor: '#ffe033' });
         } else if (acao === 'promover_clan') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            if (c.lider !== p.nome) return socket.emit('msg', { texto: 'Apenas o Líder pode promover gerentes.', cor: '#ff2a4b' });
+            if (c.lider !== p.nome) return socket.emit('msg', { texto: 'Apenas o Líder pode promover gerentes.', cor: '#ff3b5c' });
             const alvo = partes[1];
-            if (!c.membros.includes(alvo) || alvo === p.nome) return socket.emit('msg', { texto: 'Membro inválido.', cor: '#ff2a4b' });
+            if (!c.membros.includes(alvo) || alvo === p.nome) return socket.emit('msg', { texto: 'Membro inválido.', cor: '#ff3b5c' });
             if (!c.gerentes) c.gerentes = [];
-            if (c.gerentes.includes(alvo)) {
-                c.gerentes = c.gerentes.filter(g => g !== alvo);
-                socket.emit('msg', { texto: `${alvo} foi rebaixado a Membro.`, cor: '#ffd700' });
-            } else {
-                c.gerentes.push(alvo);
-                socket.emit('msg', { texto: `${alvo} agora é Gerente do clã!`, cor: '#00ff41' });
-            }
+            if (c.gerentes.includes(alvo)) { c.gerentes = c.gerentes.filter(g => g !== alvo); socket.emit('msg', { texto: `${alvo} foi rebaixado.`, cor: '#ffe033' }); }
+            else { c.gerentes.push(alvo); socket.emit('msg', { texto: `${alvo} agora é Gerente do clã!`, cor: '#1aff5c' }); }
             salvarBanco();
         } else if (acao === 'expulsar_clan') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode expulsar.', cor: '#ff2a4b' });
+            if (c.lider !== p.nome && !(c.gerentes || []).includes(p.nome)) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode expulsar.', cor: '#ff3b5c' });
             const alvo = partes[1];
-            if (!c.membros.includes(alvo) || alvo === c.lider || alvo === p.nome) return socket.emit('msg', { texto: 'Não pode expulsar este jogador.', cor: '#ff2a4b' });
+            if (!c.membros.includes(alvo) || alvo === c.lider || alvo === p.nome) return socket.emit('msg', { texto: 'Não pode expulsar este jogador.', cor: '#ff3b5c' });
             c.membros = c.membros.filter(m => m !== alvo);
             c.gerentes = (c.gerentes || []).filter(g => g !== alvo);
             if (bancoDados[alvo]) bancoDados[alvo].clan = null;
             salvarBanco();
-            socket.emit('msg', { texto: `${alvo} foi expulso do clã.`, cor: '#ff2a4b' });
+            socket.emit('msg', { texto: `${alvo} foi expulso do clã.`, cor: '#ff3b5c' });
         } else if (acao === 'cc') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const txt = partes.slice(1).join(' ');
             if (!txt) return;
             Object.entries(online).forEach(([sId, n]) => {
@@ -205,7 +220,7 @@ io.on('connection', (socket) => {
                 }
             });
         } else if (acao === 'sair_clan') {
-            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff2a4b' });
+            if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const tag = p.clan, c = clans[tag];
             c.membros = c.membros.filter(m => m !== p.nome);
             c.gerentes = (c.gerentes || []).filter(g => g !== p.nome);
@@ -213,34 +228,35 @@ io.on('connection', (socket) => {
             if (c.membros.length === 0) delete clans[tag];
             else if (c.lider === p.nome) c.lider = c.membros[0];
             salvarBanco(); atualizarHud(socket);
-            socket.emit('msg', { texto: `Saiu do clã [${tag}].`, cor: '#ff2a4b' });
+            socket.emit('msg', { texto: `Saiu do clã [${tag}].`, cor: '#ff3b5c' });
         } else if (acao === 'chat') {
             const txt = partes.slice(1).join(' ');
             const tag = p.clan ? `[${p.clan}] ` : '';
-            if (txt) io.emit('msg', { texto: `[DARK-CHAT] ${tag}${p.nome}: ${txt}`, cor: '#ffd700' });
+            if (txt) io.emit('msg', { texto: `[DARK-CHAT] ${tag}${p.nome}: ${txt}`, cor: '#ffe033' });
         } else if (acao === 'dados') {
             if (!p.inventario.length) return socket.emit('msg', { texto: 'Sem pacotes de dados roubados.', cor: '#888' });
-            socket.emit('msg', { texto: '--- SEUS DADOS (Toque no #ID para vender) ---', cor: '#d580ff' });
+            socket.emit('msg', { texto: '--- SEUS DADOS (Toque no #ID para vender) ---', cor: '#e099ff' });
             p.inventario.forEach(d => socket.emit('msg', `ID: #${d.id} | ${d.nome} (${d.vitima}) | Base: ${d.valor} GC`));
         } else if (acao === 'vender') {
             const id = parseInt((partes[1] || '').replace('#', '')), preco = parseInt(partes[2]);
             const idx = p.inventario.findIndex(d => d.id === id);
-            if (idx === -1 || isNaN(preco) || preco <= 0) return socket.emit('msg', { texto: 'Use: vender [ID] [GC]', cor: '#ff2a4b' });
+            if (idx === -1 || isNaN(preco) || preco <= 0) return socket.emit('msg', { texto: 'Use: vender [ID] [GC]', cor: '#ff3b5c' });
             const item = p.inventario.splice(idx, 1)[0];
             item.vendedor = p.nome; item.preco = preco;
             mercadoDark.push(item); salvarBanco();
-            io.emit('msg', { texto: `[MERCADO DARK] ${p.nome} vende #${item.id} ${item.nome} (${item.vitima}) por ${preco} GC -> comprar_dados ${item.id}`, cor: '#ff00ff' });
+            io.emit('msg', { texto: `[MERCADO DARK] ${p.nome} vende #${item.id} ${item.nome} (${item.vitima}) por ${preco} GC -> comprar_dados ${item.id}`, cor: '#ff55ff' });
         } else if (acao === 'mercado') {
             if (!mercadoDark.length) return socket.emit('msg', { texto: 'Mercado vazio no momento.', cor: '#888' });
-            socket.emit('msg', { texto: '--- MERCADO DARK (Toque para comprar) ---', cor: '#ff00ff' });
+            socket.emit('msg', { texto: '--- MERCADO DARK (Toque para comprar) ---', cor: '#ff55ff' });
             mercadoDark.forEach(m => socket.emit('msg', `#${m.id} ${m.nome} (${m.vitima}) | ${m.preco} GC | Vendedor: ${m.vendedor} -> comprar_dados ${m.id}`));
-        } else if (acao === 'comprar_dados') {
+        }
+        else if (acao === 'comprar_dados') {
             const id = parseInt((partes[1] || '').replace('#', ''));
             const idx = mercadoDark.findIndex(m => m.id === id);
-            if (idx === -1) return socket.emit('msg', { texto: 'Oferta não encontrada.', cor: '#ff2a4b' });
+            if (idx === -1) return socket.emit('msg', { texto: 'Oferta não encontrada.', cor: '#ff3b5c' });
             const oferta = mercadoDark[idx];
-            if (oferta.vendedor === p.nome) return socket.emit('msg', { texto: 'Não pode comprar seu próprio dado.', cor: '#ff2a4b' });
-            if (p.dinheiro < oferta.preco) return socket.emit('msg', { texto: 'GC insuficiente.', cor: '#ff2a4b' });
+            if (oferta.vendedor === p.nome) return socket.emit('msg', { texto: 'Não pode comprar seu próprio dado.', cor: '#ff3b5c' });
+            if (p.dinheiro < oferta.preco) return socket.emit('msg', { texto: 'GC insuficiente.', cor: '#ff3b5c' });
 
             mercadoDark.splice(idx, 1); p.dinheiro -= oferta.preco;
             if (bancoDados[oferta.vendedor]) bancoDados[oferta.vendedor].dinheiro += oferta.preco;
@@ -253,38 +269,38 @@ io.on('connection', (socket) => {
                 if (n === oferta.vendedor) {
                     const vendSock = io.sockets.sockets.get(sId);
                     if (vendSock) {
-                        vendSock.emit('msg', { texto: `[VENDA] ${p.nome} comprou #${oferta.id} por ${oferta.preco} GC!`, cor: '#00ff41' });
+                        vendSock.emit('msg', { texto: `[VENDA] ${p.nome} comprou #${oferta.id} por ${oferta.preco} GC!`, cor: '#1aff5c' });
                         atualizarHud(vendSock);
                     }
                 }
             });
-            socket.emit('msg', { texto: `[SUCESSO] Dado #${oferta.id} revendido por ${lucro} GC (+${xp} XP)!`, cor: '#00f3ff' });
+            socket.emit('msg', { texto: `[SUCESSO] Dado #${oferta.id} revendido por ${lucro} GC (+${xp} XP)!`, cor: '#29f6ff' });
         } else if (acao === 'top') {
             const ranking = Object.values(bancoDados).sort((a, b) => b.nivel - a.nivel || b.dinheiro - a.dinheiro).slice(0, 5);
-            socket.emit('msg', { texto: '--- TOP 5 HACKERS ---', cor: '#ffd700' });
+            socket.emit('msg', { texto: '--- TOP 5 HACKERS ---', cor: '#ffe033' });
             ranking.forEach((r, i) => socket.emit('msg', `#${i+1} ${r.clan ? '['+r.clan+'] ' : ''}${r.nome} | Nv.${r.nivel} | ${r.dinheiro} GC`));
         } else if (acao === 'pix') {
             const dest = partes[1], val = parseInt(partes[2]);
-            if (!bancoDados[dest] || isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Use: pix [nick] [GC]', cor: '#ff2a4b' });
+            if (!bancoDados[dest] || isNaN(val) || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Use: pix [nick] [GC]', cor: '#ff3b5c' });
             p.dinheiro -= val; bancoDados[dest].dinheiro += val;
             salvarBanco(); atualizarHud(socket);
-            socket.emit('msg', { texto: `[+] Enviado ${val} GC para ${dest}.`, cor: '#00ff41' });
+            socket.emit('msg', { texto: `[+] Enviado ${val} GC para ${dest}.`, cor: '#1aff5c' });
         } else if (acao === 'loja') {
-            socket.emit('msg', { texto: `--- DARK MARKET (GC) ---`, cor: '#ffd700' });
+            socket.emit('msg', { texto: `--- DARK MARKET (GC) ---`, cor: '#ffe033' });
             socket.emit('msg', `cpu (${p.cpu * 150} GC) | firewall (${p.firewall * 150} GC) | vpn (${(p.vpn + 1) * 200} GC)`);
         } else if (acao === 'comprar') {
             const item = (partes[1] || '').toLowerCase();
             if (item === 'cpu' && p.dinheiro >= p.cpu * 150) { p.dinheiro -= p.cpu * 150; p.cpu++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] CPU Nv.${p.cpu}!`); }
             else if (item === 'firewall' && p.dinheiro >= p.firewall * 150) { p.dinheiro -= p.firewall * 150; p.firewall++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] Firewall Nv.${p.firewall}!`); }
             else if (item === 'vpn' && p.dinheiro >= (p.vpn + 1) * 200) { p.dinheiro -= (p.vpn + 1) * 200; p.vpn++; salvarBanco(); atualizarHud(socket); socket.emit('msg', `[+] VPN Nv.${p.vpn}!`); }
-            else { socket.emit('msg', { texto: 'GC insuficiente ou item inválido.', cor: '#ff2a4b' }); }
+            else { socket.emit('msg', { texto: 'GC insuficiente ou item inválido.', cor: '#ff3b5c' }); }
         } else if (acao === 'scan') {
-            socket.emit('msg', { texto: '--- HACKERS ONLINE (Toque no IP) ---', cor: '#00f3ff' });
+            socket.emit('msg', { texto: '--- HACKERS ONLINE (Toque no IP) ---', cor: '#29f6ff' });
             Object.entries(online).forEach(([id, n]) => {
                 const j = bancoDados[n];
                 if (j) socket.emit('msg', `IP: ${j.ip} | ${j.clan ? '['+j.clan+'] ' : ''}${j.nome}${id === socket.id ? ' (VOCÊ)' : ''} | Def: Nv.${j.firewall + (j.vpn || 0)}`);
             });
-            socket.emit('msg', { texto: '--- SERVIDORES ALVO (Toque no IP) ---', cor: '#00f3ff' });
+            socket.emit('msg', { texto: '--- SERVIDORES ALVO (Toque no IP) ---', cor: '#29f6ff' });
             bots.forEach(b => socket.emit('msg', `IP: ${b.ip} | ${b.nome} | Def: Nv.${b.def} | ~${b.recompensa} GC`));
         }
         else if (acao === 'contrato') {
@@ -295,14 +311,14 @@ io.on('connection', (socket) => {
                 p.contratoAtual = { ip: esc.ip, nome: esc.nome, bonus: Math.floor(esc.recompensa * 0.8) };
                 salvarBanco();
             }
-            socket.emit('msg', { texto: `[CONTRATO] Invadir ${p.contratoAtual.nome} ${p.contratoAtual.ip} -> +${p.contratoAtual.bonus} GC`, cor: '#d580ff' });
+            socket.emit('msg', { texto: `[CONTRATO] Invadir ${p.contratoAtual.nome} ${p.contratoAtual.ip} -> +${p.contratoAtual.bonus} GC`, cor: '#e099ff' });
         } else if (acao === 'proxy') {
-            if (p.dinheiro < 120) return socket.emit('msg', { texto: 'Precisa de 120 GC.', cor: '#ff2a4b' });
+            if (p.dinheiro < 120) return socket.emit('msg', { texto: 'Precisa de 120 GC.', cor: '#ff3b5c' });
             p.dinheiro -= 120; p.rastreamento = 0; p.ip = gerarIp();
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', `[+] Novo IP: ${p.ip} | Rastro: 0%`);
         } else if (acao === 'minerar') {
-            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff2a4b' });
+            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
             socket.emit('acao_progresso', { texto: 'Minerando GC...', tempo: 1800 });
             setTimeout(() => {
@@ -312,7 +328,7 @@ io.on('connection', (socket) => {
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, 1800);
         } else if (acao === 'limpar') {
-            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff2a4b' });
+            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
             socket.emit('acao_progresso', { texto: 'Limpando logs...', tempo: 1200 });
             setTimeout(() => {
@@ -322,12 +338,12 @@ io.on('connection', (socket) => {
                 socket.emit('msg', `[+] Rastro: ${p.rastreamento}%`);
             }, 1200);
         } else if (acao === 'hack') {
-            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Invasão em andamento!', cor: '#ff2a4b' });
+            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Invasão em andamento!', cor: '#ff3b5c' });
             const targetIp = partes[1];
             const bot = bots.find(b => b.ip === targetIp);
             const pEntry = Object.entries(online).find(([id, n]) => bancoDados[n] && bancoDados[n].ip === targetIp);
-            if (!bot && !pEntry) return socket.emit('msg', { texto: 'IP não encontrado.', cor: '#ff2a4b' });
-            if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu IP.', cor: '#ff2a4b' });
+            if (!bot && !pEntry) return socket.emit('msg', { texto: 'IP não encontrado.', cor: '#ff3b5c' });
+            if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu IP.', cor: '#ff3b5c' });
 
             ocupados[socket.id] = true;
             socket.emit('acao_progresso', { texto: `Invadindo ${targetIp}...`, tempo: 2200 });
@@ -342,24 +358,24 @@ io.on('connection', (socket) => {
                         if (Math.random() < 0.65) {
                             const novoDado = { id: nextDadoId++, nome: bot.dado, vitima: bot.nome, valor: Math.floor(bot.recompensa * 0.7) };
                             p.inventario.push(novoDado);
-                            socket.emit('msg', { texto: `[EXTRACAO] Roubou "${novoDado.nome}" (ID: #${novoDado.id})!`, cor: '#ff00ff' });
+                            socket.emit('msg', { texto: `[EXTRACAO] Roubou "${novoDado.nome}" (ID: #${novoDado.id})!`, cor: '#ff55ff' });
                         }
                         if (p.contratoAtual && p.contratoAtual.ip === bot.ip) {
                             ganho += p.contratoAtual.bonus;
-                            socket.emit('msg', { texto: `[CONTRATO] Bônus +${p.contratoAtual.bonus} GC!`, cor: '#d580ff' });
+                            socket.emit('msg', { texto: `[CONTRATO] Bônus +${p.contratoAtual.bonus} GC!`, cor: '#e099ff' });
                             p.contratoAtual = null;
                         }
                         p.dinheiro += ganho;
                         verificarNivel(p, socket); verificarRastro(p, socket);
                     } else {
                         p.rastreamento += 20;
-                        socket.emit('msg', { texto: `[FALHA] Firewall Nv.${bot.def} bloqueou.`, cor: '#ff2a4b' });
+                        socket.emit('msg', { texto: `[FALHA] Firewall Nv.${bot.def} bloqueou.`, cor: '#ff3b5c' });
                         verificarRastro(p, socket);
                     }
                 } else {
                     const [alvoId, alvoNick] = pEntry;
                     const alvo = bancoDados[alvoNick];
-                    if (p.clan && p.clan === alvo.clan) return socket.emit('msg', { texto: 'Mesmo clã!', cor: '#ffd700' });
+                    if (p.clan && p.clan === alvo.clan) return socket.emit('msg', { texto: 'Mesmo clã!', cor: '#ffe033' });
                     const defesaTotal = alvo.firewall + (alvo.vpn || 0);
                     if (p.cpu > defesaTotal) {
                         const roubado = Math.floor(alvo.dinheiro * 0.25);
@@ -367,16 +383,16 @@ io.on('connection', (socket) => {
                         p.xp += 60; p.rastreamento += 25;
                         const dadoPlayer = { id: nextDadoId++, nome: `Dump_${alvo.nome}`, vitima: alvo.nome, valor: Math.max(100, roubado) };
                         p.inventario.push(dadoPlayer);
-                        socket.emit('msg', { texto: `[PVP] Invadiu ${alvo.nome}! +${roubado} GC + ID: #${dadoPlayer.id}!`, cor: '#00ff41' });
+                        socket.emit('msg', { texto: `[PVP] Invadiu ${alvo.nome}! +${roubado} GC + ID: #${dadoPlayer.id}!`, cor: '#1aff5c' });
                         const alvoSock = io.sockets.sockets.get(alvoId);
                         if (alvoSock) {
-                            alvoSock.emit('msg', { texto: `[ALERTA] ${p.nome} invadiu você e roubou ${roubado} GC!`, cor: '#ff2a4b' });
+                            alvoSock.emit('msg', { texto: `[ALERTA] ${p.nome} invadiu você e roubou ${roubado} GC!`, cor: '#ff3b5c' });
                             atualizarHud(alvoSock);
                         }
                         verificarNivel(p, socket); verificarRastro(p, socket);
                     } else {
                         p.rastreamento += 25;
-                        socket.emit('msg', { texto: `[PVP FALHA] Defesa Nv.${defesaTotal} bloqueou.`, cor: '#ff2a4b' });
+                        socket.emit('msg', { texto: `[PVP FALHA] Defesa Nv.${defesaTotal} bloqueou.`, cor: '#ff3b5c' });
                         verificarRastro(p, socket);
                     }
                 }
@@ -396,4 +412,6 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Servidor GHOST rodando na porta ${PORT}`));
+carregarBanco().then(() => {
+    server.listen(PORT, () => console.log(`Servidor GHOST Cloud rodando na porta ${PORT}`));
+});
