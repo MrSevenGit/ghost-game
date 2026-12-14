@@ -140,6 +140,29 @@
         .btn-buy { background: #004d16; color: #fff; border: 1px solid var(--neon-green); padding: 7px 10px; border-radius: 5px; font-size: 11px; font-weight: 800; white-space: nowrap; }
         .btn-buy:active { background: var(--neon-green); color: #000; }
 
+        
+        .desk-stage {
+            background: radial-gradient(circle at 50% 40%, #102e18 0%, #050d07 100%);
+            border: 1px solid var(--neon-cyan); border-radius: 8px; padding: 12px;
+            text-align: center; margin-bottom: 10px; position: relative;
+        }
+        .desk-tier { font-size: 11px; color: var(--neon-gold); font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; }
+        .desk-art {
+            font-family: monospace; font-size: 11px; line-height: 1.2; color: var(--neon-green);
+            background: rgba(0, 0, 0, 0.55); border: 1px dashed rgba(26, 255, 92, 0.35);
+            padding: 8px; border-radius: 6px; display: inline-block; white-space: pre;
+        }
+        .parts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .part-card {
+            background: #08180d; border: 1px solid #1e522b; border-radius: 6px; padding: 8px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+        }
+        .part-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #fff; }
+        .part-lvl { background: rgba(41, 246, 255, 0.15); color: var(--neon-cyan); padding: 1px 5px; border-radius: 3px; font-size: 10px; }
+        .part-stat { font-size: 10px; color: #99c7a6; }
+        .btn-up-part { background: #004d16; color: #fff; border: 1px solid var(--neon-green); padding: 5px; border-radius: 4px; font-size: 11px; font-weight: 800; text-align: center; }
+        .btn-up-part:active { background: var(--neon-green); color: #000; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -193,7 +216,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.6 [CYBER SHOP] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.7 [LONELY RIG] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -233,6 +256,15 @@
                 <button class="tab-btn" id="stab-ut" onclick="abrirLoja('ut')">🛡 TÁTICO</button>
             </div>
             <div id="loja-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+        <div id="modal-pc" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-cyan)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-cyan)">🖥 ESTAÇÃO DE TRABALHO</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div id="pc-conteudo" style="max-height: 68dvh; overflow-y: auto;"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -339,7 +371,51 @@
         desenharTeclado();
 
         function vibrar(ms) { if (vibOn && navigator.vibrate) navigator.vibrate(ms); }
-        function abrirLoja(aba) {
+        function abrirMeuPC() {
+    if (!playerAtual) return alert("Faça login primeiro!");
+    vibrar(15); fecharModais();
+    const mp = document.getElementById("modal-pc"), pc = document.getElementById("pc-conteudo");
+    mp.style.display = "block";
+    const p = playerAtual;
+    const poderTotal = p.cpu + p.firewall + (p.vpn||0) + (p.rig||0) + (p.ssd||0) + (p.monitor||0);
+
+    let tierNome = "TIER 1: SETUP IMPROVISADO";
+    let asciiPc = `   .-------------------.   \n   |  [ GHOST OS v1 ]  |   \n   |  >_               |   \n   '-------------------'   \n      _[___________]_      \n     [:::::TECLADO::::]    `;
+    if (poderTotal >= 15) {
+        tierNome = "TIER 3: MAINFRAME QUÂNTICO";
+        asciiPc = ` .-------. .-----------. .-------. \n | [SYS] | | [ROOT@PC] | | [NET] | \n | 100%  | | >_ HACK   | | VPN ON| \n '-------' '-----------' '-------' \n  [ GPU RIG x${p.rig||0} ]  [===RGB===]  [CPU] `;
+    } else if (poderTotal >= 7) {
+        tierNome = "TIER 2: ESTAÇÃO DUAL-MONITOR";
+        asciiPc = `  .-----------.   .-----------.  \n  | [TERMINAL]|   | [RADAR IP]|  \n  | >_        |   |  (  o  )  |  \n  '-----------'   '-----------'  \n    [====TECLADO MECÂNICO====]   `;
+    }
+
+    const pecas = [
+        { id: "cpu", ico: "🧠", nome: "Processador CPU", nv: p.cpu, stat: `+${p.cpu} Ataque | +${p.cpu*40} GC/min`, preco: p.cpu * 150 },
+        { id: "firewall", ico: "🛡", nome: "Firewall Físico", nv: p.firewall, stat: `-${p.firewall*5}% Rastro | +${p.firewall} Def`, preco: p.firewall * 150 },
+        { id: "vpn", ico: "📡", nome: "Roteador VPN", nv: p.vpn || 0, stat: `+${p.vpn||0} Defesa Anti-PvP`, preco: ((p.vpn || 0) + 1) * 200 },
+        { id: "rig", ico: "⛏", nome: "GPU Mining Rig", nv: p.rig || 0, stat: `+${(p.rig||0)*35} GC extra/mineração`, preco: ((p.rig || 0) + 1) * 300 },
+        { id: "ssd", ico: "💾", nome: "SSD NVMe Pro", nv: p.ssd || 0, stat: `Velocidade +${(p.ssd||0)*10}% nas tarefas`, preco: ((p.ssd || 0) + 1) * 320 },
+        { id: "monitor", ico: "🖥", nome: "Monitor Ultrawide", nv: p.monitor || 0, stat: `+${(p.monitor||0)*15}% XP em invasões`, preco: ((p.monitor || 0) + 1) * 280 }
+    ];
+
+    pc.innerHTML = `
+        <div class="desk-stage">
+            <div class="desk-tier">${tierNome} | SALDO: ${p.dinheiro} GC</div>
+            <div class="desk-art">${asciiPc}</div>
+        </div>
+        <div class="sec-title">Periféricos & Componentes (Toque para Upar)</div>
+        <div class="parts-grid">
+            ${pecas.map(c => `
+                <div class="part-card">
+                    <div class="part-top"><span>${c.ico} ${c.nome}</span><span class="part-lvl">Nv.${c.nv}</span></div>
+                    <div class="part-stat">${c.stat}</div>
+                    <div class="btn-up-part" onclick="rapido('comprar ${c.id}'); setTimeout(() => abrirMeuPC(), 250);">UPAR (${c.preco} GC)</div>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+function abrirLoja(aba) {
     if (!playerAtual) return alert("Faça login primeiro!");
     vibrar(15); fecharModais();
     const ml = document.getElementById("modal-loja"), lc = document.getElementById("loja-conteudo");
@@ -398,7 +474,7 @@ function abrirGuia(aba) {
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; }
 
         function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
 function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
@@ -451,7 +527,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
-            <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
+            <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan)" onclick="abrirMeuPC()">🖥 Meu PC</button><button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
             <button class="btn-cmd" onclick="setCmd('pix '); addLog('[TUTORIAL PIX] Para enviar Ghost Coins a outro jogador, digite: pix NickDoJogador Valor (Ex: pix dom 500)', '#29f6ff'); fecharModais();">Transferir GC</button>
         </div>

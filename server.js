@@ -133,7 +133,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v4.6'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v4.7'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
@@ -161,6 +161,8 @@ io.on('connection', (socket) => {
                 if (bancoDados[nome].bruteforce === undefined) bancoDados[nome].bruteforce = 0;
                 if (bancoDados[nome].cleaner === undefined) bancoDados[nome].cleaner = 0;
                 if (bancoDados[nome].decrypt === undefined) bancoDados[nome].decrypt = 0;
+                if (bancoDados[nome].ssd === undefined) bancoDados[nome].ssd = 0;
+                if (bancoDados[nome].monitor === undefined) bancoDados[nome].monitor = 0;
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
@@ -507,6 +509,8 @@ io.on('connection', (socket) => {
                 bruteforce: ((p.bruteforce || 0) + 1) * 400,
                 cleaner: ((p.cleaner || 0) + 1) * 250,
                 decrypt: ((p.decrypt || 0) + 1) * 350,
+                ssd: ((p.ssd || 0) + 1) * 320,
+                monitor: ((p.monitor || 0) + 1) * 280,
                 escudo: 350,
                 proxy: 120
             };
@@ -521,6 +525,8 @@ io.on('connection', (socket) => {
             else if (item === 'bruteforce') { p.bruteforce = (p.bruteforce || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] BruteForce.exe Nv.${p.bruteforce} (+${p.bruteforce} Poder de Ataque)!`, cor: '#29f6ff' }); }
             else if (item === 'cleaner') { p.cleaner = (p.cleaner || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] LogCleaner Pro Nv.${p.cleaner} instalado!`, cor: '#29f6ff' }); }
             else if (item === 'decrypt') { p.decrypt = (p.decrypt || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDecryptor Nv.${p.decrypt} (+${p.decrypt * 25}% lucro revenda)!`, cor: '#29f6ff' }); }
+            else if (item === 'ssd') { p.ssd = (p.ssd || 0) + 1; socket.emit('msg', { texto: `[PERIFÉRICO] SSD NVMe Nv.${p.ssd} instalado (Tarefas mais rápidas)!`, cor: '#1aff5c' }); }
+            else if (item === 'monitor') { p.monitor = (p.monitor || 0) + 1; socket.emit('msg', { texto: `[PERIFÉRICO] Monitor Ultrawide Nv.${p.monitor} (+${p.monitor * 15}% XP)!`, cor: '#1aff5c' }); }
             else if (item === 'escudo') { p.escudoAte = Date.now() + (30 * 60 * 1000); socket.emit('msg', { texto: `[TÁTICO] Escudo Fantasma ativado por 30 minutos!`, cor: '#e099ff' }); }
             else if (item === 'proxy') { p.rastreamento = 0; p.ip = gerarIp(); socket.emit('msg', { texto: `[TÁTICO] Novo IP: ${p.ip} | Rastro zerado!`, cor: '#e099ff' }); }
             salvarBanco(); atualizarHud(socket);
@@ -550,23 +556,23 @@ io.on('connection', (socket) => {
         } else if (acao === 'minerar') {
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
-            socket.emit('acao_progresso', { texto: 'Minerando GC...', tempo: 1800 });
+            const tMin = Math.max(600, 1800 - ((p.ssd || 0) * 180)); socket.emit('acao_progresso', { texto: 'Minerando GC...', tempo: tMin });
             setTimeout(() => {
                 delete ocupados[socket.id];
                 const ganho = Math.floor(((40 * p.cpu) + ((p.rig || 0) * 35)) * getBonusClan(p));
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
-            }, 1800);
+            }, tMin);
         } else if (acao === 'limpar') {
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
-            socket.emit('acao_progresso', { texto: 'Limpando logs...', tempo: 1200 });
+            const tLim = Math.max(400, 1200 - ((p.ssd || 0) * 120)); socket.emit('acao_progresso', { texto: 'Limpando logs...', tempo: tLim });
             setTimeout(() => {
                 delete ocupados[socket.id];
                 const reducao = 35 + ((p.cleaner || 0) * 15); p.rastreamento = Math.max(0, p.rastreamento - reducao);
                 salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Rastro: ${p.rastreamento}%`);
-            }, 1200);
+            }, tLim);
         } else if (acao === 'hack') {
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Invasão em andamento!', cor: '#ff3b5c' });
             const targetIp = partes[1];
@@ -576,13 +582,13 @@ io.on('connection', (socket) => {
             if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu IP.', cor: '#ff3b5c' });
 
             ocupados[socket.id] = true;
-            socket.emit('acao_progresso', { texto: `Invadindo ${targetIp}...`, tempo: 2200 });
+            const tHk = Math.max(800, 2200 - ((p.ssd || 0) * 200)); socket.emit('acao_progresso', { texto: `Invadindo ${targetIp}...`, tempo: tHk });
             setTimeout(() => {
                 delete ocupados[socket.id];
                 if (bot) {
                     const atkTotal = p.cpu + (p.bruteforce || 0); if (atkTotal >= bot.def) {
                         let ganho = Math.floor(bot.recompensa * getBonusClan(p));
-                        p.xp += bot.xp;
+                        p.xp += Math.floor(bot.xp * (1 + ((p.monitor || 0) * 0.15)));
                         p.rastreamento += Math.max(8, (bot.def * 22) - (p.firewall * 5));
                         socket.emit('msg', `[SUCESSO] Invadiu ${bot.nome}! +${ganho} GC`);
                         if (Math.random() < 0.65) {
@@ -624,7 +630,7 @@ io.on('connection', (socket) => {
                     }
                 }
                 salvarBanco(); atualizarHud(socket);
-            }, 2200);
+            }, tHk);
         }
     });
 
