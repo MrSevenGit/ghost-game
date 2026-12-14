@@ -90,7 +90,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    const APP_VER = Date.now().toString(); socket.emit('versao', APP_VER); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v3.3'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     socket.on('comando', (raw) => {
