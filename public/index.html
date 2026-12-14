@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
     <title>GHOST Terminal</title>
     <style>
         :root {
@@ -10,24 +10,24 @@
             --neon-dim: #008f24; --neon-cyan: #00f3ff; --neon-red: #ff2a4b;
             --neon-gold: #ffd700; --neon-purple: #d580ff; --border-color: rgba(0, 255, 65, 0.35);
         }
-        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         html, body {
             background-color: var(--bg-main);
             background-image: radial-gradient(circle at 50% 30%, #091c0e 0%, #020503 100%);
             color: var(--neon-green); font-family: 'Courier New', Courier, monospace;
-            margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+            margin: 0; padding: 0; height: 100dvh; overflow: hidden; overscroll-behavior: none;
         }
         body::after {
             content: ""; position: fixed; inset: 0;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
             background-size: 100% 3px; pointer-events: none; z-index: 999;
         }
-        #app { display: flex; flex-direction: column; height: 100%; padding: 8px; gap: 6px; }
+        #app { display: flex; flex-direction: column; height: 100%; padding: 8px 8px 26px 8px; gap: 6px; }
         #hud {
             background: var(--bg-panel); border: 1px solid var(--neon-green);
             box-shadow: 0 0 10px rgba(0, 255, 65, 0.15); border-radius: 6px;
             padding: 8px 10px; font-size: 12px; display: grid;
-            grid-template-columns: 1.2fr 1fr; gap: 5px; flex-shrink: 0;
+            grid-template-columns: 1.3fr 1fr; gap: 5px; flex-shrink: 0;
         }
         .hud-item { display: flex; align-items: center; gap: 5px; font-weight: bold; }
         .hud-right { justify-content: flex-end; text-align: right; }
@@ -37,11 +37,16 @@
         .trace-danger { color: var(--neon-red) !important; animation: pulse 0.8s infinite alternate; }
         @keyframes pulse { from { opacity: 1; } to { opacity: 0.45; } }
         #log {
-            flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.45; min-height: 0;
+            flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.5; min-height: 0;
             padding: 8px; background: rgba(2, 8, 4, 0.75); border: 1px solid var(--border-color); border-radius: 6px;
         }
         .log-banner { color: var(--neon-cyan); border-bottom: 1px dashed rgba(0, 243, 255, 0.3); padding-bottom: 5px; margin-bottom: 6px; font-weight: bold; }
-        .log-line { margin-bottom: 3px; word-wrap: break-word; }
+        .log-line { margin-bottom: 4px; word-wrap: break-word; }
+        .cli-link {
+            background: rgba(0, 243, 255, 0.14); border: 1px solid rgba(0, 243, 255, 0.5);
+            color: #fff; padding: 1px 5px; border-radius: 3px; font-weight: bold; cursor: pointer;
+        }
+        .cli-link:active { background: var(--neon-cyan); color: #000; }
         #prog-box {
             display: none; background: rgba(0, 25, 30, 0.9); border: 1px solid var(--neon-cyan);
             border-radius: 5px; padding: 6px 8px; font-size: 11px; color: var(--neon-cyan); flex-shrink: 0;
@@ -88,44 +93,25 @@
             <div id="h-hw" class="hud-item">CPU:1 | FW:1 | VPN:0</div>
             <div id="h-trace" class="hud-item hud-right">RASTRO: 0%</div>
         </div>
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v2.2 [DARKNET & CLANS] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v2.3 [TOUCH & CLANS] ===</div></div>
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
             <div class="barra-bg"><div id="barra"></div></div>
         </div>
-        <div id="atalhos">
-            <button class="btn-cmd arg" onclick="setCmd('login ')">login</button>
-            <button class="btn-cmd" onclick="rapido('scan')">scan</button>
-            <button class="btn-cmd arg" onclick="setCmd('hack ')">hack</button>
-            <button class="btn-cmd" onclick="rapido('minerar')">minerar</button>
-            <button class="btn-cmd" onclick="rapido('contrato')">contrato</button>
-            <button class="btn-cmd" onclick="rapido('limpar')">limpar</button>
-            <button class="btn-cmd" onclick="rapido('proxy')">proxy</button>
-            <button class="btn-cmd dark" onclick="rapido('dados')">dados</button>
-            <button class="btn-cmd dark" onclick="rapido('mercado')">mercado</button>
-            <button class="btn-cmd dark" onclick="setCmd('vender ')">vender</button>
-            <button class="btn-cmd dark" onclick="setCmd('comprar_dados ')">comprar_dados</button>
-            <button class="btn-cmd dark" onclick="setCmd('chat ')">chat</button>
-            <button class="btn-cmd clan" onclick="rapido('clan')">clã</button>
-            <button class="btn-cmd clan" onclick="setCmd('criar_clan ')">criar_clan</button>
-            <button class="btn-cmd clan" onclick="setCmd('entrar_clan ')">entrar_clan</button>
-            <button class="btn-cmd clan" onclick="setCmd('cc ')">chat_clan</button>
-            <button class="btn-cmd" onclick="rapido('loja')">loja</button>
-            <button class="btn-cmd arg" onclick="setCmd('comprar ')">comprar</button>
-            <button class="btn-cmd" onclick="rapido('top')">top</button>
-            <button class="btn-cmd arg" onclick="setCmd('pix ')">pix</button>
-            <button class="btn-cmd" onclick="rapido('help')">help</button>
-            <button class="btn-cmd" onclick="limparTela()">cls</button>
-        </div>
+        <div id="atalhos"></div>
         <div id="input-line"><span class="prompt-symbol">root@ghost:~$</span><div id="cmd-display"><span id="texto-cmd"></span><span class="cursor"></span></div></div>
         <div id="teclado"></div>
     </div>
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        document.addEventListener('gesturestart', e => e.preventDefault());
+        document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
         const socket = io();
         const log = document.getElementById('log');
         const textoCmd = document.getElementById('texto-cmd');
         const teclado = document.getElementById('teclado');
+        const atalhos = document.getElementById('atalhos');
         let buffer = '';
 
         const linhasTeclado = [
@@ -146,26 +132,69 @@
                 if (tecla === 'ESPAÇO' || tecla === 'APAGAR') btn.classList.add('key-wide');
                 if (tecla === 'CLR') btn.classList.add('key-clr');
                 if (tecla === 'ENTER') btn.classList.add('key-enter');
-                btn.addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
-                    if (navigator.vibrate) navigator.vibrate(12);
-                    pressionarTecla(tecla);
-                });
+                btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (navigator.vibrate) navigator.vibrate(12); pressionarTecla(tecla); });
                 rowDiv.appendChild(btn);
             });
             teclado.appendChild(rowDiv);
         });
+
+        function renderAtalhos(p) {
+            if (!p) {
+                atalhos.innerHTML = `<button class="btn-cmd arg" onclick="setCmd('login ')">login</button><button class="btn-cmd" onclick="rapido('help')">help</button>`;
+                return;
+            }
+            let clanBtns = '';
+            if (!p.clan) {
+                clanBtns = `<button class="btn-cmd clan" onclick="rapido('clan')">clãs</button><button class="btn-cmd clan" onclick="setCmd('criar_clan ')">criar_clan</button><button class="btn-cmd clan" onclick="setCmd('entrar_clan ')">ingressar_clan</button>`;
+            } else {
+                clanBtns = `<button class="btn-cmd clan" onclick="rapido('clan')">meu_clan</button><button class="btn-cmd clan" onclick="setCmd('cc ')">chat_clan</button><button class="btn-cmd clan" onclick="setCmd('doar_clan ')">doar_clan</button>`;
+                if (p.cargoClan === 'lider' || p.cargoClan === 'gerente') {
+                    clanBtns += `<button class="btn-cmd clan" onclick="rapido('upar_clan')">upar_clan</button><button class="btn-cmd clan" onclick="setCmd('expulsar_clan ')">expulsar</button>`;
+                }
+                if (p.cargoClan === 'lider') {
+                    clanBtns += `<button class="btn-cmd clan" onclick="setCmd('promover_clan ')">promover</button>`;
+                }
+                clanBtns += `<button class="btn-cmd clan" onclick="rapido('sair_clan')">sair_clan</button>`;
+            }
+            atalhos.innerHTML = `
+                <button class="btn-cmd" onclick="rapido('scan')">scan</button>
+                <button class="btn-cmd arg" onclick="setCmd('hack ')">hack</button>
+                <button class="btn-cmd" onclick="rapido('minerar')">minerar</button>
+                <button class="btn-cmd" onclick="rapido('contrato')">contrato</button>
+                <button class="btn-cmd" onclick="rapido('limpar')">limpar</button>
+                <button class="btn-cmd" onclick="rapido('proxy')">proxy</button>
+                <button class="btn-cmd dark" onclick="rapido('dados')">dados</button>
+                <button class="btn-cmd dark" onclick="rapido('mercado')">mercado</button>
+                <button class="btn-cmd dark" onclick="setCmd('vender ')">vender</button>
+                <button class="btn-cmd dark" onclick="setCmd('chat ')">chat</button>
+                ${clanBtns}
+                <button class="btn-cmd" onclick="rapido('loja')">loja</button>
+                <button class="btn-cmd arg" onclick="setCmd('comprar ')">comprar</button>
+                <button class="btn-cmd" onclick="rapido('top')">top</button>
+                <button class="btn-cmd arg" onclick="setCmd('pix ')">pix</button>
+                <button class="btn-cmd" onclick="rapido('help')">help</button>
+                <button class="btn-cmd" onclick="limparTela()">cls</button>
+            `;
+        }
+        renderAtalhos(null);
+
+        function formatarClicavel(txt) {
+            let safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            safe = safe.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/g, `<span class="cli-link" onclick="rapido('hack $1')">$1</span>`);
+            safe = safe.replace(/ID:\s*#(\d+)/g, `ID: <span class="cli-link" onclick="setCmd('vender $1 ')">#$1</span>`);
+            safe = safe.replace(/comprar_dados\s+(\d+)/g, `<span class="cli-link" onclick="rapido('comprar_dados $1')">[COMPRAR #$1]</span>`);
+            safe = safe.replace(/\[CLÃ-TAG:([A-Z0-9]+)\]/g, `<span class="cli-link" onclick="rapido('entrar_clan $1')">[ENTRAR $1]</span>`);
+            return safe;
+        }
 
         function atualizarDisplay() { textoCmd.textContent = buffer; }
         function setCmd(txt) { if (navigator.vibrate) navigator.vibrate(15); buffer = txt; atualizarDisplay(); }
         function limparTela() { log.innerHTML = '<div class="log-banner">=== TERMINAL LIMPO ===</div>'; }
         function addLog(t, c = '#00ff41') {
             const div = document.createElement('div');
-            div.className = 'log-line';
-            div.style.color = c;
-            div.textContent = t;
-            log.appendChild(div);
-            log.scrollTop = log.scrollHeight;
+            div.className = 'log-line'; div.style.color = c;
+            div.innerHTML = formatarClicavel(t);
+            log.appendChild(div); log.scrollTop = log.scrollHeight;
         }
         function rapido(c) { if (navigator.vibrate) navigator.vibrate(15); addLog(`$ ${c}`, '#6b8e73'); socket.emit('comando', c); }
 
@@ -195,6 +224,7 @@
             tr.textContent = `RASTRO: ${p.rastreamento}%`;
             if (p.rastreamento >= 70) tr.classList.add('trace-danger');
             else tr.classList.remove('trace-danger');
+            renderAtalhos(p);
         });
         socket.on('acao_progresso', d => {
             const box = document.getElementById('prog-box'), bar = document.getElementById('barra'), pctTxt = document.getElementById('prog-pct');
