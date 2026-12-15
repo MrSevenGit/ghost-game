@@ -138,6 +138,58 @@ function finalizarDueloPvp(dueloId) {
 }
 
 
+
+async function verificarPagamentosMpJogador(nickAlvo) {
+    try {
+        if (!nickAlvo || !MP_TOKEN) return 0;
+        const k = Object.keys(bancoDados).find(x => x.toLowerCase() === String(nickAlvo).toLowerCase());
+        const jogador = k ? bancoDados[k] : null;
+        if (!jogador) return 0;
+        if (!Array.isArray(jogador.pagamentosEntregues)) jogador.pagamentosEntregues = [];
+
+        const searchUrl = ["https:/", "https://mercadopago.com", "v1", "payments", "search?sort=date_created&criteria=desc&limit=40"].join("/");
+        const resp = await fetch(searchUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
+        const data = await resp.json();
+        const lista = Array.isArray(data.results) ? data.results : [];
+        let entregues = 0;
+
+        for (const info of lista) {
+            if (info.status !== "approved") continue;
+            const payId = String(info.id);
+            if (jogador.pagamentosEntregues.includes(payId)) continue;
+
+            const metaNick = (info.metadata && info.metadata.nick) ? String(info.metadata.nick) : "";
+            const desc = String(info.description || "");
+            const bateNick = (metaNick && metaNick.toLowerCase() === jogador.nome.toLowerCase()) || desc.toLowerCase().includes(`(${jogador.nome.toLowerCase()})`);
+            if (!bateNick) continue;
+
+            let prodId = (info.metadata && info.metadata.produto_id) ? String(info.metadata.produto_id) : "";
+            if (!prodId) {
+                const val = Number(info.transaction_amount || 0);
+                if (val === 14.9) prodId = "vip30";
+                else if (val === 0.99) prodId = "1k";
+                else if (val === 4.9) prodId = "5k";
+                else if (val === 12.9) prodId = "15k";
+                else if (val === 19.9) prodId = "25k";
+                else if (val === 44.9) prodId = "65k";
+                else if (val === 89.9) prodId = "150k";
+                else if (val === 149.9) prodId = "300k";
+            }
+            if (prodId) {
+                jogador.pagamentosEntregues.push(payId);
+                pedidosPendentes[payId] = { nick: jogador.nome, produtoId: prodId, entregue: true };
+                entregarProdutoVip(jogador.nome, prodId);
+                entregues++;
+            }
+        }
+        if (entregues > 0) salvarBanco();
+        return entregues;
+    } catch (e) {
+        console.error("Erro verificarPagamentosMpJogador:", e.message);
+        return 0;
+    }
+}
+
 function entregarProdutoVip(nick, produtoId) {
     const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (nick || "").toLowerCase());
     if (!k) return;
@@ -229,22 +281,15 @@ app.get("/api/pix/status/:id", async (req, res) => {
         const resp = await fetch(apiUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
         const info = await resp.json();
         if (info.status === "approved") {
-            const ped = pedidosPendentes[payId];
-            if (ped && !ped.entregue) {
-                ped.entregue = true;
-                entregarProdutoVip(ped.nick, ped.produtoId);
-            } else if (!ped && info.metadata && info.metadata.nick && info.metadata.produto_id) {
-                pedidosPendentes[payId] = { nick: info.metadata.nick, produtoId: info.metadata.produto_id, entregue: true };
-                entregarProdutoVip(info.metadata.nick, info.metadata.produto_id);
-            }
+            const nick = (info.metadata && info.metadata.nick) || (pedidosPendentes[payId] && pedidosPendentes[payId].nick) || "";
+            if (nick) await verificarPagamentosMpJogador(nick);
             return res.json({ status: "approved" });
         }
-        res.json({ status: info.status || "pending" });
+        return res.json({ status: info.status || "pending" });
     } catch (e) {
-        res.json({ status: "pending" });
+        return res.json({ status: "pending" });
     }
 });
-
 
 app.get("/api/pix/resgatar/:nick", async (req, res) => {
     try {
@@ -565,7 +610,7 @@ io.on('connection', (socket) => {
                 socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!${msgVip}`, cor: isVipAtivo ? '#ffe033' : '#1aff5c' }); const nl = (bancoDados[nome].notifs || []).filter(n => !n.lida).length; if (nl > 0) socket.emit('msg', { texto: `[NOTIFICAÇÕES] Você tem ${nl} aviso(s) novo(s)! Toque no sino 🔔 acima.`, cor: '#ffe033' });
             }
             online[socket.id] = nome;
-            atualizarHud(socket);
+            atualizarHud(socket); verificarPagamentosMpJogador(nome);
             const tag = bancoDados[nome].clan ? `[${bancoDados[nome].clan}] ` : '';
             io.emit('msg', { texto: `[DARKNET] ${tag}${nome} conectou-se (${bancoDados[nome].ip}).`, cor: '#29f6ff' }); if (bancoDados[nome].clan && clans[bancoDados[nome].clan] && clans[bancoDados[nome].clan].mural) socket.emit('msg', { texto: `[MURAL DO CLÃ ${bancoDados[nome].clan}]: ${clans[bancoDados[nome].clan].mural}`, cor: '#ffe033' });
             return;
