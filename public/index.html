@@ -890,15 +890,19 @@ function digitarSenhaBanco(t) {
     vibrar(8);
     if (t === "DEL") bankSenhaInput = bankSenhaInput.slice(0, -1);
     else if (t === "OK") { destravarBanco(); return; }
-    else bankSenhaInput += t;
+    else if (bankSenhaInput.length < 6) bankSenhaInput += t;
     const el = document.getElementById("bk-pass-disp");
-    if (el) el.textContent = bankSenhaInput ? "•".repeat(bankSenhaInput.length) : "Digite sua senha...";
+    const criando = !playerAtual || !playerAtual.pinBanco;
+    if (el) el.textContent = bankSenhaInput ? "•".repeat(bankSenhaInput.length) : (criando ? "Novo PIN (4 a 6 dígitos)..." : "Digite seu PIN...");
 }
 
 function destravarBanco() {
-    if (!bankSenhaInput) return cyberAlert("🔐 SENHA OBRIGATÓRIA", "Digite a senha da sua conta para acessar o Ghost Bank!", "#ff3b5c");
+    const criando = !playerAtual || !playerAtual.pinBanco;
+    if (bankSenhaInput.length < 4 || bankSenhaInput.length > 6) {
+        return cyberAlert("🔐 PIN INVÁLIDO", "O PIN do Ghost Bank deve ter entre 4 e 6 números!", "#ff3b5c");
+    }
     const el = document.getElementById("bk-pass-disp");
-    if (el) el.textContent = "Verificando...";
+    if (el) el.textContent = criando ? "Criando PIN..." : "Verificando PIN...";
     socket.emit("auth_banco", bankSenhaInput);
 }
 
@@ -912,13 +916,14 @@ function abrirPortalBanco(aba = "pix") {
     const mb = document.getElementById("modal-bank"), bc = document.getElementById("banco-conteudo");
     if (!mb || !bc) return;
     mb.style.display = "block";
-    const teclas = ["1","2","3","4","5","6","7","8","9","0","q","w","e","r","t","y","u","i","o","p","a","s","d","f","g","h","j","k","l","z","x","c","v","b","n","m","DEL","OK"];
+    const criando = !playerAtual.pinBanco;
+    const teclas = ["1","2","3","4","5","6","7","8","9","DEL","0","OK"];
     bc.innerHTML = `
         <div class="bank-card" style="text-align:center;">
-            <div style="font-size:12px;color:#ffe033;font-weight:900;margin-bottom:4px;">🔐 ACESSO AO GHOST BANK</div>
-            <div style="font-size:11px;color:#99c7a6;margin-bottom:10px;">Titular: <b>${playerAtual.nome} (#${playerAtual.id})</b><br>Digite a senha da sua conta para liberar o cofre.</div>
-            <div class="bank-input active" id="bk-pass-disp" style="text-align:center;font-size:15px;letter-spacing:2px;margin-bottom:10px;">Digite sua senha...</div>
-            <div class="bank-kb">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
+            <div style="font-size:12px;color:#ffe033;font-weight:900;margin-bottom:4px;">${criando ? "🆕 CRIAR PIN DO GHOST BANK" : "🔐 ACESSO AO GHOST BANK"}</div>
+            <div style="font-size:11px;color:#99c7a6;margin-bottom:10px;">Titular: <b>${playerAtual.nome} (#${playerAtual.id})</b><br>${criando ? "Crie um PIN numérico exclusivo (4 a 6 dígitos) para proteger seu cofre." : "Digite seu PIN exclusivo do banco para liberar o cofre."}</div>
+            <div class="bank-input active" id="bk-pass-disp" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:12px;">${criando ? "Novo PIN (4 a 6 dígitos)..." : "Digite seu PIN..."}</div>
+            <div class="bank-kb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto;">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" style="padding:12px;font-size:16px;" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
         </div>
     `;
 }

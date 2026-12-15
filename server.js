@@ -399,11 +399,21 @@ io.on('connection', (socket) => {
     });
 
     
-    socket.on("auth_banco", (senhaDigitada) => {
+    socket.on("auth_banco", (pinDigitado) => {
         const nick = online[socket.id];
         const p = nick ? bancoDados[nick] : null;
         if (!p) return;
-        if (String(senhaDigitada || "") === String(p.senha || "")) {
+        const pin = String(pinDigitado || "").replace(/\D/g, "");
+        if (!p.pinBanco) {
+            if (pin.length < 4 || pin.length > 6) {
+                return socket.emit("auth_banco_ok", false);
+            }
+            p.pinBanco = pin;
+            if (typeof salvarDados === "function") salvarDados();
+            socket.emit("atualizar_player", p);
+            return socket.emit("auth_banco_ok", true);
+        }
+        if (pin === String(p.pinBanco)) {
             socket.emit("auth_banco_ok", true);
         } else {
             socket.emit("auth_banco_ok", false);
