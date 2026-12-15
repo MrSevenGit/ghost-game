@@ -219,6 +219,16 @@
         .pod-3 .pod-block { height: 54px; background: linear-gradient(180deg, rgba(205,127,50,0.3) 0%, rgba(205,127,50,0.06) 100%); border: 1px solid #e69d5c; color: #e69d5c; }
         .rank-row { display: flex; justify-content: space-between; align-items: center; background: #07140b; border: 1px solid #163b20; padding: 7px 10px; border-radius: 5px; margin-bottom: 5px; font-size: 12px; }
 
+        
+        .cyber-alert-box {
+            background: linear-gradient(180deg, #17080b 0%, #070f09 100%);
+            border: 1px solid #ff3b5c; box-shadow: 0 0 22px rgba(255, 59, 92, 0.35);
+            border-radius: 8px; padding: 16px; max-width: 340px; margin: 22dvh auto 0; text-align: center;
+        }
+        .cyber-alert-title { color: #ff3b5c; font-size: 14px; font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
+        .cyber-alert-msg { color: #e6fff0; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
+        .cyber-alert-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -314,7 +324,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.5 [TERMINAL ALIGN] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.6 [CYBER UI] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -401,6 +411,13 @@
                 <button class="tab-btn" id="rtab-clans" onclick="rapido('top_clans')">🛡 TOP GANGUES</button>
             </div>
             <div id="rank-conteudo" style="max-height: 64dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+        <div id="modal-confirm" class="modal-overlay" style="z-index: 9999; background: rgba(0,0,0,0.82);">
+        <div class="cyber-alert-box" id="cyber-alert-card">
+            <div class="cyber-alert-title" id="ca-title">⚠ ALERTA DO SISTEMA</div>
+            <div class="cyber-alert-msg" id="ca-msg"></div>
+            <div class="cyber-alert-btns" id="ca-btns"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -560,7 +577,7 @@ function setBankFoco(campo) {
 }
 
 function abrirBanco(aba, manterCampos = false) {
-    if (!playerAtual) return alert("Faça login primeiro!");
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15); fecharModais();
     bankAbaAtual = aba;
     if (!manterCampos) { bankDest = ""; bankVal = ""; bankFoco = "dest"; }
@@ -606,7 +623,7 @@ function abrirBanco(aba, manterCampos = false) {
 }
 
 function abrirMeuPC() {
-    if (!playerAtual) return alert("Faça login primeiro!");
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15); fecharModais();
     const mp = document.getElementById("modal-pc"), pc = document.getElementById("pc-conteudo");
     mp.style.display = "block";
@@ -651,7 +668,7 @@ function abrirMeuPC() {
     `;
 }
 function abrirLoja(aba) {
-    if (!playerAtual) return alert("Faça login primeiro!");
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15); fecharModais();
     const ml = document.getElementById("modal-loja"), lc = document.getElementById("loja-conteudo");
     ml.style.display = "block";
@@ -783,11 +800,46 @@ function filtrarMembrosRP(tipo) {
     });
 }
 
+let _confirmCallback = null;
+function fecharCyberConfirm() {
+    const mc = document.getElementById("modal-confirm");
+    if (mc) mc.style.display = "none";
+    _confirmCallback = null;
+}
+function executarCyberConfirm() {
+    const cb = _confirmCallback;
+    fecharCyberConfirm();
+    if (cb) cb();
+}
+function cyberConfirm(titulo, msg, onOk, cor = "#ff3b5c") {
+    vibrar(20);
+    _confirmCallback = onOk;
+    document.getElementById("ca-title").textContent = titulo;
+    document.getElementById("ca-title").style.color = cor;
+    document.getElementById("cyber-alert-card").style.borderColor = cor;
+    document.getElementById("ca-msg").textContent = msg;
+    document.getElementById("ca-btns").style.gridTemplateColumns = "1fr 1fr";
+    document.getElementById("ca-btns").innerHTML = `
+        <button class="btn-cmd" onclick="fecharCyberConfirm()">CANCELAR</button>
+        <button class="btn-cmd btn-danger" style="border-color:${cor};color:#fff;" onclick="executarCyberConfirm()">CONFIRMAR</button>
+    `;
+    document.getElementById("modal-confirm").style.display = "block";
+}
+function cyberAlert(titulo, msg, cor = "#ffe033") {
+    vibrar(15);
+    document.getElementById("ca-title").textContent = titulo;
+    document.getElementById("ca-title").style.color = cor;
+    document.getElementById("cyber-alert-card").style.borderColor = cor;
+    document.getElementById("ca-msg").textContent = msg;
+    document.getElementById("ca-btns").style.gridTemplateColumns = "1fr";
+    document.getElementById("ca-btns").innerHTML = `<button class="btn-cmd" style="border-color:${cor};color:${cor};" onclick="fecharCyberConfirm()">ENTENDIDO</button>`;
+    document.getElementById("modal-confirm").style.display = "block";
+}
 function confirmarSairClan() {
-    if (confirm("Tem certeza que deseja SAIR do clã? Você perderá seu cargo atual!")) {
+    cyberConfirm("⚠ ABANDONAR FACÇÃO", "Tem certeza que deseja SAIR do clã? Você perderá sua patente e benefícios atuais!", () => {
         rapido("sair_clan");
         fecharModais();
-    }
+    }, "#ff3b5c");
 }
 
 function abrirSeletorCargo(nickAlvo, meuCargo) {
