@@ -246,6 +246,25 @@
         }
         .pix-box { background: #051209; border: 1px dashed var(--neon-green); border-radius: 6px; padding: 10px; text-align: center; margin: 8px 0; }
 
+        
+        .mg-box {
+            background: #050f08; border: 2px solid var(--neon-cyan); border-radius: 10px;
+            padding: 14px; max-width: 360px; margin: 14dvh auto 0; text-align: center;
+            box-shadow: 0 0 28px rgba(41, 246, 255, 0.35);
+        }
+        .mg-box.def { border-color: #ff3b5c; box-shadow: 0 0 28px rgba(255, 59, 92, 0.45); }
+        .mg-timer-bar { height: 6px; background: #122919; border-radius: 4px; overflow: hidden; margin: 8px 0 12px; }
+        .mg-timer-fill { height: 100%; background: var(--neon-cyan); width: 100%; transition: width 0.1s linear; }
+        .mg-box.def .mg-timer-fill { background: #ff3b5c; }
+        .mg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+        .mg-node {
+            background: #0a1f12; border: 1px solid #1e4d2b; color: #7fa88b;
+            padding: 14px 4px; border-radius: 6px; font-weight: 900; font-size: 13px; font-family: monospace;
+        }
+        .mg-node.target { background: rgba(41, 246, 255, 0.22); border-color: var(--neon-cyan); color: #fff; box-shadow: 0 0 10px rgba(41,246,255,0.4); }
+        .mg-node.breach { background: rgba(255, 59, 92, 0.28); border-color: #ff3b5c; color: #fff; box-shadow: 0 0 12px rgba(255,59,92,0.5); }
+        .mg-node.done { background: rgba(26, 255, 92, 0.25); border-color: var(--neon-green); color: var(--neon-green); }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -341,7 +360,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v7.0 [DOWNLOADS & BANK AUTH] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v7.5 [PVP MINIGAMES] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -453,6 +472,15 @@
                 <button class="tab-btn" id="vtab-temas" onclick="abrirLojaVip('temas')">🎨 TEMAS</button>
             </div>
             <div id="vip-conteudo" style="max-height: 65dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+        <div id="modal-mg" class="modal-overlay" style="z-index: 9998; background: rgba(0,0,0,0.88);">
+        <div class="mg-box" id="mg-card">
+            <div style="font-size:14px;font-weight:900;letter-spacing:1px;" id="mg-title">⚡ QUEBRA DE CRIPTOGRAFIA</div>
+            <div style="font-size:11px;color:#b8e6c5;margin-top:4px;" id="mg-sub"></div>
+            <div class="mg-timer-bar"><div class="mg-timer-fill" id="mg-bar"></div></div>
+            <div class="mg-grid" id="mg-grid"></div>
+            <div style="font-size:11px;font-weight:800;color:#ffe033;" id="mg-status"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -1275,6 +1303,90 @@ function abrirLojaVip(aba) {
 socket.on("aplicar_tema", t => {
     document.body.classList.remove("tema-blood", "tema-cyber", "tema-gold");
     if (t && t !== "matrix") document.body.classList.add("tema-" + t);
+});
+
+        let _mgInterval = null;
+socket.on("solicitar_minigame_pvp", alvoNick => {
+    socket.emit("pvp_iniciar_minigame", alvoNick);
+});
+
+socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo }) => {
+    vibrar(35);
+    const mm = document.getElementById("modal-mg");
+    const card = document.getElementById("mg-card");
+    const title = document.getElementById("mg-title");
+    const sub = document.getElementById("mg-sub");
+    const grid = document.getElementById("mg-grid");
+    const st = document.getElementById("mg-status");
+    const bar = document.getElementById("mg-bar");
+    if (!mm || !grid) return;
+
+    mm.style.display = "block";
+    card.classList.toggle("def", tipo === "defesa");
+    const hexCodes = ["0xA1","0xF9","0x3C","0x7E","0xB4","0x9D","0x2F","0xE8","0x5A","0xC0","0x1B","0x88"];
+    const totalAlvos = tipo === "ataque" ? 4 : 3;
+    const indicesAlvo = new Set();
+    while (indicesAlvo.size < totalAlvos) indicesAlvo.add(Math.floor(Math.random() * 12));
+
+    let acertos = 0;
+    let encerrado = false;
+    const fim = Date.now() + (tempo * 1000);
+
+    if (tipo === "ataque") {
+        title.style.color = "#29f6ff";
+        title.textContent = "⚡ QUEBRA DE CRIPTOGRAFIA";
+        sub.innerHTML = `Invadindo <b>${oponente}</b> — Toque nos <b>4 nós AZUIS</b>!`;
+        st.textContent = "Nós decifrados: 0 / 4";
+    } else {
+        title.style.color = "#ff3b5c";
+        title.textContent = "🛡 ALERTA DE INTRUSÃO!";
+        sub.innerHTML = `<b>${oponente}</b> está invadindo seu PC — Isole as <b>3 portas VERMELHAS</b>!`;
+        st.textContent = "Portas isoladas: 0 / 3";
+    }
+
+    const concluir = () => {
+        if (encerrado) return;
+        encerrado = true;
+        if (_mgInterval) clearInterval(_mgInterval);
+        mm.style.display = "none";
+        if (tipo === "ataque") {
+            socket.emit("pvp_resultado_minigame", { dueloId, tipo: "ataque", acertos });
+        } else {
+            socket.emit("pvp_resultado_minigame", { dueloId, tipo: "defesa", bloqueou: acertos >= 3 });
+        }
+    };
+
+    grid.innerHTML = hexCodes.map((code, idx) => {
+        const isTarget = indicesAlvo.has(idx);
+        const cls = isTarget ? (tipo === "ataque" ? "target" : "breach") : "";
+        return `<button class="mg-node ${cls}" id="mgn-${idx}">${code}</button>`;
+    }).join("");
+
+    hexCodes.forEach((_, idx) => {
+        const btn = document.getElementById("mgn-" + idx);
+        btn.onclick = () => {
+            if (encerrado) return;
+            if (indicesAlvo.has(idx)) {
+                vibrar(15);
+                indicesAlvo.delete(idx);
+                acertos++;
+                btn.className = "mg-node done";
+                btn.textContent = "OK";
+                st.textContent = tipo === "ataque" ? `Nós decifrados: ${acertos} / 4` : `Portas isoladas: ${acertos} / 3`;
+                if (acertos >= totalAlvos) concluir();
+            } else {
+                vibrar(40);
+                btn.style.borderColor = "#ff3b5c";
+            }
+        };
+    });
+
+    if (_mgInterval) clearInterval(_mgInterval);
+    _mgInterval = setInterval(() => {
+        const rest = Math.max(0, fim - Date.now());
+        bar.style.width = ((rest / (tempo * 1000)) * 100) + "%";
+        if (rest <= 0) concluir();
+    }, 100);
 });
 
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));

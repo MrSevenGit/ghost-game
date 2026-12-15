@@ -28,6 +28,64 @@ app.get("/api/stats", (req, res) => {
 const MP_TOKEN = process.env.MP_ACCESS_TOKEN || "";
 const pedidosPendentes = {};
 
+const duelosPvp = {};
+
+function finalizarDueloPvp(dueloId) {
+    const d = duelosPvp[dueloId];
+    if (!d || d.finalizado) return;
+    d.finalizado = true;
+    clearTimeout(d.timer);
+    delete duelosPvp[dueloId];
+
+    const atk = bancoDados[d.atacante];
+    const def = bancoDados[d.defensor];
+    if (!atk || !def) return;
+
+    const sAtk = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === atk.nome));
+    const sDef = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === def.nome));
+
+    if (d.defBloqueou) {
+        def.xp = (def.xp || 0) + 15;
+        salvarBanco();
+        if (sAtk) sAtk.emit("msg", { texto: `[FIREWALL ATIVO] ${def.nome} isolou as portas a tempo e BLOQUEOU seu ataque!`, cor: "#ff3b5c" });
+        if (sDef) { sDef.emit("msg", { texto: `[DEFESA PERFEITA] Você bloqueou a invasão de ${atk.nome} (+15 XP)!`, cor: "#1aff5c" }); atualizarHud(sDef); }
+        return;
+    }
+
+    if (d.acertosAtk < 2) {
+        atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 10);
+        salvarBanco();
+        if (sAtk) { sAtk.emit("msg", { texto: `[INVASÃO FALHOU] Você acertou apenas ${d.acertosAtk}/4 nós de criptografia!`, cor: "#ff3b5c" }); atualizarHud(sAtk); }
+        return;
+    }
+
+    const multCrit = d.acertosAtk >= 4 ? 1.3 : 1.0;
+    const pctRoubo = Math.min(0.45, 0.25 * multCrit);
+    const roubo = Math.max(10, Math.floor((def.dinheiro || 0) * pctRoubo));
+    def.dinheiro = Math.max(0, (def.dinheiro || 0) - roubo);
+    atk.dinheiro = (atk.dinheiro || 0) + roubo;
+    atk.xp = (atk.xp || 0) + (d.acertosAtk >= 4 ? 35 : 20);
+    atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 15);
+    def.pvpCooldownAte = Date.now() + (2 * 60 * 1000);
+
+    const dump = { id: Math.floor(1000 + Math.random() * 9000), nome: `Dump_${def.nome}.dat`, valor: Math.max(80, Math.floor(roubo * 0.4)) };
+    if (!atk.inventario) atk.inventario = [];
+    atk.inventario.push(dump);
+
+    regExtrato(atk, "IN", roubo, `Invasão PvP em ${def.nome} (${d.acertosAtk}/4 nós)`);
+    regExtrato(def, "OUT", roubo, `Invadido por ${atk.nome}`);
+    notificarJogador(def.nome, `[ALERTA INVASÃO] ${atk.nome} rompeu seu firewall e roubou ${roubo} GC!`, "#ff3b5c");
+    salvarBanco();
+
+    if (sAtk) {
+        const tagCrit = d.acertosAtk >= 4 ? " [CRÍTICO +30%]" : "";
+        sAtk.emit("msg", { texto: `[PVP SUCESSO${tagCrit}] Você invadiu ${def.nome}, roubou ${roubo} GC e baixou ${dump.nome} na pasta Downloads!`, cor: "#1aff5c" });
+        atualizarHud(sAtk);
+    }
+    if (sDef) atualizarHud(sDef);
+}
+
+
 function entregarProdutoVip(nick, produtoId) {
     const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (nick || "").toLowerCase());
     if (!k) return;
@@ -285,6 +343,60 @@ function verificarRastro(p, s) {
 io.on('connection', (socket) => {
     socket.emit('versao', 'v5.3'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
+
+    
+    socket.on("pvp_iniciar_minigame", (alvoIp) => {
+        const nick = online[socket.id];
+        const p = nick ? bancoDados[nick] : null;
+        if (!p || !alvoIp) return;
+        const alvo = Object.values(bancoDados).find(u => u.ip === alvoIp || u.nome.toLowerCase() === alvoIp.toLowerCase());
+        if (!alvo || alvo.nome === p.nome) return socket.emit("msg", { texto: "Alvo inválido para invasão PvP.", cor: "#ff3b5c" });
+        if (p.clan && p.clan === alvo.clan) return socket.emit("msg", { texto: "Não é permitido atacar membros do mesmo clã!", cor: "#ffe033" });
+        if (alvo.escudoAte && alvo.escudoAte > Date.now()) return socket.emit("msg", { texto: `[BLOQUEADO] ${alvo.nome} está com Escudo Fantasma ativo!`, cor: "#e099ff" });
+        if (alvo.pvpCooldownAte && alvo.pvpCooldownAte > Date.now()) {
+            const seg = Math.ceil((alvo.pvpCooldownAte - Date.now()) / 1000);
+            return socket.emit("msg", { texto: `[FIREWALL EM ALERTA] ${alvo.nome} sofreu invasão recente. Aguarde ${seg}s!`, cor: "#ffe033" });
+        }
+        const atkForca = (p.cpu || 1) + (p.bruteforce || 0);
+        const defForca = (alvo.firewall || 1) + (alvo.vpn || 0);
+        if (atkForca < defForca) {
+            return socket.emit("msg", { texto: `[DEFESA SUPERIOR] Firewall Nv.${defForca} de ${alvo.nome} é maior que seu Ataque Nv.${atkForca}. Evolua sua CPU ou BruteForce!`, cor: "#ff3b5c" });
+        }
+
+        const dueloId = "duel_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+        const defSocketId = Object.keys(online).find(id => online[id] === alvo.nome);
+        const defOnline = !!defSocketId;
+
+        duelosPvp[dueloId] = {
+            atacante: p.nome, defensor: alvo.nome,
+            acertosAtk: 0, atkPronto: false, defBloqueou: false, finalizado: false,
+            timer: setTimeout(() => finalizarDueloPvp(dueloId), defOnline ? 10500 : 11000)
+        };
+
+        socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: alvo.nome, tempo: 10 });
+        if (defOnline) {
+            const sDef = io.sockets.sockets.get(defSocketId);
+            if (sDef) sDef.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: p.nome, tempo: 8 });
+        }
+    });
+
+    socket.on("pvp_resultado_minigame", ({ dueloId, tipo, acertos, bloqueou }) => {
+        const d = duelosPvp[dueloId];
+        if (!d || d.finalizado) return;
+        if (tipo === "ataque") {
+            d.acertosAtk = Number(acertos) || 0;
+            d.atkPronto = true;
+            const defOnline = !!Object.keys(online).find(id => online[id] === d.defensor);
+            if (!defOnline || d.defBloqueou) finalizarDueloPvp(dueloId);
+        } else if (tipo === "defesa") {
+            if (bloqueou) {
+                d.defBloqueou = true;
+                finalizarDueloPvp(dueloId);
+            } else if (d.atkPronto) {
+                finalizarDueloPvp(dueloId);
+            }
+        }
+    });
 
     socket.on('comando', (raw) => {
         const partes = raw.trim().split(' ');
