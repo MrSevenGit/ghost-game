@@ -22,6 +22,12 @@
             background-size: 100% 3px; pointer-events: none; z-index: 999;
         }
         #app { display: flex; flex-direction: column; height: 100%; padding: 6px 6px 34px 6px; gap: 5px; position: relative; }
+        
+        @media (min-width: 720px) {
+            body { display: flex; justify-content: center; background: #010402; }
+            #app { width: 100%; max-width: 680px; border-left: 1px solid #163b20; border-right: 1px solid #163b20; padding-bottom: 10px; }
+        }
+
         /* HUD Superior Estilo Cyberpunk / Hacknet */
         #hud {
             background: linear-gradient(180deg, #0d2113 0%, #061009 100%);
@@ -235,7 +241,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.8 [GHOST BANK & RAM] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.9 [PC & MOBILE] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -862,6 +868,78 @@ function pressionarTecla(t) {
             atualizarDisplay();
         }
         socket.on("clan_chat", m => { if (playerAtual && playerAtual.clanData) { if (!playerAtual.clanData.chatLog) playerAtual.clanData.chatLog = []; playerAtual.clanData.chatLog.push(m); const feed = document.getElementById("clan-chat-feed"); if (feed) { const vz = document.getElementById("chat-vazio-aviso"); if (vz) vz.remove(); feed.innerHTML += `<div class="chat-bubble ${m.cargo}"><div class="chat-meta"><span>${m.autor} [${m.cargo.toUpperCase()}]</span><span style="color:#777">${m.hora}</span></div><div style="color:#fff">${m.texto}</div></div>`; feed.scrollTop = feed.scrollHeight; } } });
+        
+        let histCmds = [], histIdx = -1;
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const mb = document.getElementById("modal-bank");
+            const mc = document.getElementById("modal-clan");
+            const mg = document.getElementById("modal-guia");
+            const ml = document.getElementById("modal-loja");
+            const mp = document.getElementById("modal-pc");
+
+            if (e.key === "Escape") { fecharModais(); return; }
+
+            // 1. Se o GHOST BANK estiver aberto
+            if (mb && mb.style.display === "block") {
+                if (e.key === "Tab") { e.preventDefault(); setBankFoco(bankFoco === "dest" ? "val" : "dest"); }
+                else if (e.key === "Backspace") {
+                    e.preventDefault();
+                    if (bankFoco === "dest") bankDest = bankDest.slice(0, -1);
+                    else bankVal = bankVal.slice(0, -1);
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (bankAbaAtual === "pix" && bankDest && bankVal) { rapido("pix " + bankDest + " " + bankVal); setTimeout(() => abrirBanco("ext"), 300); }
+                } else if (e.key.length === 1) {
+                    if (bankFoco === "dest") bankDest += e.key;
+                    else if ("0123456789".includes(e.key)) bankVal += e.key;
+                }
+                const dEl = document.getElementById("bf-dest"), vEl = document.getElementById("bf-val");
+                if (dEl) dEl.textContent = bankDest || "Toque para digitar...";
+                if (vEl) vEl.textContent = bankVal ? bankVal + " GC" : "0 GC";
+                return;
+            }
+
+            // 2. Se o Chat Interno do Cla estiver aberto
+            const clanDisp = document.getElementById("clan-texto-cmd");
+            if (mc && mc.style.display === "block" && clanDisp) {
+                if (e.key === "Backspace") { e.preventDefault(); clanBuffer = clanBuffer.slice(0, -1); }
+                else if (e.key === "Enter") {
+                    e.preventDefault();
+                    const msg = clanBuffer.trim();
+                    if (msg) { socket.emit("comando", "cc " + msg); clanBuffer = ""; }
+                } else if (e.key.length === 1) {
+                    e.preventDefault(); clanBuffer += e.key;
+                }
+                clanDisp.textContent = clanBuffer;
+                return;
+            }
+
+            // Ignora se outro modal sem campo de texto estiver aberto
+            if ((mc && mc.style.display === "block") || (mg && mg.style.display === "block") ||
+                (ml && ml.style.display === "block") || (mp && mp.style.display === "block") ||
+                (modalOps.style.display === "block") || (modalCfg.style.display === "block")) return;
+
+            // 3. Terminal Principal no PC
+            if (e.key === "Backspace") { e.preventDefault(); pressionarTecla("APAGAR"); }
+            else if (e.key === "Enter") {
+                e.preventDefault();
+                if (buffer.trim()) { histCmds.unshift(buffer.trim()); histIdx = -1; }
+                pressionarTecla("ENTER");
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (histCmds.length && histIdx + 1 < histCmds.length) { histIdx++; buffer = histCmds[histIdx]; atualizarDisplay(); }
+            } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (histIdx > 0) { histIdx--; buffer = histCmds[histIdx]; atualizarDisplay(); }
+                else { histIdx = -1; buffer = ""; atualizarDisplay(); }
+            } else if (e.key.length === 1) {
+                e.preventDefault();
+                buffer += e.key;
+                atualizarDisplay();
+            }
+        });
+
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
 socket.on("hud", p => {
     playerAtual = p; document.getElementById("status-dot").classList.add("online");
