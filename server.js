@@ -38,8 +38,60 @@ function finalizarDueloPvp(dueloId) {
     delete duelosPvp[dueloId];
 
     const atk = bancoDados[d.atacante];
+    if (!atk) return;
+
+    if (d.isBot && d.bot) {
+        const bot = d.bot;
+        if (d.acertosAtk < 2) {
+            atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 18);
+            salvarBanco();
+            if (sAtk) { sAtk.emit("msg", { texto: `[INVASÃO FALHOU] Apenas ${d.acertosAtk}/4 nós quebrados em ${bot.nome}. Rastro +18%!`, cor: "#ff3b5c" }); atualizarHud(sAtk); }
+            return;
+        }
+        if (d.contraAtaqueBot && !d.contraAtaqueDisparado) {
+            d.contraAtaqueDisparado = true; d.finalizado = false; duelosPvp[dueloId] = d;
+            d.timer = setTimeout(() => finalizarDueloPvp(dueloId), 8500);
+            if (sAtk) {
+                sAtk.emit("msg", { texto: `⚠️ [CONTRA-ATAQUE ICE] ${bot.nome} iniciou retaliação! BLOQUEIE AS PORTAS!`, cor: "#ff3b5c" });
+                sAtk.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: "ICE_" + bot.nome, tempo: 8 });
+            }
+            return;
+        }
+        const multCrit = d.acertosAtk >= 4 ? 1.3 : 1.0;
+        const multDef = (d.contraAtaqueDisparado && !d.defBloqueou) ? 0.7 : 1.0;
+        const bonusRam = 1 + ((atk.ram || 0) * 0.15);
+        const multOc = (atk.overclockAte && atk.overclockAte > Date.now()) ? 2 : 1;
+        const multVip = (atk.vipAte && atk.vipAte > Date.now()) ? 1.25 : 1;
+        let ganho = Math.floor(bot.recompensa * getBonusClan(atk) * bonusRam * multOc * multVip * multCrit * multDef);
+        const xpGanho = Math.floor(bot.xp * (1 + ((atk.monitor || 0) * 0.15)) * multCrit);
+        atk.xp = (atk.xp || 0) + xpGanho;
+        if (d.contraAtaqueDisparado && !d.defBloqueou) {
+            atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 25);
+            if (sAtk) sAtk.emit("msg", { texto: `[ICE RASTREOU] Falhou na defesa contra ${bot.nome}! Rastro +25% e saque reduzido.`, cor: "#ff3b5c" });
+        } else {
+            atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + Math.max(5, (bot.def * 15) - ((atk.firewall || 1) * 5)));
+            if (d.contraAtaqueDisparado && d.defBloqueou && sAtk) sAtk.emit("msg", { texto: `[DEFESA PERFEITA] Contra-ataque de ${bot.nome} bloqueado!`, cor: "#1aff5c" });
+        }
+        const tagCrit = d.acertosAtk >= 4 ? " [CRÍTICO +30%]" : "";
+        if (sAtk) sAtk.emit("msg", { texto: `[SUCESSO${tagCrit}] Invadiu ${bot.nome}! +${ganho} GC | +${xpGanho} XP`, cor: "#1aff5c" });
+        if (d.acertosAtk >= 4 || Math.random() < 0.7) {
+            const novoDado = { id: nextDadoId++, nome: bot.dado, vitima: bot.nome, valor: Math.floor(bot.recompensa * 0.75 * multCrit) };
+            if (!atk.inventario) atk.inventario = [];
+            atk.inventario.push(novoDado);
+            if (sAtk) sAtk.emit("msg", { texto: `[EXTRAÇÃO] Roubou "${novoDado.nome}" (ID: #${novoDado.id})!`, cor: "#ff55ff" });
+        }
+        if (atk.contratoAtual && atk.contratoAtual.ip === bot.ip) {
+            ganho += atk.contratoAtual.bonus;
+            if (sAtk) sAtk.emit("msg", { texto: `[CONTRATO CONCLUÍDO] Bônus +${atk.contratoAtual.bonus} GC!`, cor: "#e099ff" });
+            atk.contratoAtual = null;
+        }
+        atk.dinheiro = (atk.dinheiro || 0) + ganho;
+        salvarBanco();
+        if (sAtk) { verificarNivel(atk, sAtk); verificarRastro(atk, sAtk); atualizarHud(sAtk); }
+        return;
+    }
     const def = bancoDados[d.defensor];
-    if (!atk || !def) return;
+    if (!def) return;
 
     const sAtk = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === atk.nome));
     const sDef = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === def.nome));
@@ -251,15 +303,31 @@ async function salvarBanco() {
     salvando = false;
 }
 
-const bots = [
-    { ip: '10.0.0.12', nome: 'Roteador_Vizinho', def: 1, recompensa: 80, xp: 20, dado: 'Senhas_WiFi' },
-    { ip: '172.16.4.88', nome: 'Loja_Local_PC', def: 2, recompensa: 250, xp: 50, dado: 'Cartoes_Clientes' },
-    { ip: '45.33.12.90', nome: 'Servidor_Empresa', def: 3, recompensa: 700, xp: 120, dado: 'Dados_Faturamento' },
-    { ip: '198.51.100.5', nome: 'Banco_Central', def: 5, recompensa: 2000, xp: 300, dado: 'Chaves_PIX_Corp' },
-    { ip: '104.22.19.8', nome: 'Corretora_Cripto', def: 7, recompensa: 4500, xp: 550, dado: 'Seed_Phrases' },
-    { ip: '8.8.4.4', nome: 'Satelite_Orbital', def: 10, recompensa: 9000, xp: 1000, dado: 'Codigos_Gov' },
-    { ip: '192.0.2.254', nome: 'Mainframe_Pentagono', def: 14, recompensa: 20000, xp: 2500, dado: 'Arquivos_Secretos' }
-];
+const botsCache = {};
+function gerarBotsInfinitos(cpuNivel = 1) {
+  const orgs = ["NexaBank", "AegisGov", "KronoCrypto", "UmbrellaCorp", "DarkRelay", "OrbitalSat", "VortexTel", "CyberMed", "TitanCloud", "OmniSec", "SpectreNet", "HeliosEnergy", "ZeroDayLab", "AtlasDefense"];
+  const tipos = ["Mainframe", "Gateway", "SwiftNode", "Vault", "SubServer", "CoreDB", "ProxyCluster", "ColdWallet", "AuthBridge", "DataCenter"];
+  const dados = ["Chaves_AES256", "Seed_Phrases", "Dados_Faturamento", "Chaves_PIX_Corp", "Senhas_Root", "Contratos_Sigilosos", "Tokens_OAuth", "Logs_Bancarios", "Blueprint_ZeroDay", "Carteira_ColdBTC"];
+  const lista = [];
+  for (let i = 0; i < 6; i++) {
+    const minDef = Math.max(1, cpuNivel - 1), maxDef = cpuNivel + 2;
+    const def = Math.floor(Math.random() * (maxDef - minDef + 1)) + minDef;
+    const org = orgs[Math.floor(Math.random() * orgs.length)];
+    const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+    const tag = Math.floor(100 + Math.random() * 899);
+    const ip = `${Math.floor(11 + Math.random() * 210)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(2 + Math.random() * 250)}`;
+    const recompensa = Math.floor((90 + Math.random() * 60) * Math.pow(def, 1.45));
+    const xp = Math.floor(20 + def * 38 + Math.random() * 25);
+    const dadoBase = dados[Math.floor(Math.random() * dados.length)];
+    const bot = { ip, nome: `${org}_${tipo}_${tag}`, def, recompensa, xp, dado: `${dadoBase}_${tag}.dat` };
+    botsCache[ip] = bot;
+    lista.push(bot);
+  }
+  const ips = Object.keys(botsCache);
+  if (ips.length > 200) ips.slice(0, ips.length - 200).forEach(k => delete botsCache[k]);
+  return lista;
+}
+let bots = gerarBotsInfinitos(1);
 
 let online = {}, ocupados = {}, mercadoDark = [], nextDadoId = 100;
 
@@ -948,13 +1016,15 @@ io.on('connection', (socket) => {
                 const j = bancoDados[n];
                 if (j) socket.emit('msg', `IP: ${j.ip} | ${j.clan ? '['+j.clan+'] ' : ''}${j.nome}${id === socket.id ? ' (VOCÊ)' : ''} | Def: Nv.${j.firewall + (j.vpn || 0)}`);
             });
-            socket.emit('msg', { texto: '--- SERVIDORES ALVO (Toque no IP) ---', cor: '#29f6ff' });
+            bots = gerarBotsInfinitos(p.cpu || 1);
+            socket.emit('msg', { texto: '--- REDE VARRIDA: NOVOS ALVOS (Toque no IP) ---', cor: '#29f6ff' });
             bots.forEach(b => socket.emit('msg', `IP: ${b.ip} | ${b.nome} | Def: Nv.${b.def} | ~${b.recompensa} GC`));
         }
         else if (acao === 'contrato') {
             if (!p.contratoAtual) {
-                const elegiveis = bots.filter(b => b.def <= p.cpu + 1);
-                const lista = elegiveis.length ? elegiveis : [bots[0]];
+                const poolContrato = gerarBotsInfinitos(p.cpu || 1);
+                const elegiveis = poolContrato.filter(b => b.def <= (p.cpu || 1) + 1);
+                const lista = elegiveis.length ? elegiveis : [poolContrato[0]];
                 const esc = lista[Math.floor(Math.random() * lista.length)];
                 p.contratoAtual = { ip: esc.ip, nome: esc.nome, bonus: Math.floor(esc.recompensa * 0.8) };
                 salvarBanco();
@@ -988,66 +1058,36 @@ io.on('connection', (socket) => {
                 socket.emit('msg', `[+] Rastro: ${p.rastreamento}%`);
             }, tLim);
         } else if (acao === 'hack') {
-            if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Invasão em andamento!', cor: '#ff3b5c' });
             const targetIp = partes[1];
-            const bot = bots.find(b => b.ip === targetIp);
-            const pEntry = Object.entries(online).find(([id, n]) => bancoDados[n] && bancoDados[n].ip === targetIp);
-            if (!bot && !pEntry) return socket.emit('msg', { texto: 'IP não encontrado.', cor: '#ff3b5c' });
-            if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu IP.', cor: '#ff3b5c' });
-
-            ocupados[socket.id] = true;
-            const tHk = Math.max(800, 2200 - ((p.ssd || 0) * 200)); socket.emit('acao_progresso', { texto: `Invadindo ${targetIp}...`, tempo: tHk });
-            setTimeout(() => {
-                delete ocupados[socket.id];
-                if (bot) {
-                    const atkTotal = p.cpu + (p.bruteforce || 0); if (atkTotal >= bot.def) {
-                        const bonusRam = 1 + ((p.ram || 0) * 0.15);
-                        const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
-                        const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
-                        let ganho = Math.floor(bot.recompensa * getBonusClan(p) * bonusRam * multOc * multVip);
-                        p.xp += Math.floor(bot.xp * (1 + ((p.monitor || 0) * 0.15)));
-                        p.rastreamento += Math.max(8, (bot.def * 22) - (p.firewall * 5));
-                        socket.emit('msg', `[SUCESSO] Invadiu ${bot.nome}! +${ganho} GC`);
-                        if (Math.random() < 0.65) {
-                            const novoDado = { id: nextDadoId++, nome: bot.dado, vitima: bot.nome, valor: Math.floor(bot.recompensa * 0.7) };
-                            p.inventario.push(novoDado);
-                            socket.emit('msg', { texto: `[EXTRACAO] Roubou "${novoDado.nome}" (ID: #${novoDado.id})!`, cor: '#ff55ff' });
-                        }
-                        if (p.contratoAtual && p.contratoAtual.ip === bot.ip) {
-                            ganho += p.contratoAtual.bonus;
-                            socket.emit('msg', { texto: `[CONTRATO] Bônus +${p.contratoAtual.bonus} GC!`, cor: '#e099ff' });
-                            p.contratoAtual = null;
-                        }
-                        p.dinheiro += ganho;
-                        verificarNivel(p, socket); verificarRastro(p, socket);
-                    } else {
-                        p.rastreamento += 20;
-                        socket.emit('msg', { texto: `[FALHA] Firewall Nv.${bot.def} bloqueou.`, cor: '#ff3b5c' });
-                        verificarRastro(p, socket);
-                    }
-                } else {
-                    const [alvoId, alvoNick] = pEntry;
-                    const alvo = bancoDados[alvoNick];
-                    if (p.clan && p.clan === alvo.clan) return socket.emit('msg', { texto: 'Mesmo clã!', cor: '#ffe033' }); if (alvo.escudoAte && alvo.escudoAte > Date.now()) return socket.emit('msg', { texto: '[BLOQUEADO] Este jogador está protegido por um Escudo Fantasma!', cor: '#e099ff' });
-                    const defesaTotal = alvo.firewall + (alvo.vpn || 0);
-                    const atkPvp = p.cpu + (p.bruteforce || 0); if (atkPvp > defesaTotal) {
-                        const roubado = Math.floor(alvo.dinheiro * 0.25);
-                        alvo.dinheiro -= roubado; p.dinheiro += roubado;
-                        p.xp += 60; p.rastreamento += 25;
-                        const dadoPlayer = { id: nextDadoId++, nome: `Dump_${alvo.nome}`, vitima: alvo.nome, valor: Math.max(100, roubado) };
-                        p.inventario.push(dadoPlayer);
-                        socket.emit('msg', { texto: `[PVP] Invadiu ${alvo.nome}! +${roubado} GC + ID: #${dadoPlayer.id}!`, cor: '#1aff5c' });
-                        const alvoSock = io.sockets.sockets.get(alvoId);
-                        notificarJogador(alvo.nome, `[ALERTA INVASÃO] ${p.nome} invadiu seu sistema e roubou ${roubado} GC!`, '#ff3b5c');
-                        verificarNivel(p, socket); verificarRastro(p, socket);
-                    } else {
-                        p.rastreamento += 25;
-                        socket.emit('msg', { texto: `[PVP FALHA] Defesa Nv.${defesaTotal} bloqueou.`, cor: '#ff3b5c' });
-                        verificarRastro(p, socket);
-                    }
-                }
+            if (!targetIp) return socket.emit('msg', { texto: 'Use: hack <IP>', cor: '#ff3b5c' });
+            if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu próprio IP.', cor: '#ff3b5c' });
+            const bot = botsCache[targetIp] || bots.find(b => b.ip === targetIp);
+            const alvoPlayer = Object.values(bancoDados).find(u => u.ip === targetIp || u.nome.toLowerCase() === targetIp.toLowerCase());
+            if (!bot && !alvoPlayer) return socket.emit('msg', { texto: 'IP não encontrado. Rode "scan" para novos alvos.', cor: '#ff3b5c' });
+            if (alvoPlayer) {
+                if (p.clan && p.clan === alvoPlayer.clan) return socket.emit('msg', { texto: 'Não é permitido atacar membros do mesmo clã!', cor: '#ffe033' });
+                if (alvoPlayer.escudoAte && alvoPlayer.escudoAte > Date.now()) return socket.emit('msg', { texto: `[BLOQUEADO] ${alvoPlayer.nome} está com Escudo Fantasma!`, cor: '#e099ff' });
+                if (alvoPlayer.pvpCooldownAte && alvoPlayer.pvpCooldownAte > Date.now()) return socket.emit('msg', { texto: `[FIREWALL EM ALERTA] Aguarde ${Math.ceil((alvoPlayer.pvpCooldownAte - Date.now()) / 1000)}s!`, cor: '#ffe033' });
+                const atkForca = (p.cpu || 1) + (p.bruteforce || 0), defForca = (alvoPlayer.firewall || 1) + (alvoPlayer.vpn || 0);
+                if (atkForca < defForca) return socket.emit('msg', { texto: `[DEFESA SUPERIOR] Firewall Nv.${defForca} > seu Ataque Nv.${atkForca}.`, cor: '#ff3b5c' });
+                const dueloId = "duel_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+                const defSocketId = Object.keys(online).find(id => online[id] === alvoPlayer.nome);
+                const defOnline = !!defSocketId;
+                duelosPvp[dueloId] = { atacante: p.nome, defensor: alvoPlayer.nome, acertosAtk: 0, atkPronto: false, defBloqueou: false, finalizado: false, timer: setTimeout(() => finalizarDueloPvp(dueloId), defOnline ? 10500 : 11000) };
+                socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: alvoPlayer.nome, tempo: 10 });
+                if (defOnline) { const sDef = io.sockets.sockets.get(defSocketId); if (sDef) sDef.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: p.nome, tempo: 8 }); }
+                return;
+            }
+            const atkTotal = (p.cpu || 1) + (p.bruteforce || 0);
+            if (atkTotal < bot.def) {
+                p.rastreamento = Math.min(100, (p.rastreamento || 0) + 15);
                 salvarBanco(); atualizarHud(socket);
-            }, tHk);
+                return socket.emit('msg', { texto: `[FALHA] Firewall Nv.${bot.def} de ${bot.nome} bloqueou seu Ataque Nv.${atkTotal}.`, cor: '#ff3b5c' });
+            }
+            const dueloId = "bot_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+            const temContraAtaque = bot.def >= 2 && Math.random() < 0.55;
+            duelosPvp[dueloId] = { isBot: true, bot, atacante: p.nome, defensor: bot.nome, acertosAtk: 0, atkPronto: false, defBloqueou: false, contraAtaqueBot: temContraAtaque, contraAtaqueDisparado: false, finalizado: false, timer: setTimeout(() => finalizarDueloPvp(dueloId), 11000) };
+            socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: bot.nome, tempo: 10 });
         }
     });
 
