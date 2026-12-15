@@ -53,7 +53,7 @@ function finalizarDueloPvp(dueloId) {
             d.timer = setTimeout(() => finalizarDueloPvp(dueloId), 8500);
             if (sAtk) {
                 sAtk.emit("msg", { texto: `⚠️ [CONTRA-ATAQUE ICE] ${bot.nome} iniciou retaliação! BLOQUEIE AS PORTAS!`, cor: "#ff3b5c" });
-                sAtk.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: "ICE_" + bot.nome, tempo: 8 });
+                sAtk.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: "ICE_" + bot.nome, tempo: 10, nivel: bot.def });
             }
             return;
         }
@@ -444,7 +444,7 @@ io.on('connection', (socket) => {
         socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: alvo.nome, tempo: 10 });
         if (defOnline) {
             const sDef = io.sockets.sockets.get(defSocketId);
-            if (sDef) sDef.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: p.nome, tempo: 8 });
+            if (sDef) sDef.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: p.nome, tempo: 10, nivel: atkForca });
         }
     });
 
@@ -1074,7 +1074,7 @@ io.on('connection', (socket) => {
                 const defSocketId = Object.keys(online).find(id => online[id] === alvoPlayer.nome);
                 const defOnline = !!defSocketId;
                 duelosPvp[dueloId] = { atacante: p.nome, defensor: alvoPlayer.nome, acertosAtk: 0, atkPronto: false, defBloqueou: false, finalizado: false, timer: setTimeout(() => finalizarDueloPvp(dueloId), defOnline ? 10500 : 11000) };
-                socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: alvoPlayer.nome, tempo: 10 });
+                socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: alvoPlayer.nome, tempo: 12, nivel: defForca });
                 if (defOnline) { const sDef = io.sockets.sockets.get(defSocketId); if (sDef) sDef.emit("abrir_minigame_pvp", { tipo: "defesa", dueloId, oponente: p.nome, tempo: 8 }); }
                 return;
             }
@@ -1087,7 +1087,7 @@ io.on('connection', (socket) => {
             const dueloId = "bot_" + Date.now() + "_" + Math.floor(Math.random() * 999);
             const temContraAtaque = bot.def >= 2 && Math.random() < 0.55;
             duelosPvp[dueloId] = { isBot: true, bot, atacante: p.nome, defensor: bot.nome, acertosAtk: 0, atkPronto: false, defBloqueou: false, contraAtaqueBot: temContraAtaque, contraAtaqueDisparado: false, finalizado: false, timer: setTimeout(() => finalizarDueloPvp(dueloId), 11000) };
-            socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: bot.nome, tempo: 10 });
+            socket.emit("abrir_minigame_pvp", { tipo: "ataque", dueloId, oponente: bot.nome, tempo: 12, nivel: bot.def });
         }
     });
 

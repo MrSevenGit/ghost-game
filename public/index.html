@@ -1432,7 +1432,7 @@ socket.on("solicitar_minigame_pvp", alvoNick => {
     socket.emit("pvp_iniciar_minigame", alvoNick);
 });
 
-socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo }) => {
+socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo, nivel = 1 }) => {
     vibrar(35);
     const mm = document.getElementById("modal-mg");
     const card = document.getElementById("mg-card");
@@ -1445,63 +1445,150 @@ socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo }) => {
 
     mm.style.display = "block";
     card.classList.toggle("def", tipo === "defesa");
-    const hexCodes = ["0xA1","0xF9","0x3C","0x7E","0xB4","0x9D","0x2F","0xE8","0x5A","0xC0","0x1B","0x88"];
+    const nv = Number(nivel) || (playerAtual ? (playerAtual.cpu || 1) : 1);
+    const modo = nv >= 7 ? "lab5" : nv >= 5 ? "seq" : nv >= 3 ? "lab4" : "classico";
     const totalAlvos = tipo === "ataque" ? 4 : 3;
-    const indicesAlvo = new Set();
-    while (indicesAlvo.size < totalAlvos) indicesAlvo.add(Math.floor(Math.random() * 12));
-
-    let acertos = 0;
-    let encerrado = false;
+    let acertos = 0, encerrado = false;
     const fim = Date.now() + (tempo * 1000);
-
-    if (tipo === "ataque") {
-        title.style.color = "#29f6ff";
-        title.textContent = "⚡ QUEBRA DE CRIPTOGRAFIA";
-        sub.innerHTML = `Invadindo <b>${oponente}</b> — Toque nos <b>4 nós AZUIS</b>!`;
-        st.textContent = "Nós decifrados: 0 / 4";
-    } else {
-        title.style.color = "#ff3b5c";
-        title.textContent = "🛡 ALERTA DE INTRUSÃO!";
-        sub.innerHTML = `<b>${oponente}</b> está invadindo seu PC — Isole as <b>3 portas VERMELHAS</b>!`;
-        st.textContent = "Portas isoladas: 0 / 3";
-    }
 
     const concluir = () => {
         if (encerrado) return;
         encerrado = true;
         if (_mgInterval) clearInterval(_mgInterval);
         mm.style.display = "none";
-        if (tipo === "ataque") {
-            socket.emit("pvp_resultado_minigame", { dueloId, tipo: "ataque", acertos });
-        } else {
-            socket.emit("pvp_resultado_minigame", { dueloId, tipo: "defesa", bloqueou: acertos >= 3 });
-        }
+        grid.style.gridTemplateColumns = "";
+        if (tipo === "ataque") socket.emit("pvp_resultado_minigame", { dueloId, tipo: "ataque", acertos });
+        else socket.emit("pvp_resultado_minigame", { dueloId, tipo: "defesa", bloqueou: acertos >= 3 });
     };
 
-    grid.innerHTML = hexCodes.map((code, idx) => {
-        const isTarget = indicesAlvo.has(idx);
-        const cls = isTarget ? (tipo === "ataque" ? "target" : "breach") : "";
-        return `<button class="mg-node ${cls}" id="mgn-${idx}">${code}</button>`;
-    }).join("");
+    if (modo === "lab4" || modo === "lab5") {
+        const N = modo === "lab5" ? 5 : 4;
+        grid.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+        title.style.color = tipo === "ataque" ? "#29f6ff" : "#ff3b5c";
+        title.textContent = tipo === "ataque" ? `🧩 LABIRINTO DE ROTA (Nv.${nv})` : `🛡️ LABIRINTO DE BLOQUEIO (Nv.${nv})`;
+        sub.innerHTML = tipo === "ataque"
+            ? `Guie <b>⚡</b> até o núcleo <b>💎</b> de <b>${oponente}</b> (toque nas casas vizinhas)!`
+            : `Intercepte <b>⚡</b> até o núcleo <b>🛡️</b> contra <b>${oponente}</b>!`;
 
-    hexCodes.forEach((_, idx) => {
-        const btn = document.getElementById("mgn-" + idx);
-        btn.onclick = () => {
-            if (encerrado) return;
-            if (indicesAlvo.has(idx)) {
-                vibrar(15);
-                indicesAlvo.delete(idx);
-                acertos++;
-                btn.className = "mg-node done";
-                btn.textContent = "OK";
-                st.textContent = tipo === "ataque" ? `Nós decifrados: ${acertos} / 4` : `Portas isoladas: ${acertos} / 3`;
-                if (acertos >= totalAlvos) concluir();
-            } else {
-                vibrar(40);
-                btn.style.borderColor = "#ff3b5c";
+        const paredes = new Set(), armadilhas = new Set();
+        const caminho = new Set(["0,0"]);
+        let r = 0, c = 0;
+        while (r < N - 1 || c < N - 1) {
+            if (r === N - 1) c++;
+            else if (c === N - 1) r++;
+            else if (Math.random() < 0.5) r++;
+            else c++;
+            caminho.add(`${r},${c}`);
+        }
+        for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+                const k = `${i},${j}`;
+                if (caminho.has(k)) continue;
+                if (Math.random() < 0.58) paredes.add(k);
+                else if (N === 5 && Math.random() < 0.45) armadilhas.add(k);
             }
+        }
+        let posR = 0, posC = 0;
+        const renderLab = () => {
+            const dist = (N - 1 - posR) + (N - 1 - posC);
+            acertos = Math.max(1, Math.min(totalAlvos - 1, Math.round((1 - dist / (2 * (N - 1))) * (totalAlvos - 1))));
+            st.textContent = `Distância até o núcleo: ${dist} passo(s)`;
+            let cells = "";
+            for (let i = 0; i < N; i++) {
+                for (let j = 0; j < N; j++) {
+                    const k = `${i},${j}`;
+                    const isPlayer = i === posR && j === posC;
+                    const isGoal = i === N - 1 && j === N - 1;
+                    const isWall = paredes.has(k);
+                    const isTrap = armadilhas.has(k);
+                    const adj = Math.abs(i - posR) + Math.abs(j - posC) === 1;
+                    const bg = isPlayer ? "#1aff5c33" : isGoal ? "#29f6ff33" : isWall ? "#ff3b5c22" : isTrap ? "#ffe03322" : adj ? "#ffffff12" : "";
+                    const ico = isPlayer ? "⚡" : isGoal ? (tipo === "ataque" ? "💎" : "🛡️") : isWall ? "🧱" : isTrap ? "☠️" : adj ? "·" : "";
+                    cells += `<button class="mg-node" style="padding:10px 4px;font-size:16px;background:${bg};border-color:${adj && !isWall ? '#29f6ff' : ''}" onclick="window._stepLab(${i},${j})">${ico}</button>`;
+                }
+            }
+            grid.innerHTML = cells;
         };
-    });
+        window._stepLab = (nr, nc) => {
+            if (encerrado) return;
+            if (Math.abs(nr - posR) + Math.abs(nc - posC) !== 1) return;
+            const k = `${nr},${nc}`;
+            if (paredes.has(k)) { vibrar(45); return; }
+            vibrar(12);
+            posR = nr; posC = nc;
+            if (armadilhas.has(k)) { armadilhas.delete(k); vibrar(60); st.textContent = "☠️ ARMADILHA ICE! Cuidado!"; }
+            if (posR === N - 1 && posC === N - 1) { acertos = totalAlvos; concluir(); return; }
+            renderLab();
+        };
+        renderLab();
+    } else if (modo === "seq") {
+        grid.style.gridTemplateColumns = "";
+        title.style.color = tipo === "ataque" ? "#29f6ff" : "#ff3b5c";
+        title.textContent = tipo === "ataque" ? `🔢 SEQUÊNCIA HEX (Nv.${nv})` : `🛡️ ORDEM DE BLOQUEIO (Nv.${nv})`;
+        sub.innerHTML = `Toque nos <b>${totalAlvos}</b> nós na ordem <b>#1 → #${totalAlvos}</b> contra <b>${oponente}</b>!`;
+        st.textContent = `Próximo nó: #1 de ${totalAlvos}`;
+        const hexCodes = ["0xA1","0xF9","0x3C","0x7E","0xB4","0x9D","0x2F","0xE8","0x5A","0xC0","0x1B","0x88"];
+        const ordem = [];
+        while (ordem.length < totalAlvos) {
+            const idx = Math.floor(Math.random() * 12);
+            if (!ordem.includes(idx)) ordem.push(idx);
+        }
+        const renderSeq = () => {
+            grid.innerHTML = hexCodes.map((code, idx) => {
+                const pos = ordem.indexOf(idx);
+                const done = pos !== -1 && pos < acertos;
+                const label = pos !== -1 ? (done ? "OK" : `#${pos + 1}`) : code;
+                const cls = pos !== -1 ? (done ? "done" : (tipo === "ataque" ? "target" : "breach")) : "";
+                return `<button class="mg-node ${cls}" onclick="window._tapSeq(${idx})">${label}</button>`;
+            }).join("");
+        };
+        window._tapSeq = (idx) => {
+            if (encerrado) return;
+            if (ordem[acertos] === idx) {
+                vibrar(15); acertos++;
+                st.textContent = `Próximo nó: #${Math.min(totalAlvos, acertos + 1)} de ${totalAlvos}`;
+                if (acertos >= totalAlvos) { concluir(); return; }
+            } else {
+                vibrar(50); acertos = 0;
+                st.textContent = "❌ ERROU A ORDEM! Reiniciou no #1";
+            }
+            renderSeq();
+        };
+        renderSeq();
+    } else {
+        grid.style.gridTemplateColumns = "";
+        const hexCodes = ["0xA1","0xF9","0x3C","0x7E","0xB4","0x9D","0x2F","0xE8","0x5A","0xC0","0x1B","0x88"];
+        const indicesAlvo = new Set();
+        while (indicesAlvo.size < totalAlvos) indicesAlvo.add(Math.floor(Math.random() * 12));
+        if (tipo === "ataque") {
+            title.style.color = "#29f6ff";
+            title.textContent = `⚡ QUEBRA DE CRIPTOGRAFIA (Nv.${nv})`;
+            sub.innerHTML = `Invadindo <b>${oponente}</b> — Toque nos <b>4 nós AZUIS</b>!`;
+            st.textContent = "Nós decifrados: 0 / 4";
+        } else {
+            title.style.color = "#ff3b5c";
+            title.textContent = `🛡️ ALERTA DE INTRUSÃO! (Nv.${nv})`;
+            sub.innerHTML = `<b>${oponente}</b> está invadindo seu PC — Isole as <b>3 portas VERMELHAS</b>!`;
+            st.textContent = "Portas isoladas: 0 / 3";
+        }
+        grid.innerHTML = hexCodes.map((code, idx) => {
+            const isTarget = indicesAlvo.has(idx);
+            const cls = isTarget ? (tipo === "ataque" ? "target" : "breach") : "";
+            return `<button class="mg-node ${cls}" id="mgn-${idx}">${code}</button>`;
+        }).join("");
+        hexCodes.forEach((_, idx) => {
+            const btn = document.getElementById("mgn-" + idx);
+            btn.onclick = () => {
+                if (encerrado) return;
+                if (indicesAlvo.has(idx)) {
+                    vibrar(15); indicesAlvo.delete(idx); acertos++;
+                    btn.className = "mg-node done"; btn.textContent = "OK";
+                    st.textContent = tipo === "ataque" ? `Nós decifrados: ${acertos} / 4` : `Portas isoladas: ${acertos} / 3`;
+                    if (acertos >= totalAlvos) concluir();
+                } else { vibrar(40); btn.style.borderColor = "#ff3b5c"; }
+            };
+        });
+    }
 
     if (_mgInterval) clearInterval(_mgInterval);
     _mgInterval = setInterval(() => {
@@ -1511,8 +1598,7 @@ socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo }) => {
     }, 100);
 });
 
-        
-        socket.on("auth_banco_ok", (ok) => {
+socket.on("auth_banco_ok", (ok) => {
             if (ok) {
                 bankDesbloqueado = true; if (playerAtual && bankSenhaInput) playerAtual.pinBanco = bankSenhaInput;
                 abrirBanco(bankAbaAtual);
