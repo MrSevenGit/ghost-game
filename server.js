@@ -341,7 +341,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v5.3'); socket.emit('msg', { texto: '=== DARKNET CLOUD CONECTADA ===', cor: '#29f6ff' });
+    socket.emit('versao', 'v5.3'); 
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     
