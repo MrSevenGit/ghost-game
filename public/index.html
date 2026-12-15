@@ -434,8 +434,8 @@
                 <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
             </div>
             <div class="tab-row" style="grid-template-columns: repeat(3, 1fr);">
-                <button class="tab-btn" id="btab-pix" onclick="abrirPortalBanco('pix')">💸 TRANSFERIR</button>
-                <button class="tab-btn" id="btab-cofre" onclick="abrirPortalBanco('cofre')">🔐 COFRE</button>
+                <button class="tab-btn" id="btab-pix" onclick="abrirBanco('pix')">💸 TRANSFERIR</button>
+                <button class="tab-btn" id="btab-cofre" onclick="abrirBanco('cofre')">🔐 COFRE</button>
                 <button class="tab-btn" id="btab-ext" onclick="abrirBanco('ext')">📜 EXTRATO</button>
             </div>
             <div id="banco-conteudo" style="max-height: 66dvh; overflow-y: auto;"></div>
@@ -714,9 +714,10 @@ function setBankFoco(campo) {
     abrirBanco(bankAbaAtual, true);
 }
 
-function abrirBanco(aba, manterCampos = false) {
+function abrirBanco(aba = "pix", manterCampos = false) {
     if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15); fecharModais();
+    if (!bankDesbloqueado) return abrirPortalBanco(aba);
+    vibrar(15);
     bankAbaAtual = aba;
     if (!manterCampos) { bankDest = ""; bankVal = ""; bankFoco = "dest"; }
     const mb = document.getElementById("modal-bank"), bc = document.getElementById("banco-conteudo");
@@ -884,6 +885,7 @@ function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.styl
         
 
 
+var bankDesbloqueado = false, bankSenhaInput = "", bankAbaAtual = "pix";
 function digitarSenhaBanco(t) {
     vibrar(8);
     if (t === "DEL") bankSenhaInput = bankSenhaInput.slice(0, -1);
