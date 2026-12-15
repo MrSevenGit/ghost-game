@@ -245,6 +245,34 @@ app.get("/api/pix/status/:id", async (req, res) => {
     }
 });
 
+
+app.get("/api/pix/resgatar/:nick", async (req, res) => {
+    try {
+        const nick = String(req.params.nick || "").trim();
+        if (!nick || !MP_TOKEN) return res.json({ entregues: 0 });
+        const searchUrl = ["https:/", "https://mercadopago.com", "v1", "payments", "search?status=approved&sort=date_created&criteria=desc&limit=30"].join("/");
+        const resp = await fetch(searchUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
+        const data = await resp.json();
+        const lista = Array.isArray(data.results) ? data.results : [];
+        let entregues = 0;
+        for (const info of lista) {
+            const payId = String(info.id);
+            const metaNick = info.metadata && info.metadata.nick;
+            const metaProd = info.metadata && info.metadata.produto_id;
+            if (metaNick && metaNick.toLowerCase() === nick.toLowerCase() && metaProd) {
+                if (!pedidosPendentes[payId] || !pedidosPendentes[payId].entregue) {
+                    pedidosPendentes[payId] = { nick: metaNick, produtoId: metaProd, entregue: true };
+                    entregarProdutoVip(metaNick, metaProd);
+                    entregues++;
+                }
+            }
+        }
+        return res.json({ entregues });
+    } catch (e) {
+        return res.json({ entregues: 0, erro: e.message });
+    }
+});
+
 app.post("/webhook/mercadopago", async (req, res) => {
     res.sendStatus(200);
     try {
