@@ -59,7 +59,7 @@ function entregarProdutoVip(nick, produtoId) {
 
 app.post("/api/pix/criar", async (req, res) => {
     try {
-        if (!MP_TOKEN) return res.status(400).json({ erro: "Gateway PIX não configurado no Render." });
+        if (!MP_TOKEN) return res.status(400).json({ erro: "Token MP_ACCESS_TOKEN não configurado no Render." });
         const { nick, produtoId } = req.body;
         const catalogo = {
             vip30: { titulo: "GHOST PRIME VIP 30 Dias", preco: 14.90 },
@@ -71,7 +71,10 @@ app.post("/api/pix/criar", async (req, res) => {
         const item = catalogo[produtoId];
         if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });
 
-        const resp = await fetch("https://mercadopago.com", {
+        const apiUrl = "https://" + "https://mercadopago.com";
+        const hookUrl = "https://" + "https://onrender.com";
+
+        const resp = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${MP_TOKEN}`,
@@ -82,18 +85,23 @@ app.post("/api/pix/criar", async (req, res) => {
                 transaction_amount: item.preco,
                 description: `${item.titulo} (${nick})`,
                 payment_method_id: "pix",
-                notification_url: "https://onrender.com",
+                notification_url: hookUrl,
                 payer: { email: `player_${nick.toLowerCase().replace(/[^a-z0-9]/g, "")}@ghostnetwork.com` }
             })
         });
         const data = await resp.json();
-        if (!data.id || !data.point_of_interaction) return res.status(500).json({ erro: "Falha ao gerar QR Code PIX." });
+        if (!data.id || !data.point_of_interaction) {
+            console.error("Erro Mercado Pago:", JSON.stringify(data));
+            const motivo = data.message || (data.cause && data.cause[0] && data.cause[0].description) || "Verifique se você tem uma chave PIX ativa na sua conta Mercado Pago.";
+            return res.status(500).json({ erro: motivo });
+        }
 
         pedidosPendentes[String(data.id)] = { nick, produtoId, entregue: false };
         const tx = data.point_of_interaction.transaction_data;
         res.json({ paymentId: data.id, qrBase64: tx.qr_code_base64, copiaCola: tx.qr_code });
     } catch (e) {
-        res.status(500).json({ erro: "Erro interno no gateway." });
+        console.error("Excecao PIX:", e);
+        res.status(500).json({ erro: "Falha de comunicação com Mercado Pago: " + e.message });
     }
 });
 
@@ -102,7 +110,8 @@ app.post("/webhook/mercadopago", async (req, res) => {
     try {
         const payId = String((req.body && req.body.data && req.body.data.id) || req.query["data.id"] || "");
         if (!payId || !MP_TOKEN) return;
-        const resp = await fetch(`https://mercadopago.com{payId}`, {
+        const apiUrl = "https://" + "https://mercadopago.com" + payId;
+        const resp = await fetch(apiUrl, {
             headers: { "Authorization": `Bearer ${MP_TOKEN}` }
         });
         const info = await resp.json();
