@@ -43,7 +43,7 @@ function entregarProdutoVip(nick, produtoId) {
         if (gc > 0) {
             alvo.dinheiro += gc;
             if (produtoId === "15k") alvo.escudoAte = Date.now() + (30 * 60 * 1000);
-            if (produtoId === "25k") alvo.overclockAte = Date.now() + (15 * 60 * 1000);
+            if (produtoId === "25k") alvo.overclockAte = Date.now() + (12 * 60 * 1000);
             if (produtoId === "65k") alvo.trojans = (alvo.trojans || 0) + 3;
             if (produtoId === "150k") { alvo.trojans = (alvo.trojans || 0) + 5; alvo.overclockAte = Date.now() + (30 * 60 * 1000); }
             if (produtoId === "300k") { alvo.trojans = (alvo.trojans || 0) + 10; alvo.escudoAte = Date.now() + (60 * 60 * 1000); }
@@ -686,7 +686,7 @@ io.on('connection', (socket) => {
             const alvo = bancoDados[k];
             alvo.dinheiro += pacotes[cod];
             if (cod === "15k") alvo.escudoAte = Date.now() + (30 * 60 * 1000);
-            if (cod === "25k") alvo.overclockAte = Date.now() + (15 * 60 * 1000);
+            if (cod === "25k") alvo.overclockAte = Date.now() + (12 * 60 * 1000);
             if (cod === "65k") alvo.trojans = (alvo.trojans || 0) + 3;
             regExtrato(alvo, "IN", pacotes[cod], `Pacote VIP Loja (${cod.toUpperCase()})`);
             notificarJogador(alvo.nome, `[LOJA VIP] Seu pacote de +${pacotes[cod]} GC foi creditado com sucesso!`, '#ffe033');
@@ -795,7 +795,7 @@ io.on('connection', (socket) => {
             else if (item === 'ram') { p.ram = (p.ram || 0) + 1; socket.emit('msg', { texto: `[HARDWARE] Memória RAM Nv.${p.ram} (+${p.ram * 15}% lucro em invasões)!`, cor: '#1aff5c' }); }
             else if (item === 'escudo') { p.escudoAte = Date.now() + (30 * 60 * 1000); socket.emit('msg', { texto: `[TÁTICO] Escudo Fantasma ativado por 30 minutos!`, cor: '#e099ff' }); }
             else if (item === 'proxy') { p.rastreamento = 0; p.ip = gerarIp(); socket.emit('msg', { texto: `[TÁTICO] Novo IP: ${p.ip} | Rastro zerado!`, cor: '#e099ff' }); }
-            else if (item === 'overclock') { p.overclockAte = Date.now() + (15 * 60 * 1000); socket.emit('msg', { texto: `[OVERCLOCK] Ganhos em dobro (2x GC) ativados por 15 minutos!`, cor: '#ffe033' }); }
+            else if (item === 'overclock') { p.overclockAte = Date.now() + (12 * 60 * 1000); socket.emit('msg', { texto: `[OVERCLOCK] Ganhos em dobro (2x GC) ativados por 15 minutos!`, cor: '#ffe033' }); }
             else if (item === 'radar') {
                 socket.emit('msg', { texto: `=== 🛰 RADAR IP GLOBAL (ALVOS ONLINE) ===`, cor: '#29f6ff' });
                 Object.entries(online).forEach(([id, n]) => {

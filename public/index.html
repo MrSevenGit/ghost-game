@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.5 [INSTANT PIX] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v7.0 [DOWNLOADS & BANK AUTH] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -400,7 +400,11 @@
                 <span class="modal-title" style="color:var(--neon-cyan)">🖥 ESTAÇÃO DE TRABALHO</span>
                 <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
             </div>
-            <div id="pc-conteudo" style="max-height: 68dvh; overflow-y: auto;"></div>
+            <div class="tab-row" style="grid-template-columns: 1fr 1fr;">
+                <button class="tab-btn active" id="pctab-hw" onclick="abrirMeuPC('hw')">⚙ HARDWARE</button>
+                <button class="tab-btn" id="pctab-dl" onclick="abrirMeuPC('dl')">📥 DOWNLOADS</button>
+            </div>
+            <div id="pc-conteudo" style="max-height: 64dvh; overflow-y: auto;"></div>
         </div>
     </div>
         <div id="modal-bank" class="modal-overlay">
@@ -653,49 +657,60 @@ function abrirBanco(aba, manterCampos = false) {
     }
 }
 
-function abrirMeuPC() {
+function abrirMeuPC(aba = "hw") {
     if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15); fecharModais();
     const mp = document.getElementById("modal-pc"), pc = document.getElementById("pc-conteudo");
+    if (!mp || !pc) return;
     mp.style.display = "block";
+    const tHw = document.getElementById("pctab-hw"), tDl = document.getElementById("pctab-dl");
+    if (tHw) tHw.classList.toggle("active", aba === "hw");
+    if (tDl) tDl.classList.toggle("active", aba === "dl");
     const p = playerAtual;
-    const poderTotal = p.cpu + p.firewall + (p.vpn||0) + (p.rig||0) + (p.ssd||0) + (p.monitor||0);
 
-    let tierNome = "TIER 1: SETUP IMPROVISADO";
-    let asciiPc = `   .-------------------.   \n   |  [ GHOST OS v1 ]  |   \n   |  >_               |   \n   '-------------------'   \n      _[___________]_      \n     [:::::TECLADO::::]    `;
-    if (poderTotal >= 15) {
-        tierNome = "TIER 3: MAINFRAME QUÂNTICO";
-        asciiPc = ` .-------. .-----------. .-------. \n | [SYS] | | [ROOT@PC] | | [NET] | \n | 100%  | | >_ HACK   | | VPN ON| \n '-------' '-----------' '-------' \n  [ GPU RIG x${p.rig||0} ]  [===RGB===]  [CPU] `;
-    } else if (poderTotal >= 7) {
-        tierNome = "TIER 2: ESTAÇÃO DUAL-MONITOR";
-        asciiPc = `  .-----------.   .-----------.  \n  | [TERMINAL]|   | [RADAR IP]|  \n  | >_        |   |  (  o  )  |  \n  '-----------'   '-----------'  \n    [====TECLADO MECÂNICO====]   `;
+    if (aba === "dl") {
+        const inv = p.inventario || [];
+        if (!inv.length) {
+            pc.innerHTML = `<div style="text-align:center;padding:30px;color:#8fb899;font-size:12px;">📥 Sua pasta <b>Downloads</b> está vazia.<br><br>Use <b>SCAN</b> e invada servidores ou outros hackers para extrair pacotes de dados!</div>`;
+            return;
+        }
+        pc.innerHTML = `<div style="font-size:11px;color:#99c7a6;margin-bottom:8px;">Arquivos extraídos de invasões (${inv.length} arquivo(s)):</div>` +
+            inv.map(d => `
+                <div class="shop-item" style="border-color:rgba(41,246,255,0.35)">
+                    <div class="shop-info">
+                        <div class="shop-name" style="color:var(--neon-cyan)">📄 #${d.id} • ${d.nome}</div>
+                        <div class="shop-desc">Valor base estimado: <b style="color:#ffe033">${d.valor} GC</b></div>
+                    </div>
+                    <button class="btn-buy" onclick="setCmd('vender ${d.id} '); fecharModais();">VENDER</button>
+                </div>
+            `).join("");
+        return;
     }
 
     const pecas = [
-        { id: "cpu", ico: "🧠", nome: "Processador CPU", nv: p.cpu, stat: `+${p.cpu} Ataque | +${p.cpu*40} GC/min`, preco: p.cpu * 220 },
-        { id: "firewall", ico: "🛡", nome: "Firewall Físico", nv: p.firewall, stat: `-${p.firewall*5}% Rastro | +${p.firewall} Def`, preco: p.firewall * 220 },
-        { id: "vpn", ico: "📡", nome: "Roteador VPN", nv: p.vpn || 0, stat: `+${p.vpn||0} Defesa Anti-PvP`, preco: ((p.vpn || 0) + 1) * 280 },
-        { id: "rig", ico: "⛏", nome: "GPU Mining Rig", nv: p.rig || 0, stat: `+${(p.rig||0)*35} GC extra/mineração`, preco: ((p.rig || 0) + 1) * 450 },
-        { id: "ssd", ico: "💾", nome: "SSD NVMe Pro", nv: p.ssd || 0, stat: `Velocidade +${(p.ssd||0)*10}% nas tarefas`, preco: ((p.ssd || 0) + 1) * 420 },
-        { id: "monitor", ico: "🖥", nome: "Monitor Ultrawide", nv: p.monitor || 0, stat: `+${(p.monitor||0)*15}% XP em invasões`, preco: ((p.monitor || 0) + 1) * 380 },
-        { id: "ram", ico: "⚡", nome: "Memória RAM DDR5", nv: p.ram || 0, stat: `+${(p.ram||0)*15}% GC em invasões`, preco: ((p.ram || 0) + 1) * 480 }
+        { id: "cpu", ico: "🧠", nome: "Processador CPU", nv: p.cpu, efeito: `Ataque Base +${p.cpu} | Mineração +${p.cpu*40} GC`, preco: p.cpu * 220 },
+        { id: "firewall", ico: "🛡", nome: "Firewall Físico", nv: p.firewall, efeito: `Defesa Base +${p.firewall} | -Rastro ao invadir`, preco: p.firewall * 220 },
+        { id: "vpn", ico: "🌐", nome: "Roteador VPN", nv: p.vpn || 0, efeito: `Defesa Extra +${p.vpn || 0} contra ataques PvP`, preco: ((p.vpn || 0) + 1) * 280 },
+        { id: "rig", ico: "⛏", nome: "GPU Mining Rig", nv: p.rig || 0, efeito: `+${(p.rig || 0)*35} GC extras por mineração`, preco: ((p.rig || 0) + 1) * 450 },
+        { id: "ssd", ico: "⚡", nome: "SSD NVMe Gen5", nv: p.ssd || 0, efeito: `-${Math.min(60, (p.ssd || 0)*10)}% tempo nas tarefas`, preco: ((p.ssd || 0) + 1) * 420 },
+        { id: "ram", ico: "🧬", nome: "Memória RAM DDR5", nv: p.ram || 0, efeito: `+${(p.ram || 0)*15}% lucro em todas as invasões`, preco: ((p.ram || 0) + 1) * 480 },
+        { id: "monitor", ico: "🖥", nome: "Monitor Ultrawide", nv: p.monitor || 0, efeito: `Estação Visual Nível ${p.monitor || 0}`, preco: ((p.monitor || 0) + 1) * 380 }
     ];
-
     pc.innerHTML = `
-        <div class="desk-stage">
-            <div class="desk-tier">${tierNome} | SALDO: ${p.dinheiro} GC</div>
-            <div class="desk-art">${asciiPc}</div>
+        <div class="clan-card" style="border-color:var(--neon-cyan)">
+            <div style="font-size:11px;color:#8fb899;margin-bottom:4px;">RESUMO DA MÁQUINA (${p.ip})</div>
+            <div class="clan-stats-grid">
+                <div><div style="color:#8fb899">ATAQUE</div><b style="color:#ff3b5c">${p.cpu + (p.bruteforce||0)}</b></div>
+                <div><div style="color:#8fb899">DEFESA</div><b style="color:#29f6ff">${p.firewall + (p.vpn||0)}</b></div>
+                <div><div style="color:#8fb899">DOWNLOADS</div><b style="color:#1aff5c">${(p.inventario||[]).length} ARQ</b></div>
+            </div>
         </div>
-        <div class="sec-title">Periféricos & Componentes (Toque para Upar)</div>
-        <div class="parts-grid">
-            ${pecas.map(c => `
-                <div class="part-card">
-                    <div class="part-top"><span>${c.ico} ${c.nome}</span><span class="part-lvl">Nv.${c.nv}</span></div>
-                    <div class="part-stat">${c.stat}</div>
-                    <div class="btn-up-part" onclick="rapido('comprar ${c.id}'); setTimeout(() => abrirMeuPC(), 250);">UPAR (${c.preco} GC)</div>
-                </div>
-            `).join("")}
-        </div>
+        ${pecas.map(c => `
+            <div class="shop-item">
+                <div class="shop-info"><div class="shop-name">${c.ico} ${c.nome} <span style="color:#1aff5c">[Nv.${c.nv}]</span></div><div class="shop-desc">${c.efeito}</div></div>
+                <button class="btn-buy" onclick="rapido('comprar ${c.id}')">UP (${c.preco})</button>
+            </div>
+        `).join("")}
     `;
 }
 function abrirLoja(aba) {
@@ -763,7 +778,7 @@ function abrirGuia(aba) {
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
@@ -1040,6 +1055,12 @@ function pressionarTecla(t) {
 
             // 1. Se o GHOST BANK estiver aberto
             if (mb && mb.style.display === "block") {
+                if (!bankDesbloqueado) {
+                    if (e.key === "Backspace") { e.preventDefault(); digitarSenhaBanco("DEL"); }
+                    else if (e.key === "Enter") { e.preventDefault(); destravarBanco(); }
+                    else if (e.key.length === 1) { e.preventDefault(); digitarSenhaBanco(e.key); }
+                    return;
+                }
                 if (e.key === "Tab") { e.preventDefault(); setBankFoco(bankFoco === "dest" ? "val" : "dest"); }
                 else if (e.key === "Backspace") {
                     e.preventDefault();
