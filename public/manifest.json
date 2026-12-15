@@ -1,0 +1,16 @@
+{
+  "name": "GHOST Network - Hacker Simulator",
+  "short_name": "GHOST",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040905",
+  "theme_color": "#1aff5c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
