@@ -881,7 +881,29 @@ function abrirGuia(aba) {
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
+        
+function abrirPortalBanco(aba = "pix") {
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+    vibrar(15);
+    fecharModais();
+    bankDesbloqueado = false;
+    bankSenhaInput = "";
+    bankAbaAtual = aba;
+    const mb = document.getElementById("modal-bank"), bc = document.getElementById("bank-conteudo");
+    if (!mb || !bc) return;
+    mb.style.display = "block";
+    const teclas = ["1","2","3","4","5","6","7","8","9","0","q","w","e","r","t","y","u","i","o","p","a","s","d","f","g","h","j","k","l","z","x","c","v","b","n","m","DEL","OK"];
+    bc.innerHTML = `
+        <div class="bank-card" style="text-align:center;">
+            <div style="font-size:12px;color:#ffe033;font-weight:900;margin-bottom:4px;">🔐 ACESSO AO GHOST BANK</div>
+            <div style="font-size:11px;color:#99c7a6;margin-bottom:10px;">Titular: <b>${playerAtual.nome} (#${playerAtual.id})</b><br>Digite a senha da sua conta para liberar o cofre.</div>
+            <div class="bank-input active" id="bk-pass-disp" style="text-align:center;font-size:15px;letter-spacing:2px;margin-bottom:10px;">Digite sua senha...</div>
+            <div class="bank-kb">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
+        </div>
+    `;
+}
+
+function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
