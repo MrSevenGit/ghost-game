@@ -134,8 +134,8 @@ function atualizarHud(s) {
             })
         };
     }
-    const naoLidas = (p.notifs || []).filter(n => !n.lida).length;
-    s.emit('hud', { ...p, cargoClan: cargo, clanData, xpProx: p.nivel * 100, naoLidas });
+    const naoLidas = (p.notifs || []).filter(n => !n.lida).length; const isVip = !!(p.vipAte && p.vipAte > Date.now());
+    s.emit('hud', { ...p, cargoClan: cargo, clanData, xpProx: p.nivel * 100, naoLidas, isVip });
 }
 
 function verificarNivel(p, s) {
@@ -189,7 +189,20 @@ io.on('connection', (socket) => {
                 if (bancoDados[nome].clan && !clans[bancoDados[nome].clan]) bancoDados[nome].clan = null;
                 bancoDados[nome].ip = gerarIp();
                 salvarBanco();
-                socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!`, cor: '#1aff5c' }); const nl = (bancoDados[nome].notifs || []).filter(n => !n.lida).length; if (nl > 0) socket.emit('msg', { texto: `[NOTIFICAÇÕES] Você tem ${nl} aviso(s) novo(s)! Toque no sino 🔔 acima.`, cor: '#ffe033' });
+                const pLog = bancoDados[nome];
+                if (!pLog.temas) pLog.temas = ["matrix"];
+                const isVipAtivo = pLog.vipAte && pLog.vipAte > Date.now();
+                let msgVip = "";
+                if (isVipAtivo) {
+                    const hoje = new Date().toISOString().slice(0, 10);
+                    if (pLog.vipDaily !== hoje) {
+                        pLog.vipDaily = hoje; pLog.dinheiro += 1500;
+                        regExtrato(pLog, "IN", 1500, "Daily Drop GHOST PRIME (VIP)");
+                        msgVip = " | [VIP DAILY] +1.500 GC creditados!";
+                        salvarBanco();
+                    }
+                }
+                socket.emit('msg', { texto: `[+] Bem-vindo de volta, ${nome}!${msgVip}`, cor: isVipAtivo ? '#ffe033' : '#1aff5c' }); const nl = (bancoDados[nome].notifs || []).filter(n => !n.lida).length; if (nl > 0) socket.emit('msg', { texto: `[NOTIFICAÇÕES] Você tem ${nl} aviso(s) novo(s)! Toque no sino 🔔 acima.`, cor: '#ffe033' });
             }
             online[socket.id] = nome;
             atualizarHud(socket);
@@ -522,7 +535,42 @@ io.on('connection', (socket) => {
             const ranking = Object.values(bancoDados).sort((a, b) => b.nivel - a.nivel || b.dinheiro - a.dinheiro).slice(0, 5);
             socket.emit('msg', { texto: '--- TOP 5 HACKERS ---', cor: '#ffe033' });
             ranking.forEach((r, i) => socket.emit('msg', `#${i+1} ${r.clan ? '['+r.clan+'] ' : ''}${r.nome} | Nv.${r.nivel} | ${r.dinheiro} GC`));
-                } else if (acao === 'trojan') {
+                } else if (acao === 'dar_vip') {
+            if (p.id !== 1) return;
+            const alvoNick = partes[1], dias = parseInt(partes[2]) || 30;
+            const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (alvoNick || "").toLowerCase());
+            if (!k) return socket.emit('msg', { texto: 'Jogador não encontrado.', cor: '#ff3b5c' });
+            const alvo = bancoDados[k];
+            const base = (alvo.vipAte && alvo.vipAte > Date.now()) ? alvo.vipAte : Date.now();
+            alvo.vipAte = base + (dias * 24 * 60 * 60 * 1000);
+            alvo.temas = ["matrix", "blood", "cyber", "gold"];
+            notificarJogador(alvo.nome, `[GHOST PRIME] Seu status VIP (${dias} dias) e todos os Temas foram ATIVADOS!`, '#ffe033');
+            salvarBanco();
+            socket.emit('msg', { texto: `[ADMIN] VIP de ${dias} dias ativado para ${alvo.nome}!`, cor: '#1aff5c' });
+        } else if (acao === 'dar_pacote') {
+            if (p.id !== 1) return;
+            const alvoNick = partes[1], cod = (partes[2] || "").toLowerCase();
+            const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (alvoNick || "").toLowerCase());
+            const pacotes = { "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000 };
+            if (!k || !pacotes[cod]) return socket.emit('msg', { texto: 'Use: dar_pacote Nick [5k/15k/25k/65k]', cor: '#ff3b5c' });
+            const alvo = bancoDados[k];
+            alvo.dinheiro += pacotes[cod];
+            if (cod === "15k") alvo.escudoAte = Date.now() + (30 * 60 * 1000);
+            if (cod === "25k") alvo.overclockAte = Date.now() + (15 * 60 * 1000);
+            if (cod === "65k") alvo.trojans = (alvo.trojans || 0) + 3;
+            regExtrato(alvo, "IN", pacotes[cod], `Pacote VIP Loja (${cod.toUpperCase()})`);
+            notificarJogador(alvo.nome, `[LOJA VIP] Seu pacote de +${pacotes[cod]} GC foi creditado com sucesso!`, '#ffe033');
+            salvarBanco();
+            socket.emit('msg', { texto: `[ADMIN] Pacote ${cod.toUpperCase()} entregue para ${alvo.nome}!`, cor: '#1aff5c' });
+        } else if (acao === 'tema') {
+            const t = (partes[1] || "matrix").toLowerCase();
+            const permitidos = p.temas || ["matrix"];
+            const isVip = p.vipAte && p.vipAte > Date.now();
+            if (!isVip && !permitidos.includes(t)) return socket.emit('msg', { texto: 'Tema exclusivo GHOST PRIME! Assine na 💎 Loja VIP.', cor: '#ffe033' });
+            p.temaAtual = t; salvarBanco();
+            socket.emit('aplicar_tema', t);
+            socket.emit('msg', { texto: `[SISTEMA] Tema visual alterado para: ${t.toUpperCase()}`, cor: '#29f6ff' });
+        } else if (acao === 'trojan') {
             if (!p.trojans || p.trojans <= 0) return socket.emit('msg', { texto: 'Você não possui Vírus Trojan. Compre na 🛒 Loja Tech (Aba Tático).', cor: '#ff3b5c' });
             const alvoNick = partes[1];
             if (!alvoNick) return socket.emit('msg', { texto: 'Use: trojan NickDoJogador', cor: '#ff3b5c' });
@@ -660,7 +708,8 @@ io.on('connection', (socket) => {
             setTimeout(() => {
                 delete ocupados[socket.id];
                 const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
-                const ganho = Math.floor(((40 * p.cpu) + ((p.rig || 0) * 35)) * getBonusClan(p) * multOc);
+                const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
+                const ganho = Math.floor(((40 * p.cpu) + ((p.rig || 0) * 35)) * getBonusClan(p) * multOc * multVip);
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, tMin);
@@ -690,7 +739,8 @@ io.on('connection', (socket) => {
                     const atkTotal = p.cpu + (p.bruteforce || 0); if (atkTotal >= bot.def) {
                         const bonusRam = 1 + ((p.ram || 0) * 0.15);
                         const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
-                        let ganho = Math.floor(bot.recompensa * getBonusClan(p) * bonusRam * multOc);
+                        const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
+                        let ganho = Math.floor(bot.recompensa * getBonusClan(p) * bonusRam * multOc * multVip);
                         p.xp += Math.floor(bot.xp * (1 + ((p.monitor || 0) * 0.15)));
                         p.rastreamento += Math.max(8, (bot.def * 22) - (p.firewall * 5));
                         socket.emit('msg', `[SUCESSO] Invadiu ${bot.nome}! +${ganho} GC`);

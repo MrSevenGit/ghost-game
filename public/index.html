@@ -229,6 +229,23 @@
         .cyber-alert-msg { color: #e6fff0; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
         .cyber-alert-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+        
+        body.tema-blood { --neon-green: #ff3b5c; --neon-cyan: #ff9e40; --bg-dark: #120406; }
+        body.tema-cyber { --neon-green: #e099ff; --neon-cyan: #29f6ff; --bg-dark: #0b0414; }
+        body.tema-gold  { --neon-green: #ffe033; --neon-cyan: #ffffff; --bg-dark: #120f03; }
+        .vip-banner {
+            background: linear-gradient(135deg, #2b2104 0%, #140f02 100%);
+            border: 1px solid var(--neon-gold); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+            box-shadow: 0 0 15px rgba(255, 224, 51, 0.2);
+        }
+        .vip-title { color: var(--neon-gold); font-size: 15px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+        .vip-perks { font-size: 11px; color: #f5e6a8; margin: 6px 0 8px; line-height: 1.45; }
+        .btn-vip-buy {
+            width: 100%; background: linear-gradient(90deg, #d4a000 0%, #ffe033 100%);
+            color: #000; border: none; padding: 9px; border-radius: 5px; font-size: 12px; font-weight: 900;
+        }
+        .pix-box { background: #051209; border: 1px dashed var(--neon-green); border-radius: 6px; padding: 10px; text-align: center; margin: 8px 0; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -324,7 +341,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.6 [CYBER UI] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.0 [GHOST PRIME VIP] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -340,7 +357,7 @@
                     <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);padding:11px 6px;" onclick="abrirBanco('pix')">🏦 BANCO</button>
                     <button class="btn-cmd" style="padding:11px 6px;" onclick="rapido('contrato')">📄 CONTRATO</button>
                     <button class="btn-cmd" style="padding:11px 6px;" onclick="rapido('proxy')">🌐 PROXY</button>
-                    <button class="btn-cmd dark" style="padding:11px 6px;" onclick="rapido('dados')">💾 DADOS</button>
+                    <button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033;padding:11px 6px;" onclick="abrirLojaVip('prime')">💎 LOJA VIP</button>
                 </div>
             </div>
 
@@ -418,6 +435,20 @@
             <div class="cyber-alert-title" id="ca-title">⚠ ALERTA DO SISTEMA</div>
             <div class="cyber-alert-msg" id="ca-msg"></div>
             <div class="cyber-alert-btns" id="ca-btns"></div>
+        </div>
+    </div>
+        <div id="modal-vip" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-gold)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-gold)">💎 GHOST PRIME & LOJA VIP</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div class="tab-row" style="grid-template-columns: repeat(3, 1fr);">
+                <button class="tab-btn" id="vtab-prime" onclick="abrirLojaVip('prime')">👑 VIP PRIME</button>
+                <button class="tab-btn" id="vtab-gc" onclick="abrirLojaVip('gc')">💰 PACOTES GC</button>
+                <button class="tab-btn" id="vtab-temas" onclick="abrirLojaVip('temas')">🎨 TEMAS</button>
+            </div>
+            <div id="vip-conteudo" style="max-height: 65dvh; overflow-y: auto;"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -732,7 +763,7 @@ function abrirGuia(aba) {
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
@@ -786,7 +817,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
             <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
-            <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan)" onclick="abrirMeuPC()">🖥 Meu PC</button><button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
+            <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan)" onclick="abrirMeuPC()">🖥 Meu PC</button><button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button><button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
             <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirBanco('pix')">🏦 Ghost Bank</button>
         </div>
@@ -1109,6 +1140,82 @@ function pressionarTecla(t) {
 
             rc.innerHTML = podiumHtml + (restoHtml ? `<div class="sec-title">Classificação Geral</div>` + restoHtml : "");
         });
+
+        const CHAVE_PIX_OFICIAL = "OLIVEIRAANTONIOO501@GMAIL.COM";
+function abrirCheckoutPix(produto, valorReais, codigoCmd) {
+    const vc = document.getElementById("vip-conteudo");
+    const p = playerAtual || { nome: "Jogador", id: 0 };
+    vc.innerHTML = `
+        <div class="vip-banner">
+            <div class="vip-title"><span>⚡ PAGAMENTO VIA PIX</span><span>${valorReais}</span></div>
+            <div class="vip-perks">Produto: <b>${produto}</b><br>Conta para ativação: <b>${p.nome} (#${p.id})</b></div>
+            <div class="pix-box">
+                <div style="font-size:10px;color:#8fb899;margin-bottom:4px;">CHAVE PIX (E-MAIL):</div>
+                <div style="font-size:13px;font-weight:900;color:#1aff5c;word-break:break-all;">${CHAVE_PIX_OFICIAL}</div>
+            </div>
+            <div style="font-size:11px;color:#ccc;margin-bottom:10px;">1. Copie a chave PIX acima e faça o pagamento de <b>${valorReais}</b>.<br>2. Envie o comprovante no suporte/chat informando seu Nick <b>${p.nome}</b> para liberação imediata!</div>
+            <button class="btn-vip-buy" onclick="navigator.clipboard && navigator.clipboard.writeText('${CHAVE_PIX_OFICIAL}'); cyberAlert('✅ CHAVE COPIADA', 'Chave PIX copiada! Após pagar ${valorReais}, informe seu nick ${p.nome} para receber ${produto}.', '#1aff5c');">📋 COPIAR CHAVE PIX</button>
+        </div>
+        <button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
+    `;
+}
+
+function abrirLojaVip(aba) {
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+    vibrar(15); fecharModais();
+    const mv = document.getElementById("modal-vip"), vc = document.getElementById("vip-conteudo");
+    mv.style.display = "block";
+    ["prime", "gc", "temas"].forEach(t => { const el = document.getElementById("vtab-" + t); if (el) el.classList.toggle("active", t === aba); });
+    const p = playerAtual;
+
+    if (aba === "prime") {
+        const statusTxt = p.isVip ? `<span style="color:#1aff5c">● ATIVO</span>` : `<span style="color:#ffe033">R$ 14,90 / 30d</span>`;
+        vc.innerHTML = `
+            <div class="vip-banner">
+                <div class="vip-title"><span>👑 ASSINATURA GHOST PRIME</span>${statusTxt}</div>
+                <div class="vip-perks">
+                    • Tag dourada <b>[VIP]</b> em destaque no servidor<br>
+                    • <b>+25% Ghost Coins</b> e <b>+25% XP</b> em minerações e invasões<br>
+                    • <b>Daily Drop:</b> +1.500 GC grátis todo dia ao logar<br>
+                    • Acesso livre a todos os <b>Temas Exclusivos</b> do Terminal
+                </div>
+                <button class="btn-vip-buy" onclick="abrirCheckoutPix('GHOST PRIME (30 Dias)', 'R$ 14,90', 'vip30')">ASSINAR GHOST PRIME (R$ 14,90)</button>
+            </div>
+        `;
+    } else if (aba === "gc") {
+        const pacs = [
+            { nome: "Pacote Script Kiddie", desc: "+5.000 Ghost Coins direto na carteira.", preco: "R$ 4,90" },
+            { nome: "Pacote Black Hat", desc: "+15.000 GC + Escudo Fantasma (30 min).", preco: "R$ 12,90" },
+            { nome: "Pacote Fundador de Gangue", desc: "+25.000 GC (cria seu Clã!) + Overclock 2x.", preco: "R$ 19,90" },
+            { nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" }
+        ];
+        vc.innerHTML = pacs.map(pk => `
+            <div class="shop-item" style="border-color:rgba(255,224,51,0.4)">
+                <div class="shop-info"><div class="shop-name" style="color:#ffe033">${pk.nome}</div><div class="shop-desc">${pk.desc}</div></div>
+                <button class="btn-buy" style="background:#5c4500;border-color:#ffe033;color:#ffe033" onclick="abrirCheckoutPix('${pk.nome}', '${pk.preco}')">${pk.preco}</button>
+            </div>
+        `).join("");
+    } else {
+        const temas = [
+            { id: "matrix", nome: "Verde Matrix (Padrão)", desc: "Visual clássico terminal hacker.", cor: "#1aff5c" },
+            { id: "blood", nome: "Vermelho Blood (VIP)", desc: "Terminal ofensivo vermelho carmesim.", cor: "#ff3b5c" },
+            { id: "cyber", nome: "Roxo Cyberpunk (VIP)", desc: "Neon violeta e ciano futurista.", cor: "#e099ff" },
+            { id: "gold", nome: "Ouro Negro (VIP)", desc: "Interface de elite dourada.", cor: "#ffe033" }
+        ];
+        vc.innerHTML = `<div style="font-size:11px;color:#99c7a6;margin-bottom:8px;">Assinantes <b>GHOST PRIME</b> desbloqueiam todos os temas automaticamente!</div>` +
+            temas.map(tm => `
+                <div class="shop-item">
+                    <div class="shop-info"><div class="shop-name" style="color:${tm.cor}">${tm.nome}</div><div class="shop-desc">${tm.desc}</div></div>
+                    <button class="btn-buy" onclick="rapido('tema ${tm.id}'); fecharModais();">APLICAR</button>
+                </div>
+            `).join("");
+    }
+}
+
+socket.on("aplicar_tema", t => {
+    document.body.classList.remove("tema-blood", "tema-cyber", "tema-gold");
+    if (t && t !== "matrix") document.body.classList.add("tema-" + t);
+});
 
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
 socket.on("hud", p => {
