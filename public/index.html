@@ -188,6 +188,12 @@
         .ext-list { background: #040b06; border: 1px solid #163b20; border-radius: 6px; max-height: 180px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
         .ext-item { display: flex; justify-content: space-between; align-items: center; background: #08170c; padding: 6px 8px; border-radius: 4px; font-size: 11px; }
 
+        
+        .kb-help-box { background: #050f08; border: 1px solid #1c4a27; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+        .kb-help-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; border-bottom: 1px dashed rgba(26,255,92,0.15); padding-bottom: 4px; gap: 8px; }
+        .kb-help-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .kbd-tag { background: #102916; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); font-weight: 800; padding: 2px 6px; border-radius: 4px; font-size: 10px; white-space: nowrap; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -241,7 +247,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v4.9 [PC & MOBILE] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.0 [COMPLETE EDITION] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -342,6 +348,15 @@
                 <button class="btn-cmd" id="btn-dica" onclick="toggleDicas()">Dicas: ON</button>
                 <button class="btn-cmd" onclick="limparTela(); fecharModais();">Limpar Terminal</button>
                 <button class="btn-cmd" onclick="rapido('help'); fecharModais();">Ver Comandos</button>
+            </div>
+            <div class="sec-title" style="margin-top:6px;">Controles & Teclado (PC e Mobile)</div>
+            <div class="kb-help-box">
+                <div class="kb-help-row"><span class="kbd-tag">ENTER</span><span>Executa comando, envia no Chat do Clã ou confirma PIX</span></div>
+                <div class="kb-help-row"><span class="kbd-tag">BACKSPACE / ⌫</span><span>Apaga o último caractere digitado</span></div>
+                <div class="kb-help-row"><span class="kbd-tag">SETAS ↑ / ↓</span><span>Navega no histórico de comandos (PC)</span></div>
+                <div class="kb-help-row"><span class="kbd-tag">TAB</span><span>Alterna campos Destinatário / Valor no Ghost Bank</span></div>
+                <div class="kb-help-row"><span class="kbd-tag">ESC</span><span>Fecha qualquer janela aberta na hora (PC)</span></div>
+                <div class="kb-help-row"><span class="kbd-tag">⇧ / ⇪</span><span>Ativa Maiúscula ou trava CAPS LOCK no teclado</span></div>
             </div>
             <div class="sec-title" style="margin-top:6px;">Conta & Segurança</div>
             <div class="grid-menu">
@@ -579,24 +594,26 @@ function abrirGuia(aba) {
     ["inicio", "pvp", "dark", "clan"].forEach(t => { const el = document.getElementById("tab-" + t); if (el) el.classList.toggle("active", t === aba); });
     const dados = {
         inicio: [
-            { q: "Como ganho Ghost Coins (GC)?", a: "Toque em MINERAR para ganhar GC com segurança, ou toque em SCAN e depois toque direto no IP azul de um alvo para invadir sem precisar digitar!" },
-            { q: "O que é o RASTRO e como evitar a polícia?", a: "Toda invasão aumenta seu RASTRO. Se chegar a 100%, a polícia confisca metade dos seus GC! Use LIMPAR (-35%) ou PROXY no menu ☰ (zera rastro e troca IP por 120 GC)." },
-            { q: "Para que servem os Contratos?", a: "No menu ☰, toque em Contrato (+GC) para receber um alvo prioritário que paga +80% de bônus!" }
+            { q: "Como ganho Ghost Coins (GC) e subo de nível?", a: "Toque em MINERAR para ganhar GC com segurança, ou toque em SCAN e clique direto no IP azul de um servidor para invadir e ganhar GC + XP!" },
+            { q: "O que é o RASTRO e como não perder dinheiro?", a: "Invadir aumenta seu RASTRO. Se chegar a 100%, a polícia confisca metade dos GC da sua carteira! Use LIMPAR (-35%) ou compre Proxy Tor na Loja Tech (zera rastro e troca seu IP)." },
+            { q: "Como funcionam os Contratos?", a: "No menu ☰ AÇÕES, toque em Contrato (+GC) para receber um alvo prioritário que paga +80% de bônus em Ghost Coins ao ser invadido." },
+            { q: "Como jogar no PC e salvar minha conta?", a: "Seu progresso salva na nuvem e faz login automático. No PC, use o teclado físico normalmente (Enter, Backspace, Esc, Tab e Setas ↑/↓). Para sair da conta sem resetar, use Sair / Desligar em ⚙ CONFIG." }
         ],
         pvp: [
-            { q: "Para que servem CPU, Firewall e VPN?", a: "CPU aumenta ataque e lucro da mineração. Firewall reduz rastro e defende invasões. VPN aumenta defesa contra outros jogadores." },
-            { q: "Como invadir outros jogadores (PvP)?", a: "Use SCAN para ver hackers online. Se sua CPU for maior que a Defesa (Firewall + VPN) do alvo, você rouba 25% dos GC e extrai dados da memória dele!" },
-            { q: "Como enviar Ghost Coins (PIX)?", a: "Abra o menu ☰, toque em Transferir GC e digite: pix NickDoAmigo Valor (Ex: pix dom 500)." }
+            { q: "Estação de Trabalho (🖥 Meu PC) e Periféricos:", a: "Evolua seus 6 componentes: CPU (+ataque e mineração), Firewall (-rastro e defesa), VPN (+defesa PvP), GPU Mining Rig (+35 GC/mineração), SSD NVMe (+10% velocidade nas tarefas) e Memória RAM DDR5 (+15% GC em invasões)." },
+            { q: "Softwares & Exploits da Loja Tech (🛒):", a: "BruteForce.exe (+1 força de ataque), LogCleaner Pro (+15% limpeza de logs), CryptoDecryptor (+25% lucro na revenda de dados) e Escudo Fantasma (bloqueia ataques PvP por 30 minutos)." },
+            { q: "Como invadir outros jogadores (PvP)?", a: "Use SCAN para ver hackers online. Se seu Ataque (CPU + BruteForce) for maior que a Defesa (Firewall + VPN) do alvo e ele não tiver Escudo, você rouba 25% da carteira dele e extrai um Dump de Memória!" }
         ],
         dark: [
-            { q: "Como lucrar com Dados Roubados?", a: "Ao invadir alvos, você extrai pacotes de dados. Vá em Meus Dados no menu ☰, toque no #ID e defina um preço em GC para vender no Mercado Dark." },
-            { q: "Vale a pena comprar dados no Mercado Dark?", a: "Sim! Ao tocar em [COMPRAR] em uma oferta, você revende o arquivo com lucro de +40% sobre o valor base + XP extra!" },
-            { q: "Chat Dark vs Chat Privado (PM)?", a: "Chat Dark é público para todos online. Chat Privado (pm Nick Mensagem) envia mensagem secreta mesmo se o jogador estiver offline!" }
+            { q: "Como funciona o 🏦 GHOST BANK?", a: "Guarde seus Ghost Coins no Cofre Bancário para ficarem 100% protegidos contra ataques PvP! Você também pode transferir GC para qualquer jogador pelo Nick ou #ID e consultar todo o Extrato de transações." },
+            { q: "Como lucrar com Dados Roubados no Mercado Dark?", a: "Vá em Meus Dados no menu ☰, toque no #ID do arquivo extraído e defina um preço em GC. Ao comprar dados de outros hackers em MERCADO, você revende com lucro de +40% (aumentado pelo CryptoDecryptor) + XP!" },
+            { q: "Chat Dark vs Chat Privado (PM):", a: "Chat Dark fala com todos online. Chat Privado (pm Nick Mensagem) envia mensagem secreta que fica salva no sino 🔔 mesmo se o jogador estiver offline!" }
         ],
         clan: [
-            { q: "Para que serve subir o Nível do Clã?", a: "Cada nível dá +10% de bônus permanente de GC em minerações e invasões para TODOS os membros da gangue e aumenta força nas guerras!" },
-            { q: "Para que serve o Cofre e doar GC?", a: "Financia: 1) Upar Clã; 2) Ataques DDoS contra gangues rivais (500 GC); 3) Ajuda direta aos membros com o botão Doar p/ Membro." },
-            { q: "Como funciona a Hierarquia?", a: "CHEFE: controle total e saques ilimitados. GERENTE: aprova pedidos, evolui clã, edita mural, inicia guerras e movimenta até 5.000 GC/dia do cofre (com alerta ao Chefe). MEMBRO: veterano. NOVATO: cargo inicial ao entrar." }
+            { q: "Para que serve subir o Nível do Clã?", a: "Cada nível do clã garante +10% de bônus permanente de GC em todas as minerações e invasões de TODOS os membros da gangue, além de aumentar a força nas guerras!" },
+            { q: "Para que serve o Cofre do Clã?", a: "Financia: 1) Upar Clã; 2) Ataques DDoS contra gangues rivais (500 GC); 3) Ajuda financeira direta aos membros via Doar p/ Membro. Todo movimento fica salvo no Histórico do Cofre." },
+            { q: "Como funciona a Hierarquia (4 Cargos)?", a: "CHEFE: controle total e saques ilimitados. GERENTE: aprova pedidos, evolui clã, edita mural, inicia guerras e pode movimentar até 5.000 GC/dia do cofre (gerando alerta ao Chefe). MEMBRO: veterano. NOVATO: cargo inicial ao ser aprovado." },
+            { q: "Chat Interno da Gangue:", a: "Dentro do painel 🛡 CLÃ, toque em 💬 Chat do Clã para conversar em tempo real com balões exclusivos por cargo e teclado integrado sem sair da janela." }
         ]
     };
     gc.innerHTML = dados[aba].map(i => `<div class="faq-card"><div class="faq-q">${i.q}</div><div class="faq-a">${i.a}</div></div>`).join("");
