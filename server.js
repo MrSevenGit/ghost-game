@@ -38,13 +38,15 @@ function entregarProdutoVip(nick, produtoId) {
         alvo.temas = ["matrix", "blood", "cyber", "gold"];
         notificarJogador(alvo.nome, "[GHOST PRIME] Pagamento aprovado! VIP (30 dias) e Temas ATIVADOS!", "#ffe033");
     } else {
-        const mapGC = { "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000 };
+        const mapGC = { "1k": 1000, "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000, "150k": 150000, "300k": 300000 };
         const gc = mapGC[produtoId] || 0;
         if (gc > 0) {
             alvo.dinheiro += gc;
             if (produtoId === "15k") alvo.escudoAte = Date.now() + (30 * 60 * 1000);
             if (produtoId === "25k") alvo.overclockAte = Date.now() + (15 * 60 * 1000);
             if (produtoId === "65k") alvo.trojans = (alvo.trojans || 0) + 3;
+            if (produtoId === "150k") { alvo.trojans = (alvo.trojans || 0) + 5; alvo.overclockAte = Date.now() + (30 * 60 * 1000); }
+            if (produtoId === "300k") { alvo.trojans = (alvo.trojans || 0) + 10; alvo.escudoAte = Date.now() + (60 * 60 * 1000); }
             regExtrato(alvo, "IN", gc, `Compra Loja VIP (${produtoId.toUpperCase()})`);
             notificarJogador(alvo.nome, `[LOJA VIP] Pagamento confirmado! +${gc} GC creditados na conta!`, "#ffe033");
         }
@@ -62,11 +64,14 @@ app.post("/api/pix/criar", async (req, res) => {
         if (!MP_TOKEN) return res.status(400).json({ erro: "Token MP_ACCESS_TOKEN não configurado no Render." });
         const { nick, produtoId } = req.body;
         const catalogo = {
-            vip30: { titulo: "GHOST PRIME VIP 30 Dias", preco: 14.90 },
-            "5k":  { titulo: "Pacote 5.000 Ghost Coins", preco: 4.90 },
-            "15k": { titulo: "Pacote 15.000 Ghost Coins", preco: 12.90 },
-            "25k": { titulo: "Pacote 25.000 Ghost Coins", preco: 19.90 },
-            "65k": { titulo: "Pacote 65.000 Ghost Coins", preco: 44.90 }
+            vip30:  { titulo: "GHOST PRIME VIP 30 Dias", preco: 14.90 },
+            "1k":   { titulo: "Pacote Starter 1.000 GC", preco: 0.99 },
+            "5k":   { titulo: "Pacote Script Kiddie 5.000 GC", preco: 4.90 },
+            "15k":  { titulo: "Pacote Black Hat 15.000 GC", preco: 12.90 },
+            "25k":  { titulo: "Pacote Fundador 25.000 GC", preco: 19.90 },
+            "65k":  { titulo: "Pacote Sindicato 65.000 GC", preco: 44.90 },
+            "150k": { titulo: "Pacote Império DarkNet 150.000 GC", preco: 89.90 },
+            "300k": { titulo: "Pacote Soberano Global 300.000 GC", preco: 149.90 }
         };
         const item = catalogo[produtoId];
         if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });

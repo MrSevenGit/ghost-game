@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.1 [PIX GATEWAY] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.4 [STORE EXPANDED] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -1200,10 +1200,13 @@ function abrirLojaVip(aba) {
         `;
     } else if (aba === "gc") {
         const pacs = [
+            { cod: "1k", nome: "⚡ Pacote Starter", desc: "+1.000 Ghost Coins direto na carteira.", preco: "R$ 0,99" },
             { cod: "5k", nome: "Pacote Script Kiddie", desc: "+5.000 Ghost Coins direto na carteira.", preco: "R$ 4,90" },
             { cod: "15k", nome: "Pacote Black Hat", desc: "+15.000 GC + Escudo Fantasma (30 min).", preco: "R$ 12,90" },
             { cod: "25k", nome: "Pacote Fundador de Gangue", desc: "+25.000 GC (cria seu Clã!) + Overclock 2x.", preco: "R$ 19,90" },
-            { cod: "65k", nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" }
+            { cod: "65k", nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" },
+            { cod: "150k", nome: "🔥 Pacote Império DarkNet", desc: "+150.000 GC + 5 Vírus Trojan + Overclock 2x (30m).", preco: "R$ 89,90" },
+            { cod: "300k", nome: "👑 Pacote Soberano Global", desc: "+300.000 GC + 10 Vírus Trojan + Escudo (1h).", preco: "R$ 149,90" }
         ];
         vc.innerHTML = pacs.map(pk => `
             <div class="shop-item" style="border-color:rgba(255,224,51,0.4)">
