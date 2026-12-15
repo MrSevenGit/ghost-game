@@ -205,6 +205,20 @@
         .c-subchefe { background: rgba(255, 110, 64, 0.22); color: #ff8a65; border: 1px solid #ff8a65; }
         .c-veterano { background: rgba(224, 153, 255, 0.2); color: #e099ff; border: 1px solid #e099ff; }
 
+        
+        .podium-stage { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin: 14px 0 12px; padding-top: 10px; }
+        .pod-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .pod-name { font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 2px; max-width: 105px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pod-sub { font-size: 10px; color: #99c7a6; margin-bottom: 5px; font-weight: 700; }
+        .pod-block {
+            width: 100%; border-radius: 6px 6px 0 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; font-weight: 900; padding: 6px 2px;
+        }
+        .pod-1 .pod-block { height: 92px; background: linear-gradient(180deg, rgba(255,224,51,0.35) 0%, rgba(255,224,51,0.08) 100%); border: 1px solid #ffe033; color: #ffe033; box-shadow: 0 0 15px rgba(255,224,51,0.2); }
+        .pod-2 .pod-block { height: 70px; background: linear-gradient(180deg, rgba(200,220,230,0.28) 0%, rgba(200,220,230,0.06) 100%); border: 1px solid #cfd8dc; color: #cfd8dc; }
+        .pod-3 .pod-block { height: 54px; background: linear-gradient(180deg, rgba(205,127,50,0.3) 0%, rgba(205,127,50,0.06) 100%); border: 1px solid #e69d5c; color: #e69d5c; }
+        .rank-row { display: flex; justify-content: space-between; align-items: center; background: #07140b; border: 1px solid #163b20; padding: 7px 10px; border-radius: 5px; margin-bottom: 5px; font-size: 12px; }
+
         /* Modais */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
@@ -296,7 +310,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.3 [WIDESCREEN PC] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v5.4 [HALL OF FAME] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -370,6 +384,19 @@
                 <button class="tab-btn" id="btab-ext" onclick="abrirBanco('ext')">📜 EXTRATO</button>
             </div>
             <div id="banco-conteudo" style="max-height: 66dvh; overflow-y: auto;"></div>
+        </div>
+    </div>
+        <div id="modal-rank" class="modal-overlay">
+        <div class="modal-box" style="border-color:var(--neon-gold)">
+            <div class="modal-top">
+                <span class="modal-title" style="color:var(--neon-gold)">🏆 PÓDIO & HALL DA FAMA</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+            <div class="tab-row" style="grid-template-columns: 1fr 1fr;">
+                <button class="tab-btn" id="rtab-hackers" onclick="rapido('top')">👤 TOP HACKERS</button>
+                <button class="tab-btn" id="rtab-clans" onclick="rapido('top_clans')">🛡 TOP GANGUES</button>
+            </div>
+            <div id="rank-conteudo" style="max-height: 64dvh; overflow-y: auto;"></div>
         </div>
     </div>
     <!-- Modal Exclusivo de Cla / Gangue -->
@@ -684,7 +711,7 @@ function abrirGuia(aba) {
 }
 function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; }
+        function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
@@ -982,6 +1009,49 @@ function pressionarTecla(t) {
                 buffer += e.key;
                 atualizarDisplay();
             }
+        });
+
+        
+        socket.on("abrir_ranking", data => {
+            vibrar(15); fecharModais();
+            const mr = document.getElementById("modal-rank"), rc = document.getElementById("rank-conteudo");
+            if (!mr || !rc) return;
+            mr.style.display = "block";
+            document.getElementById("rtab-hackers").classList.toggle("active", data.aba === "hackers");
+            document.getElementById("rtab-clans").classList.toggle("active", data.aba === "clans");
+            const lista = data.lista || [];
+            if (!lista.length) { rc.innerHTML = `<div style="text-align:center;color:#777;padding:30px;">Nenhum registro encontrado ainda.</div>`; return; }
+
+            const fmtItem = (it, pos) => {
+                if (!it) return `<div class="pod-col pod-${pos}"><div class="pod-name">---</div><div class="pod-sub">-</div><div class="pod-block">#${pos}</div></div>`;
+                const crown = pos === 1 ? "👑 " : "";
+                if (data.aba === "hackers") {
+                    const tag = it.clan ? `[${it.clan}] ` : "";
+                    return `<div class="pod-col pod-${pos}">
+                        <div class="pod-name">${crown}${tag}${it.nome}</div>
+                        <div class="pod-sub">NV.${it.nivel} • ${it.totalGC} GC</div>
+                        <div class="pod-block"><span style="font-size:18px;">#${pos}</span><span style="font-size:10px;">NV.${it.nivel}</span></div>
+                    </div>`;
+                } else {
+                    return `<div class="pod-col pod-${pos}">
+                        <div class="pod-name">${crown}[${it.tag}] ${it.nome}</div>
+                        <div class="pod-sub">${it.rep} REP • NV.${it.nivel}</div>
+                        <div class="pod-block"><span style="font-size:18px;">#${pos}</span><span style="font-size:10px;">${it.membros} MEMBROS</span></div>
+                    </div>`;
+                }
+            };
+
+            const podiumHtml = `<div class="podium-stage">${fmtItem(lista[1], 2)}${fmtItem(lista[0], 1)}${fmtItem(lista[2], 3)}</div>`;
+            const restoHtml = lista.slice(3).map((it, idx) => {
+                const pos = idx + 4;
+                if (data.aba === "hackers") {
+                    return `<div class="rank-row"><div><b style="color:#8fb899">#${pos}</b> <b>${it.clan ? "["+it.clan+"] " : ""}${it.nome}</b></div><div style="color:#ffe033;font-weight:800">NV.${it.nivel} • ${it.totalGC} GC</div></div>`;
+                } else {
+                    return `<div class="rank-row"><div><b style="color:#8fb899">#${pos}</b> <b>[${it.tag}] ${it.nome}</b></div><div style="color:#29f6ff;font-weight:800">${it.rep} REP • NV.${it.nivel}</div></div>`;
+                }
+            }).join("");
+
+            rc.innerHTML = podiumHtml + (restoHtml ? `<div class="sec-title">Classificação Geral</div>` + restoHtml : "");
         });
 
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
