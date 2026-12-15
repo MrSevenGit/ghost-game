@@ -902,7 +902,7 @@ function destravarBanco() {
     socket.emit("auth_banco", bankSenhaInput);
 }
 
-function abrirPortalBanco(aba = "pix") {
+function abrirPortalBanco(aba = "pix") { try {
     if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15);
     fecharModais();
@@ -921,6 +921,7 @@ function abrirPortalBanco(aba = "pix") {
             <div class="bank-kb">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
         </div>
     `;
+  } catch (err) { alert("ERRO GHOST BANK: " + err.message); console.error(err); }
 }
 
 function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
