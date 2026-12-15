@@ -72,7 +72,7 @@ app.post("/api/pix/criar", async (req, res) => {
         if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });
 
         const apiUrl = ["https:/", "api.mercadopago.com", "v1", "payments"].join("/");
-        const hookUrl = ["https:/", "https://onrender.com", "webhook", "mercadopago"].join("/");
+        const hookUrl = req.protocol + "://" + req.get("host") + "/webhook/mercadopago";
 
         const resp = await fetch(apiUrl, {
             method: "POST",
