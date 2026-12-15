@@ -201,7 +201,19 @@ io.on('connection', (socket) => {
         if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
 
-        if (acao === 'notifs') {
+        if (acao === 'top') {
+            const lista = Object.values(bancoDados)
+                .map(u => ({ id: u.id || 0, nome: u.nome, clan: u.clan || "", nivel: u.nivel || 1, totalGC: (u.dinheiro || 0) + (u.bancoCofre || 0) }))
+                .sort((a, b) => b.nivel - a.nivel || b.totalGC - a.totalGC)
+                .slice(0, 10);
+            return socket.emit('abrir_ranking', { aba: 'hackers', lista });
+        } else if (acao === 'top_clans') {
+            const lista = Object.values(clans)
+                .map(c => ({ tag: c.tag, nome: c.nome, nivel: c.nivel || 1, rep: c.rep || 0, membros: (c.membros || []).length, cofre: c.cofre || 0 }))
+                .sort((a, b) => b.rep - a.rep || b.nivel - a.nivel || b.cofre - a.cofre)
+                .slice(0, 10);
+            return socket.emit('abrir_ranking', { aba: 'clans', lista });
+        } else if (acao === 'notifs') {
             const lista = p.notifs || [];
             if (!lista.length) return socket.emit('msg', { texto: 'Nenhuma notificação salva.', cor: '#888' });
             socket.emit('msg', { texto: '--- CENTRAL DE NOTIFICAÇÕES ---', cor: '#ffe033' });
