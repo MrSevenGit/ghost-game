@@ -10,7 +10,7 @@
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
-    "@capacitor/android": "^9.2.0",
+    "_cap_android_unused": "^9.2.0",
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "express": "^5.3.0",
