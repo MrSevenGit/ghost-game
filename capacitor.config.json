@@ -1,5 +1,16 @@
 {
   "appId": "com.ghostnetwork.game",
   "appName": "GHOST Network",
-  "webDir": "public"
+  "webDir": "public",
+  "server": {
+    "url": "https://onrender.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "https://onrender.com",
+      "*.onrender.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#040905"
+  }
 }
