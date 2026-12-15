@@ -410,7 +410,7 @@ io.on('connection', (socket) => {
             }
             p.pinBanco = pin;
             if (typeof salvarDados === "function") salvarDados();
-            socket.emit("atualizar_player", p);
+            socket.emit("status", p);
             return socket.emit("auth_banco_ok", true);
         }
         if (pin === String(p.pinBanco)) {

@@ -1514,7 +1514,7 @@ socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo }) => {
         
         socket.on("auth_banco_ok", (ok) => {
             if (ok) {
-                bankDesbloqueado = true;
+                bankDesbloqueado = true; if (playerAtual && bankSenhaInput) playerAtual.pinBanco = bankSenhaInput;
                 abrirBanco(bankAbaAtual);
             } else {
                 bankSenhaInput = "";
