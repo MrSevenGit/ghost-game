@@ -71,8 +71,8 @@ app.post("/api/pix/criar", async (req, res) => {
         const item = catalogo[produtoId];
         if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });
 
-        const apiUrl = "https://" + "https://mercadopago.com";
-        const hookUrl = "https://" + "https://onrender.com";
+        const apiUrl = ["https:/", "api.mercadopago.com", "v1", "payments"].join("/");
+        const hookUrl = ["https:/", "https://onrender.com", "webhook", "mercadopago"].join("/");
 
         const resp = await fetch(apiUrl, {
             method: "POST",
@@ -110,7 +110,7 @@ app.post("/webhook/mercadopago", async (req, res) => {
     try {
         const payId = String((req.body && req.body.data && req.body.data.id) || req.query["data.id"] || "");
         if (!payId || !MP_TOKEN) return;
-        const apiUrl = "https://" + "https://mercadopago.com" + payId;
+        const apiUrl = ["https:/", "api.mercadopago.com", "v1", "payments", payId].join("/");
         const resp = await fetch(apiUrl, {
             headers: { "Authorization": `Bearer ${MP_TOKEN}` }
         });
