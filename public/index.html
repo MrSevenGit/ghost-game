@@ -361,7 +361,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v7.6 [SECURE BANK] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v8.0 [SECURE BANK] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -652,7 +652,7 @@ function abrirBanco(aba = "pix") {
         bankSenhaInput = "";
     }
     bankAbaAtual = aba;
-    mb.style.display = "block";
+    mb.style.cssText = "display: flex !important; position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.92); padding: 14px; overflow-y: auto;";
 
     if (!bankDesbloqueado) {
         const teclas = ["1","2","3","4","5","6","7","8","9","0","q","w","e","r","t","y","u","i","o","p","a","s","d","f","g","h","j","k","l","z","x","c","v","b","n","m","DEL","OK"];
