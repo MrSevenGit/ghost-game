@@ -398,6 +398,18 @@ io.on('connection', (socket) => {
         }
     });
 
+    
+    socket.on("auth_banco", (senhaDigitada) => {
+        const nick = online[socket.id];
+        const p = nick ? bancoDados[nick] : null;
+        if (!p) return;
+        if (String(senhaDigitada || "") === String(p.senha || "")) {
+            socket.emit("auth_banco_ok", true);
+        } else {
+            socket.emit("auth_banco_ok", false);
+        }
+    });
+
     socket.on('comando', (raw) => {
         const partes = raw.trim().split(' ');
         const acao = partes[0].toLowerCase();
