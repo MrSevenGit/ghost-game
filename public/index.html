@@ -640,83 +640,10 @@ function setBankFoco(campo) {
     abrirBanco(bankAbaAtual, true);
 }
 
-function abrirBanco(aba = "pix") {
-    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15);
-    const mb = document.getElementById("modal-bank"), bc = document.getElementById("bank-conteudo");
-    if (!mb || !bc) return;
-    const jaAberto = mb.style.display === "block";
-    if (!jaAberto) {
-        fecharModais();
-        bankDesbloqueado = false;
-        bankSenhaInput = "";
-    }
-    bankAbaAtual = aba;
-    mb.style.display = "block";
-
-    if (!bankDesbloqueado) {
-        const teclas = ["1","2","3","4","5","6","7","8","9","0","q","w","e","r","t","y","u","i","o","p","a","s","d","f","g","h","j","k","l","z","x","c","v","b","n","m","DEL","OK"];
-        bc.innerHTML = `
-            <div class="bank-card" style="text-align:center;">
-                <div style="font-size:12px;color:#ffe033;font-weight:900;margin-bottom:4px;">🔐 ACESSO AO GHOST BANK</div>
-                <div style="font-size:11px;color:#99c7a6;margin-bottom:10px;">Titular: <b>${playerAtual.nome} (#${playerAtual.id})</b><br>Digite a senha da sua conta para liberar o cofre.</div>
-                <div class="bank-input active" id="bk-pass-disp" style="text-align:center;font-size:15px;letter-spacing:2px;margin-bottom:10px;">Digite sua senha...</div>
-                <div class="bank-kb">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
-            </div>
-        `;
-        return;
-    }
-    ["pix", "cofre", "ext"].forEach(t => { const el = document.getElementById("btab-" + t); if (el) el.classList.toggle("active", t === aba); });
-    const p = playerAtual;
-    const cabecalho = `
-        <div class="bank-card">
-            <div style="display:flex;justify-content:space-between;font-size:10px;color:#8fb899;margin-bottom:4px;"><span>TITULAR: <b style="color:#fff">${p.nome.toUpperCase()}</b></span><span>CONTA #${p.id}</span></div>
-            <div class="bank-bal-grid">
-                <div class="bal-box"><div class="bal-lbl">CARTEIRA (ATIVA)</div><div class="bal-val">${p.dinheiro} GC</div></div>
-                <div class="bal-box cofre"><div class="bal-lbl">COFRE (ANTI-HACK)</div><div class="bal-val">${p.bancoCofre || 0} GC</div></div>
-            </div>
-        </div>
-    `;
-    if (aba === "pix") {
-        const teclas = ["1","2","3","4","5","6","7","8","9","0","q","w","e","r","t","y","u","i","o","p","a","s","d","f","g","h","j","k","l","#","z","x","c","v","b","n","m","_","DEL"];
-        bc.innerHTML = cabecalho + `
-            <div style="font-size:11px;color:#99c7a6;margin-bottom:4px;font-weight:bold;">TRANSFERÊNCIA DIRETA (NICK OU #ID)</div>
-            <div class="bank-input ${bankFoco==='dest'?'active':''}" onclick="setBankFoco('dest')"><span>Para:</span><span class="val" id="bf-dest">${bankDest || "Toque para digitar..."}</span></div>
-            <div class="bank-input ${bankFoco==='val'?'active':''}" onclick="setBankFoco('val')"><span>Valor:</span><span class="val" id="bf-val">${bankVal ? bankVal + " GC" : "0 GC"}</span></div>
-            <div class="bank-kb">${teclas.map(k => `<button class="bk-key ${k==='DEL'?'del':''}" onclick="digitarBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
-            <button class="btn-cmd" style="width:100%;margin-top:8px;padding:10px;background:#0e3319;border-color:#1aff5c;font-size:12px;" onclick="if(bankDest && bankVal){ rapido('pix ' + bankDest + ' ' + bankVal); setTimeout(()=>abrirBanco('ext'), 300); }">💸 ENVIAR TRANSFERÊNCIA</button>
-        `;
-    } else if (aba === "cofre") {
-        bc.innerHTML = cabecalho + `
-            <div style="font-size:11px;color:#99c7a6;margin-bottom:6px;">Guarde seus GC no Cofre para protegê-los 100% contra invasões PvP!</div>
-            <div class="sec-title">Depositar no Cofre</div>
-            <div class="grid-menu" style="margin-bottom:8px;">
-                <button class="btn-cmd" onclick="rapido('depositar_banco 500'); setTimeout(()=>abrirBanco('cofre'), 250);">+500 GC</button>
-                <button class="btn-cmd" onclick="rapido('depositar_banco 2000'); setTimeout(()=>abrirBanco('cofre'), 250);">+2.000 GC</button>
-                <button class="btn-cmd" style="grid-column:span 2;border-color:#29f6ff;color:#29f6ff" onclick="rapido('depositar_banco tudo'); setTimeout(()=>abrirBanco('cofre'), 250);">GUARDAR TUDO (${p.dinheiro} GC)</button>
-            </div>
-            <div class="sec-title">Sacar para Carteira</div>
-            <div class="grid-menu">
-                <button class="btn-cmd" onclick="rapido('sacar_banco 500'); setTimeout(()=>abrirBanco('cofre'), 250);">-500 GC</button>
-                <button class="btn-cmd" onclick="rapido('sacar_banco 2000'); setTimeout(()=>abrirBanco('cofre'), 250);">-2.000 GC</button>
-                <button class="btn-cmd" style="grid-column:span 2;border-color:#ffe033;color:#ffe033" onclick="rapido('sacar_banco tudo'); setTimeout(()=>abrirBanco('cofre'), 250);">SACAR TUDO (${p.bancoCofre || 0} GC)</button>
-            </div>
-        `;
-    } else {
-        const ext = p.extrato || [];
-        bc.innerHTML = cabecalho + `<div class="sec-title">Histórico de Movimentações</div>` +
-            (!ext.length ? `<div style="text-align:center;color:#777;padding:20px;font-size:11px;">Nenhuma transação registrada ainda.</div>` :
-            `<div class="hist-box" style="max-height:220px;">${ext.map(e => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#ccc;">[${e.hora}] ${e.desc}</span><b style="color:${e.tipo==='IN'?'#1aff5c':'#ff3b5c'}">${e.tipo==='IN'?'+':'-'}${e.val} GC</b></div>`).join("")}</div>`);
-    }
-}
-function setBankFoco(campo) {
-    bankFoco = campo;
-    abrirBanco(bankAbaAtual, true);
-}
-
-function abrirBanco(aba, manterCampos = false) {
-    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15); fecharModais();
+function abrirBanco(aba = "pix", manterCampos = false) {
+  if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+  if (!bankDesbloqueado) return abrirPortalBanco(aba);
+  vibrar(15);
     bankAbaAtual = aba;
     if (!manterCampos) { bankDest = ""; bankVal = ""; bankFoco = "dest"; }
     const mb = document.getElementById("modal-bank"), bc = document.getElementById("banco-conteudo");
@@ -884,6 +811,7 @@ function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.styl
         
 
 
+let bankDesbloqueado = false, bankSenhaInput = "", bankAbaAtual = "pix";
 function digitarSenhaBanco(t) {
     vibrar(8);
     if (t === "DEL") bankSenhaInput = bankSenhaInput.slice(0, -1);
