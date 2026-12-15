@@ -374,7 +374,7 @@
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
                     <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan);padding:11px 6px;" onclick="abrirMeuPC()">🖥 MEU PC</button>
                     <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);padding:11px 6px;" onclick="abrirLoja('hw')">🛒 LOJA TECH</button>
-                    <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);padding:11px 6px;" onclick="abrirBanco('pix')">🏦 BANCO</button>
+                    <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);padding:11px 6px;" onclick="abrirPortalBanco('pix')">🏦 BANCO</button>
                     <button class="btn-cmd" style="padding:11px 6px;" onclick="rapido('contrato')">📄 CONTRATO</button>
                     <button class="btn-cmd" style="padding:11px 6px;" onclick="rapido('proxy')">🌐 PROXY</button>
                     <button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033;padding:11px 6px;" onclick="abrirLojaVip('prime')">💎 LOJA VIP</button>
@@ -434,8 +434,8 @@
                 <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
             </div>
             <div class="tab-row" style="grid-template-columns: repeat(3, 1fr);">
-                <button class="tab-btn" id="btab-pix" onclick="abrirBanco('pix')">💸 TRANSFERIR</button>
-                <button class="tab-btn" id="btab-cofre" onclick="abrirBanco('cofre')">🔐 COFRE</button>
+                <button class="tab-btn" id="btab-pix" onclick="abrirPortalBanco('pix')">💸 TRANSFERIR</button>
+                <button class="tab-btn" id="btab-cofre" onclick="abrirPortalBanco('cofre')">🔐 COFRE</button>
                 <button class="tab-btn" id="btab-ext" onclick="abrirBanco('ext')">📜 EXTRATO</button>
             </div>
             <div id="banco-conteudo" style="max-height: 66dvh; overflow-y: auto;"></div>
@@ -937,7 +937,7 @@ function renderMenuCompleto(p) {
             <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
             <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan)" onclick="abrirMeuPC()">🖥 Meu PC</button><button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button><button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
             <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
-            <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirBanco('pix')">🏦 Ghost Bank</button>
+            <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirPortalBanco('pix')">🏦 Ghost Bank</button>
         </div>
     `;
 }
