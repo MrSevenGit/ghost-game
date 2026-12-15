@@ -147,7 +147,7 @@ async function verificarPagamentosMpJogador(nickAlvo) {
         if (!jogador) return 0;
         if (!Array.isArray(jogador.pagamentosEntregues)) jogador.pagamentosEntregues = [];
 
-        const searchUrl = ["https:/", "https://mercadopago.com", "v1", "payments", "search?sort=date_created&criteria=desc&limit=40"].join("/");
+        const searchUrl = ["https://api." + "mercadopago.com", "v1", "payments", "search?sort=date_created&criteria=desc&limit=40"].join("/");
         const resp = await fetch(searchUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
         const data = await resp.json();
         const lista = Array.isArray(data.results) ? data.results : [];
@@ -277,7 +277,7 @@ app.get("/api/pix/status/:id", async (req, res) => {
     try {
         const payId = String(req.params.id || "");
         if (!payId || !MP_TOKEN) return res.json({ status: "pending" });
-        const apiUrl = ["https:/", "https://mercadopago.com", "v1", "payments", payId].join("/");
+        const apiUrl = ["https://api." + "mercadopago.com", "v1", "payments", payId].join("/");
         const resp = await fetch(apiUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
         const info = await resp.json();
         if (info.status === "approved") {
@@ -295,7 +295,7 @@ app.get("/api/pix/resgatar/:nick", async (req, res) => {
     try {
         const nick = String(req.params.nick || "").trim();
         if (!nick || !MP_TOKEN) return res.json({ entregues: 0 });
-        const searchUrl = ["https:/", "https://mercadopago.com", "v1", "payments", "search?status=approved&sort=date_created&criteria=desc&limit=30"].join("/");
+        const searchUrl = ["https://api." + "mercadopago.com", "v1", "payments", "search?status=approved&sort=date_created&criteria=desc&limit=30"].join("/");
         const resp = await fetch(searchUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
         const data = await resp.json();
         const lista = Array.isArray(data.results) ? data.results : [];
