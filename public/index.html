@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.0 [GHOST PRIME VIP] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.1 [PIX GATEWAY] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -1141,23 +1141,39 @@ function pressionarTecla(t) {
             rc.innerHTML = podiumHtml + (restoHtml ? `<div class="sec-title">Classificação Geral</div>` + restoHtml : "");
         });
 
-        const CHAVE_PIX_OFICIAL = "OLIVEIRAANTONIOO501@GMAIL.COM";
-function abrirCheckoutPix(produto, valorReais, codigoCmd) {
+        async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
     const vc = document.getElementById("vip-conteudo");
-    const p = playerAtual || { nome: "Jogador", id: 0 };
-    vc.innerHTML = `
-        <div class="vip-banner">
-            <div class="vip-title"><span>⚡ PAGAMENTO VIA PIX</span><span>${valorReais}</span></div>
-            <div class="vip-perks">Produto: <b>${produto}</b><br>Conta para ativação: <b>${p.nome} (#${p.id})</b></div>
-            <div class="pix-box">
-                <div style="font-size:10px;color:#8fb899;margin-bottom:4px;">CHAVE PIX (E-MAIL):</div>
-                <div style="font-size:13px;font-weight:900;color:#1aff5c;word-break:break-all;">${CHAVE_PIX_OFICIAL}</div>
+    const p = playerAtual;
+    if (!p) return;
+    vc.innerHTML = `<div style="text-align:center;padding:35px;color:#ffe033;font-weight:bold;">⚡ Gerando QR Code PIX seguro...</div>`;
+    try {
+        const resp = await fetch("/api/pix/criar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nick: p.nome, produtoId: codigoCmd })
+        });
+        const dados = await resp.json();
+        if (!resp.ok || !dados.copiaCola) {
+            vc.innerHTML = `<div class="vip-banner"><div class="vip-title"><span>⚠ AVISO DO GATEWAY</span></div><div class="vip-perks">${dados.erro || "Não foi possível gerar o PIX agora."}</div></div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button>`;
+            return;
+        }
+        vc.innerHTML = `
+            <div class="vip-banner">
+                <div class="vip-title"><span>⚡ PIX AUTOMÁTICO</span><span>${valorReais}</span></div>
+                <div class="vip-perks">Produto: <b>${produto}</b> • Conta: <b>${p.nome}</b></div>
+                <div class="pix-box">
+                    <img src="data:image/png;base64,${dados.qrBase64}" style="width:155px;height:155px;border-radius:6px;background:#fff;padding:4px;margin-bottom:6px;" />
+                    <div style="font-size:10px;color:#8fb899;margin-bottom:3px;">CÓDIGO PIX COPIA E COLA:</div>
+                    <div style="font-size:10px;color:#1aff5c;background:#020804;padding:6px;border-radius:4px;word-break:break-all;max-height:48px;overflow:hidden;">${dados.copiaCola}</div>
+                </div>
+                <div style="font-size:11px;color:#d6f5de;margin-bottom:8px;">Assim que você concluir o pagamento no app do seu banco, o sistema libera seus benefícios <b>automaticamente em segundos</b>!</div>
+                <button class="btn-vip-buy" onclick="navigator.clipboard && navigator.clipboard.writeText('${dados.copiaCola}'); cyberAlert('✅ CÓDIGO COPIADO', 'Cole o código na opção PIX Copia e Cola do seu banco. A entrega é automática!', '#1aff5c');">📋 COPIAR CÓDIGO PIX</button>
             </div>
-            <div style="font-size:11px;color:#ccc;margin-bottom:10px;">1. Copie a chave PIX acima e faça o pagamento de <b>${valorReais}</b>.<br>2. Envie o comprovante no suporte/chat informando seu Nick <b>${p.nome}</b> para liberação imediata!</div>
-            <button class="btn-vip-buy" onclick="navigator.clipboard && navigator.clipboard.writeText('${CHAVE_PIX_OFICIAL}'); cyberAlert('✅ CHAVE COPIADA', 'Chave PIX copiada! Após pagar ${valorReais}, informe seu nick ${p.nome} para receber ${produto}.', '#1aff5c');">📋 COPIAR CHAVE PIX</button>
-        </div>
-        <button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
-    `;
+            <button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
+        `;
+    } catch (e) {
+        vc.innerHTML = `<div style="color:#ff3b5c;text-align:center;padding:20px;">Erro de conexão com o servidor de pagamentos.</div>`;
+    }
 }
 
 function abrirLojaVip(aba) {
@@ -1184,15 +1200,15 @@ function abrirLojaVip(aba) {
         `;
     } else if (aba === "gc") {
         const pacs = [
-            { nome: "Pacote Script Kiddie", desc: "+5.000 Ghost Coins direto na carteira.", preco: "R$ 4,90" },
-            { nome: "Pacote Black Hat", desc: "+15.000 GC + Escudo Fantasma (30 min).", preco: "R$ 12,90" },
-            { nome: "Pacote Fundador de Gangue", desc: "+25.000 GC (cria seu Clã!) + Overclock 2x.", preco: "R$ 19,90" },
-            { nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" }
+            { cod: "5k", nome: "Pacote Script Kiddie", desc: "+5.000 Ghost Coins direto na carteira.", preco: "R$ 4,90" },
+            { cod: "15k", nome: "Pacote Black Hat", desc: "+15.000 GC + Escudo Fantasma (30 min).", preco: "R$ 12,90" },
+            { cod: "25k", nome: "Pacote Fundador de Gangue", desc: "+25.000 GC (cria seu Clã!) + Overclock 2x.", preco: "R$ 19,90" },
+            { cod: "65k", nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" }
         ];
         vc.innerHTML = pacs.map(pk => `
             <div class="shop-item" style="border-color:rgba(255,224,51,0.4)">
                 <div class="shop-info"><div class="shop-name" style="color:#ffe033">${pk.nome}</div><div class="shop-desc">${pk.desc}</div></div>
-                <button class="btn-buy" style="background:#5c4500;border-color:#ffe033;color:#ffe033" onclick="abrirCheckoutPix('${pk.nome}', '${pk.preco}')">${pk.preco}</button>
+                <button class="btn-buy" style="background:#5c4500;border-color:#ffe033;color:#ffe033" onclick="abrirCheckoutPix('${pk.nome}', '${pk.preco}', '${pk.cod}')">${pk.preco}</button>
             </div>
         `).join("");
     } else {

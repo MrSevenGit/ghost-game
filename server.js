@@ -14,6 +14,7 @@ app.use((req, res, next) => {
     next();
 });
 app.get("/ping", (req, res) => res.status(200).send("OK"));
+app.use(express.json());
 app.use(express.static('public', { etag: false, lastModified: false }));
 
 app.get("/api/stats", (req, res) => {
@@ -23,6 +24,96 @@ app.get("/api/stats", (req, res) => {
         clas: Object.keys(clans).length
     });
 });
+
+const MP_TOKEN = process.env.MP_ACCESS_TOKEN || "";
+const pedidosPendentes = {};
+
+function entregarProdutoVip(nick, produtoId) {
+    const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (nick || "").toLowerCase());
+    if (!k) return;
+    const alvo = bancoDados[k];
+    if (produtoId === "vip30") {
+        const base = (alvo.vipAte && alvo.vipAte > Date.now()) ? alvo.vipAte : Date.now();
+        alvo.vipAte = base + (30 * 24 * 60 * 60 * 1000);
+        alvo.temas = ["matrix", "blood", "cyber", "gold"];
+        notificarJogador(alvo.nome, "[GHOST PRIME] Pagamento aprovado! VIP (30 dias) e Temas ATIVADOS!", "#ffe033");
+    } else {
+        const mapGC = { "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000 };
+        const gc = mapGC[produtoId] || 0;
+        if (gc > 0) {
+            alvo.dinheiro += gc;
+            if (produtoId === "15k") alvo.escudoAte = Date.now() + (30 * 60 * 1000);
+            if (produtoId === "25k") alvo.overclockAte = Date.now() + (15 * 60 * 1000);
+            if (produtoId === "65k") alvo.trojans = (alvo.trojans || 0) + 3;
+            regExtrato(alvo, "IN", gc, `Compra Loja VIP (${produtoId.toUpperCase()})`);
+            notificarJogador(alvo.nome, `[LOJA VIP] Pagamento confirmado! +${gc} GC creditados na conta!`, "#ffe033");
+        }
+    }
+    salvarBanco();
+    const sId = Object.keys(online).find(id => online[id] === alvo.nome);
+    if (sId) {
+        const s = io.sockets.sockets.get(sId);
+        if (s) atualizarHud(s);
+    }
+}
+
+app.post("/api/pix/criar", async (req, res) => {
+    try {
+        if (!MP_TOKEN) return res.status(400).json({ erro: "Gateway PIX não configurado no Render." });
+        const { nick, produtoId } = req.body;
+        const catalogo = {
+            vip30: { titulo: "GHOST PRIME VIP 30 Dias", preco: 14.90 },
+            "5k":  { titulo: "Pacote 5.000 Ghost Coins", preco: 4.90 },
+            "15k": { titulo: "Pacote 15.000 Ghost Coins", preco: 12.90 },
+            "25k": { titulo: "Pacote 25.000 Ghost Coins", preco: 19.90 },
+            "65k": { titulo: "Pacote 65.000 Ghost Coins", preco: 44.90 }
+        };
+        const item = catalogo[produtoId];
+        if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });
+
+        const resp = await fetch("https://mercadopago.com", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${MP_TOKEN}`,
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": `${nick}-${produtoId}-${Date.now()}`
+            },
+            body: JSON.stringify({
+                transaction_amount: item.preco,
+                description: `${item.titulo} (${nick})`,
+                payment_method_id: "pix",
+                notification_url: "https://onrender.com",
+                payer: { email: `player_${nick.toLowerCase().replace(/[^a-z0-9]/g, "")}@ghostnetwork.com` }
+            })
+        });
+        const data = await resp.json();
+        if (!data.id || !data.point_of_interaction) return res.status(500).json({ erro: "Falha ao gerar QR Code PIX." });
+
+        pedidosPendentes[String(data.id)] = { nick, produtoId, entregue: false };
+        const tx = data.point_of_interaction.transaction_data;
+        res.json({ paymentId: data.id, qrBase64: tx.qr_code_base64, copiaCola: tx.qr_code });
+    } catch (e) {
+        res.status(500).json({ erro: "Erro interno no gateway." });
+    }
+});
+
+app.post("/webhook/mercadopago", async (req, res) => {
+    res.sendStatus(200);
+    try {
+        const payId = String((req.body && req.body.data && req.body.data.id) || req.query["data.id"] || "");
+        if (!payId || !MP_TOKEN) return;
+        const resp = await fetch(`https://mercadopago.com{payId}`, {
+            headers: { "Authorization": `Bearer ${MP_TOKEN}` }
+        });
+        const info = await resp.json();
+        if (info.status === "approved" && pedidosPendentes[payId] && !pedidosPendentes[payId].entregue) {
+            pedidosPendentes[payId].entregue = true;
+            const { nick, produtoId } = pedidosPendentes[payId];
+            entregarProdutoVip(nick, produtoId);
+        }
+    } catch (e) {}
+});
+
 const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://tonylimaoliver553_db_user:nwK7Bh6N3XlHWNus@cluster0.z8pwk5y.mongodb.net/ghostgame?retryWrites=true&w=majority';
 mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
 
