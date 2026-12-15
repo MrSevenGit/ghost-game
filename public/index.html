@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.4 [STORE EXPANDED] ===</div></div>
+        <div id="log"><div class="log-banner">=== GHOST NETWORK v6.5 [INSTANT PIX] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -1141,7 +1141,25 @@ function pressionarTecla(t) {
             rc.innerHTML = podiumHtml + (restoHtml ? `<div class="sec-title">Classificação Geral</div>` + restoHtml : "");
         });
 
-        async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
+        let _pixPollTimer = null;
+function iniciarChecagemPix(paymentId, produto) {
+    if (_pixPollTimer) clearInterval(_pixPollTimer);
+    _pixPollTimer = setInterval(async () => {
+        const mv = document.getElementById("modal-vip");
+        if (!mv || mv.style.display === "none") { clearInterval(_pixPollTimer); return; }
+        try {
+            const r = await fetch("/api/pix/status/" + paymentId);
+            const d = await r.json();
+            if (d.status === "approved") {
+                clearInterval(_pixPollTimer);
+                fecharModais();
+                cyberAlert("✅ PAGAMENTO APROVADO!", `Seu pacote (${produto}) foi creditado automaticamente na sua conta!`, "#1aff5c");
+            }
+        } catch (e) {}
+    }, 3000);
+}
+
+async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
     const vc = document.getElementById("vip-conteudo");
     const p = playerAtual;
     if (!p) return;
@@ -1169,8 +1187,10 @@ function pressionarTecla(t) {
                 <div style="font-size:11px;color:#d6f5de;margin-bottom:8px;">Assim que você concluir o pagamento no app do seu banco, o sistema libera seus benefícios <b>automaticamente em segundos</b>!</div>
                 <button class="btn-vip-buy" onclick="navigator.clipboard && navigator.clipboard.writeText('${dados.copiaCola}'); cyberAlert('✅ CÓDIGO COPIADO', 'Cole o código na opção PIX Copia e Cola do seu banco. A entrega é automática!', '#1aff5c');">📋 COPIAR CÓDIGO PIX</button>
             </div>
-            <button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
+            <button class="btn-cmd" style="width:100%;margin-top:6px;border-color:#29f6ff;color:#29f6ff" onclick="fetch('/api/pix/status/' + '${dados.paymentId}').then(r=>r.json()).then(d=>{ if(d.status==='approved'){ fecharModais(); cyberAlert('✅ APROVADO!', 'Benefícios liberados!', '#1aff5c'); } else { cyberAlert('⏳ AGUARDANDO BANCO', 'Status atual: ' + d.status + '. Aguarde alguns segundos após pagar.', '#ffe033'); } })">🔄 JÁ PAGUEI (VERIFICAR AGORA)</button>
+            <button class="btn-cmd" style="width:100%;margin-top:6px;" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
         `;
+        iniciarChecagemPix(dados.paymentId, produto);
     } catch (e) {
         vc.innerHTML = `<div style="color:#ff3b5c;text-align:center;padding:20px;">Erro de conexão com o servidor de pagamentos.</div>`;
     }

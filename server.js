@@ -89,7 +89,7 @@ app.post("/api/pix/criar", async (req, res) => {
             body: JSON.stringify({
                 transaction_amount: item.preco,
                 description: `${item.titulo} (${nick})`,
-                payment_method_id: "pix",
+                payment_method_id: "pix", metadata: { nick, produto_id: produtoId },
                 notification_url: hookUrl,
                 payer: { email: `player_${nick.toLowerCase().replace(/[^a-z0-9]/g, "")}@ghostnetwork.com` }
             })
@@ -107,6 +107,31 @@ app.post("/api/pix/criar", async (req, res) => {
     } catch (e) {
         console.error("Excecao PIX:", e);
         res.status(500).json({ erro: "Falha de comunicação com Mercado Pago: " + e.message });
+    }
+});
+
+
+app.get("/api/pix/status/:id", async (req, res) => {
+    try {
+        const payId = String(req.params.id || "");
+        if (!payId || !MP_TOKEN) return res.json({ status: "pending" });
+        const apiUrl = ["https:/", "https://mercadopago.com", "v1", "payments", payId].join("/");
+        const resp = await fetch(apiUrl, { headers: { "Authorization": `Bearer ${MP_TOKEN}` } });
+        const info = await resp.json();
+        if (info.status === "approved") {
+            const ped = pedidosPendentes[payId];
+            if (ped && !ped.entregue) {
+                ped.entregue = true;
+                entregarProdutoVip(ped.nick, ped.produtoId);
+            } else if (!ped && info.metadata && info.metadata.nick && info.metadata.produto_id) {
+                pedidosPendentes[payId] = { nick: info.metadata.nick, produtoId: info.metadata.produto_id, entregue: true };
+                entregarProdutoVip(info.metadata.nick, info.metadata.produto_id);
+            }
+            return res.json({ status: "approved" });
+        }
+        res.json({ status: info.status || "pending" });
+    } catch (e) {
+        res.json({ status: "pending" });
     }
 });
 
@@ -656,7 +681,7 @@ io.on('connection', (socket) => {
             if (p.id !== 1) return;
             const alvoNick = partes[1], cod = (partes[2] || "").toLowerCase();
             const k = Object.keys(bancoDados).find(x => x.toLowerCase() === (alvoNick || "").toLowerCase());
-            const pacotes = { "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000 };
+            const pacotes = { "1k": 1000, "5k": 5000, "15k": 15000, "25k": 25000, "65k": 65000, "150k": 150000, "300k": 300000 };
             if (!k || !pacotes[cod]) return socket.emit('msg', { texto: 'Use: dar_pacote Nick [5k/15k/25k/65k]', cor: '#ff3b5c' });
             const alvo = bancoDados[k];
             alvo.dinheiro += pacotes[cod];
