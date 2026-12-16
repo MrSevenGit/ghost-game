@@ -73,7 +73,7 @@ function finalizarDueloPvp(dueloId) {
             if (d.contraAtaqueDisparado && d.defBloqueou && sAtk) sAtk.emit("msg", { texto: `[DEFESA PERFEITA] Contra-ataque de ${bot.nome} bloqueado!`, cor: "#1aff5c" });
         }
         const tagCrit = d.acertosAtk >= 4 ? " [CRÍTICO +30%]" : "";
-        if (sAtk) sAtk.emit("msg", { texto: `[SUCESSO${tagCrit}] Invadiu ${bot.nome}! +${ganho} GC | +${xpGanho} XP`, cor: "#1aff5c" });
+        if (sAtk) { sAtk.emit("msg", { texto: `[SUCESSO${tagCrit}] Invadiu ${bot.nome}! +${ganho} GC | +${xpGanho} XP`, cor: "#1aff5c" }); sAtk.emit("bot_hackeado_ok", { ip: bot.ip, nome: bot.nome }); }
         if (d.acertosAtk >= 4 || Math.random() < 0.7) {
             const novoDado = { id: nextDadoId++, nome: bot.dado, vitima: bot.nome, valor: Math.floor(bot.recompensa * 0.75 * multCrit) };
             if (!atk.inventario) atk.inventario = [];
@@ -432,6 +432,17 @@ async function salvarBanco() {
     } catch (e) { console.error(e); }
     salvando = false;
 }
+
+
+setInterval(() => {
+    Object.values(bancoDados).forEach(p => {
+        if (!p || !(p.botnet > 0) || !Array.isArray(p.botsMinerando) || p.botsMinerando.length === 0) return;
+        const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
+        const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
+        const ganhoCiclo = p.botsMinerando.reduce((acc, b) => acc + Math.floor((18 + (b.def || 1) * 14) * (1 + (p.botnet - 1) * 0.25) * multOc * multVip), 0);
+        p.cofreBotnet = (p.cofreBotnet || 0) + ganhoCiclo;
+    });
+}, 30000);
 
 const botsCache = {};
 function gerarBotsInfinitos(cpuNivel = 1) {
@@ -1100,6 +1111,7 @@ io.on('connection', (socket) => {
                 vpn: (p.vpn + 1) * 280,
                 rig: ((p.rig || 0) + 1) * 450,
                 bruteforce: ((p.bruteforce || 0) + 1) * 600,
+                botnet: ((p.botnet || 0) + 1) * 300,
                 cleaner: ((p.cleaner || 0) + 1) * 350,
                 decrypt: ((p.decrypt || 0) + 1) * 550,
                 ssd: ((p.ssd || 0) + 1) * 420,
@@ -1120,6 +1132,7 @@ io.on('connection', (socket) => {
             else if (item === 'vpn') { p.vpn++; socket.emit('msg', { texto: `[HARDWARE] Placa VPN atualizada para Nv.${p.vpn}!`, cor: '#1aff5c' }); }
             else if (item === 'rig') { p.rig = (p.rig || 0) + 1; socket.emit('msg', { texto: `[HARDWARE] Mining Rig Nv.${p.rig} instalado (+${p.rig * 35} GC por mineração)!`, cor: '#ffe033' }); }
             else if (item === 'bruteforce') { p.bruteforce = (p.bruteforce || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] BruteForce.exe Nv.${p.bruteforce} (+${p.bruteforce} Poder de Ataque)!`, cor: '#29f6ff' }); }
+            else if (item === 'botnet') { p.botnet = (p.botnet || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] Minerador Botnet Nv.${p.botnet} instalado! Limite: ${p.botnet * 3} bots escravos. Botão MINERAR desbloqueado!`, cor: '#1aff5c' }); }
             else if (item === 'cleaner') { p.cleaner = (p.cleaner || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] LogCleaner Pro Nv.${p.cleaner} instalado!`, cor: '#29f6ff' }); }
             else if (item === 'decrypt') { p.decrypt = (p.decrypt || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDecryptor Nv.${p.decrypt} (+${p.decrypt * 25}% lucro revenda)!`, cor: '#29f6ff' }); }
             else if (item === 'ssd') { p.ssd = (p.ssd || 0) + 1; socket.emit('msg', { texto: `[PERIFÉRICO] SSD NVMe Nv.${p.ssd} instalado (Tarefas mais rápidas)!`, cor: '#1aff5c' }); }
@@ -1165,7 +1178,22 @@ io.on('connection', (socket) => {
             p.dinheiro -= 120; p.rastreamento = 0; p.ip = gerarIp();
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', `[+] Novo IP: ${p.ip} | Rastro: 0%`);
+        } else if (acao === 'implantar_bot') {
+            if (!(p.botnet > 0)) return socket.emit('msg', { texto: '[BLOQUEADO] Compre o Minerador Botnet na Loja Tech primeiro!', cor: '#ff3b5c' });
+            const ipVitima = partes[1];
+            const nomeVitima = partes.slice(2).join(" ") || ipVitima;
+            if (!ipVitima) return;
+            if (!Array.isArray(p.botsMinerando)) p.botsMinerando = [];
+            if (p.botsMinerando.some(b => b.ip === ipVitima)) return socket.emit('msg', { texto: '[AVISO] Este servidor já está minerando para sua Botnet!', cor: '#ffe033' });
+            const maxBots = p.botnet * 3;
+            if (p.botsMinerando.length >= maxBots) return socket.emit('msg', { texto: `[LIMITE] Sua Botnet Nv.${p.botnet} suporta no máximo ${maxBots} bots! Evolua na Loja Tech.`, cor: '#ff3b5c' });
+            const botRef = botsCache[ipVitima] || { def: 1 };
+            p.botsMinerando.push({ ip: ipVitima, nome: nomeVitima, def: botRef.def || 1, criadoEm: Date.now() });
+            salvarBanco(); atualizarHud(socket);
+            return socket.emit('msg', { texto: `[BOTNET ATIVA] Minerador implantado em ${nomeVitima} (${p.botsMinerando.length}/${maxBots} ativos)! Minerando GC automaticamente.`, cor: '#1aff5c' });
         } else if (acao === 'minerar') {
+            if (!(p.botnet > 0)) return socket.emit('msg', { texto: '[FERRAMENTA BLOQUEADA] Compre o "Minerador Botnet" na Loja Tech (aba Software)!', cor: '#ff3b5c' });
+            if (!Array.isArray(p.botsMinerando) || p.botsMinerando.length === 0) return socket.emit('msg', { texto: '[SEM BOTS ATIVOS] Dê SCAN, invada um Bot e clique em IMPLANTAR BOT DE MINERAÇÃO!', cor: '#ffe033' });
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
             const tMin = Math.max(600, 1800 - ((p.ssd || 0) * 180)); socket.emit('acao_progresso', { texto: 'Minerando GC...', tempo: tMin });
@@ -1173,11 +1201,12 @@ io.on('connection', (socket) => {
                 delete ocupados[socket.id];
                 const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
                 const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
-                const ganho = Math.floor(((40 * p.cpu) + ((p.rig || 0) * 35)) * getBonusClan(p) * multOc * multVip);
+                const acumulado = p.cofreBotnet || 0; p.cofreBotnet = 0; const ganhoBots = p.botsMinerando.reduce((a, b) => a + (25 + (b.def || 1) * 18), 0); const ganho = acumulado + Math.floor((ganhoBots + ((p.rig || 0) * 35)) * (1 + (p.botnet - 1) * 0.25) * getBonusClan(p) * multOc * multVip);
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, tMin);
         } else if (acao === 'limpar') {
+            if (!(p.cleaner > 0)) return socket.emit('msg', { texto: '[FERRAMENTA BLOQUEADA] Compre o "LogCleaner Pro" na Loja Tech (aba Software) para limpar rastros!', cor: '#ff3b5c' });
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });
             ocupados[socket.id] = true;
             const tLim = Math.max(400, 1200 - ((p.ssd || 0) * 120)); socket.emit('acao_progresso', { texto: 'Limpando logs...', tempo: tLim });

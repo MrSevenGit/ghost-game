@@ -971,6 +971,63 @@ function abrirMeuPC(aba = "hw") {
         `).join("")}
     `;
 }
+
+function usarAtalhoMinerar() {
+    if (!playerAtual || !(playerAtual.botnet > 0)) {
+        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o <b>Minerador Botnet</b> na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
+    }
+    rapido("minerar");
+}
+function usarAtalhoLimpar() {
+    if (!playerAtual || !(playerAtual.cleaner > 0)) {
+        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o <b>LogCleaner Pro</b> na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
+    }
+    rapido("limpar");
+}
+function abrirAlvosTrojan() {
+    fecharModais();
+    rapido("scan");
+    cyberAlert("🦠 VÍRUS TROJAN PRONTO", "Lista de hackers online exibida no terminal! Digite ou toque no alvo e use: <b>trojan NomeDoAlvo</b>", "#ff3b5c");
+}
+function atualizarBotoesFerramentas(p) {
+    if (!p) return;
+    const bm = document.getElementById("btn-atalho-minerar");
+    const bl = document.getElementById("btn-atalho-limpar");
+    if (bm) {
+        if (p.botnet > 0) {
+            const qtd = Array.isArray(p.botsMinerando) ? p.botsMinerando.length : 0;
+            const cofre = p.cofreBotnet || 0;
+            bm.textContent = cofre > 0 ? `⛏️ COLETAR (+${cofre} GC)` : `⛏️ MINERAR (${qtd}/${p.botnet * 3})`;
+            bm.style.opacity = "1";
+            bm.style.borderColor = "#2dff75";
+            bm.style.color = "#2dff75";
+        } else {
+            bm.textContent = "🔒 MINERAR";
+            bm.style.opacity = "0.48";
+        }
+    }
+    if (bl) {
+        if (p.cleaner > 0) {
+            bl.textContent = `🧹 LIMPAR (Nv.${p.cleaner})`;
+            bl.style.opacity = "1";
+            bl.style.borderColor = "#38f2ff";
+            bl.style.color = "#38f2ff";
+        } else {
+            bl.textContent = "🔒 LIMPAR";
+            bl.style.opacity = "0.48";
+        }
+    }
+}
+socket.on("bot_hackeado_ok", ({ ip, nome }) => {
+    const logEl = document.getElementById("log");
+    if (!logEl) return;
+    const div = document.createElement("div");
+    div.className = "log-line";
+    div.innerHTML = `<button class="btn-cmd" style="width:100%;margin:4px 0;background:#1aff5c22;border-color:#1aff5c;color:#1aff5c;font-weight:800;" onclick="this.disabled=true;this.textContent='⏳ IMPLANTANDO...';rapido('implantar_bot ${ip} ${nome}')">⛏️ IMPLANTAR BOT DE MINERAÇÃO EM ${nome}</button>`;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+});
+
 function abrirLoja(aba) {
     if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
     vibrar(15); fecharModais();
@@ -1116,8 +1173,8 @@ function renderEssenciais(p) {
     atalhos.style.gridTemplateColumns = "repeat(3, 1fr)";
     atalhos.innerHTML = `
         <button class="btn-cmd" onclick="rapido('scan')">SCAN</button>
-        <button class="btn-cmd" onclick="rapido('minerar')">MINERAR</button>
-        <button class="btn-cmd" onclick="rapido('limpar')">LIMPAR</button>
+        <button class="btn-cmd" id="btn-atalho-minerar" onclick="usarAtalhoMinerar()">🔒 MINERAR</button>
+        <button class="btn-cmd" id="btn-atalho-limpar" onclick="usarAtalhoLimpar()">🔒 LIMPAR</button>
         <button class="btn-cmd dark" onclick="setCmd('chat ')">CHAT DARK</button>
         <button class="btn-cmd dark" onclick="rapido('mercado')">MERCADO</button>
         <button class="btn-cmd clan" onclick="rapido('clan')">${p.clan ? "MEU CLÃ" : "CLÃS"}</button>
