@@ -748,14 +748,29 @@ io.on('connection', (socket) => {
                 .sort((a, b) => b.rep - a.rep || b.nivel - a.nivel || b.cofre - a.cofre)
                 .slice(0, 10);
             return socket.emit('abrir_ranking', { aba: 'clans', lista });
-        } else if (acao === 'notifs') {
-            const lista = p.notifs || [];
-            if (!lista.length) return socket.emit('msg', { texto: 'Nenhuma notificação salva.', cor: '#888' });
-            socket.emit('msg', { texto: '--- CENTRAL DE NOTIFICAÇÕES ---', cor: '#ffe033' });
-            lista.forEach(n => { n.lida = true; socket.emit('msg', { texto: n.texto, cor: n.cor }); });
-            salvarBanco(); atualizarHud(socket);
-            return;
-        } else if (acao === 'limpar_notifs') {
+        } else if (acao === "notifs") {
+      const lista = (p.notifs || []).map((n, idx) => {
+        if (!n.id) n.id = "em_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6);
+        return n;
+      });
+      p.notifs = lista;
+      salvarBanco();
+      return socket.emit("abrir_emails", lista);
+    } else if (acao === "email_ler") {
+      const id = partes[1];
+      const item = (p.notifs || []).find(n => n.id === id);
+      if (item && !item.lida) {
+        item.lida = true;
+        salvarBanco();
+        atualizarHud(socket);
+      }
+      return socket.emit("abrir_emails", p.notifs || []);
+    } else if (acao === "email_apagar") {
+      const id = partes[1];
+      p.notifs = (p.notifs || []).filter(n => n.id !== id);
+      salvarBanco();
+      atualizarHud(socket);
+      return socket.emit("abrir_emails", p.notifs); else if (acao === 'limpar_notifs') {
             p.notifs = []; salvarBanco(); atualizarHud(socket);
             return socket.emit('msg', { texto: 'Notificações apagadas.', cor: '#888' });
         } else if (acao === 'pm') {

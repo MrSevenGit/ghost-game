@@ -2185,4 +2185,134 @@ socket.on("acao_progresso", d => {
     bar.style.width = "0%"; pctTxt.textContent = "0%"; let ini = Date.now();
     const iv = setInterval(() => { let pct = Math.min(100, Math.floor(((Date.now() - ini) / d.tempo) * 100)); bar.style.width = pct + "%"; pctTxt.textContent = pct + "%"; if (pct >= 100) { clearInterval(iv); setTimeout(() => box.style.display = "none", 200); } }, 40);
 });
-</script></body></html>
+</script>
+<style>
+  .gh-email-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9500; align-items:center; justify-content:center; padding:14px; }
+  .gh-email-box { background:#0b0f17; border:1px solid #ffe033; border-radius:10px; width:100%; max-width:440px; max-height:82vh; display:flex; flex-direction:column; box-shadow:0 0 25px rgba(255,224,51,0.15); }
+  .gh-email-top { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid #1e293b; }
+  .gh-email-list { padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  .gh-ecard { position:relative; background:#111827; border:1px solid #1f2937; border-left:4px solid #4b5563; border-radius:8px; padding:11px 36px 11px 12px; transition:0.15s; }
+  .gh-ecard.nao-lida { background:#162032; border-color:rgba(255,224,51,0.35); border-left:4px solid #ffe033; }
+  .gh-ecard-meta { display:flex; justify-content:space-between; font-size:10px; color:#9ca3af; margin-bottom:4px; }
+  .gh-ecard-titulo { font-size:13px; font-weight:700; color:#e5e7eb; margin-bottom:3px; cursor:pointer; }
+  .gh-ecard.nao-lida .gh-ecard-titulo { color:#ffe033; }
+  .gh-ecard-prev { font-size:12px; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  .gh-ecard-dots { position:absolute; top:8px; right:6px; background:transparent; border:none; color:#9ca3af; font-size:18px; padding:4px 8px; cursor:pointer; line-height:1; }
+  .gh-ecard-menu { display:none; position:absolute; top:34px; right:10px; background:#090d16; border:1px solid #334155; border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,0.85); z-index:9600; min-width:155px; overflow:hidden; }
+  .gh-ecard-menu.aberto { display:flex; flex-direction:column; }
+  .gh-ecard-menu button { background:none; border:none; color:#f3f4f6; padding:10px 12px; text-align:left; font-size:12px; border-bottom:1px solid #1e293b; cursor:pointer; }
+  .gh-ecard-menu button:last-child { border-bottom:none; color:#ff3b5c; }
+  .gh-email-read { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:9700; align-items:center; justify-content:center; padding:16px; }
+  .gh-email-read-box { background:#0d131f; border:1px solid #00ff88; border-radius:10px; width:100%; max-width:410px; padding:16px; color:#f3f4f6; }
+</style>
+
+<div id="modal-inbox-ghost" class="gh-email-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="gh-email-box">
+    <div class="gh-email-top">
+      <div>
+        <span style="color:#ffe033;font-weight:800;font-size:14px;">✉️ CAIXA DE ENTRADA</span>
+        <span id="gh-email-cont" style="margin-left:8px;font-size:11px;color:#9ca3af;"></span>
+      </div>
+      <button onclick="document.getElementById('modal-inbox-ghost').style.display='none'" style="background:none;border:none;color:#ff3b5c;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
+    </div>
+    <div id="gh-email-lista" class="gh-email-list"></div>
+  </div>
+</div>
+
+<div id="modal-ler-ghost" class="gh-email-read" onclick="if(event.target===this)this.style.display='none'">
+  <div class="gh-email-read-box">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#00ff88;margin-bottom:6px;">
+      <span id="gh-ler-rem">SISTEMA // GHOST</span>
+      <span id="gh-ler-data" style="color:#9ca3af;"></span>
+    </div>
+    <div id="gh-ler-assunto" style="font-size:15px;font-weight:bold;margin-bottom:10px;color:#fff;"></div>
+    <div id="gh-ler-corpo" style="font-size:13px;line-height:1.45;color:#d1d5db;white-space:pre-wrap;background:#070a10;padding:10px;border-radius:6px;border:1px solid #1f2937;"></div>
+    <button onclick="document.getElementById('modal-ler-ghost').style.display='none'" style="width:100%;margin-top:12px;padding:10px;background:#00ff88;color:#000;font-weight:800;border:none;border-radius:6px;cursor:pointer;">FECHAR MENSAGEM</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  window._emailsGhost = [];
+
+  window.renderizarCardsEmail = function(lista) {
+    window._emailsGhost = (lista || []).slice().reverse();
+    const cont = document.getElementById("gh-email-lista");
+    const badge = document.getElementById("gh-email-cont");
+    const naoLidas = window._emailsGhost.filter(n => !n.lida).length;
+    if (badge) badge.textContent = naoLidas > 0 ? "(" + naoLidas + " não lida" + (naoLidas > 1 ? "s" : "") + ")" : "(Tudo lido)";
+
+    if (!window._emailsGhost.length) {
+      cont.innerHTML = "<div style='text-align:center;color:#6b7280;font-size:12px;padding:24px 0;'>Nenhuma mensagem na caixa de entrada.</div>";
+      return;
+    }
+
+    cont.innerHTML = window._emailsGhost.map(n => {
+      const textoLimpo = String(n.texto || "").replace(/<[^>]*>/g, "");
+      const assunto = n.assunto || (textoLimpo.length > 36 ? textoLimpo.slice(0, 36) + "..." : textoLimpo);
+      const remetente = n.remetente || "GHOST SYSTEM";
+      const hora = n.hora || (n.data ? new Date(n.data).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : "AGORA");
+      const cls = n.lida ? "" : "nao-lida";
+      const corBorda = !n.lida && n.cor ? "border-left-color:" + n.cor + ";" : "";
+
+      return `
+        <div class="gh-ecard ${cls}" style="${corBorda}">
+          <div class="gh-ecard-meta"><span>${remetente}</span><span>${hora}</span></div>
+          <div class="gh-ecard-titulo" onclick="acaoLerEmail('${n.id}')">${assunto}</div>
+          <div class="gh-ecard-prev" onclick="acaoLerEmail('${n.id}')">${textoLimpo}</div>
+          <button class="gh-ecard-dots" onclick="toggleMenuEmailCard(event, '${n.id}')">⋮</button>
+          <div id="emenu-${n.id}" class="gh-ecard-menu">
+            <button onclick="acaoLerEmail('${n.id}')">📖 Ler</button>
+            ${!n.lida ? `<button onclick="acaoMarcarLidaEmail('${n.id}')">✔️ Marcar como lida</button>` : ""}
+            <button onclick="acaoApagarEmail('${n.id}')">🗑️ Apagar</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.toggleMenuEmailCard = function(ev, id) {
+    ev.stopPropagation();
+    const el = document.getElementById("emenu-" + id);
+    const aberto = el && el.classList.contains("aberto");
+    document.querySelectorAll(".gh-ecard-menu").forEach(m => m.classList.remove("aberto"));
+    if (el && !aberto) el.classList.add("aberto");
+  };
+
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".gh-ecard-menu").forEach(m => m.classList.remove("aberto"));
+  });
+
+  window.acaoLerEmail = function(id) {
+    const item = window._emailsGhost.find(n => n.id === id);
+    if (!item) return;
+    const textoLimpo = String(item.texto || "").replace(/<[^>]*>/g, "");
+    document.getElementById("gh-ler-rem").textContent = item.remetente || "GHOST SYSTEM";
+    document.getElementById("gh-ler-data").textContent = item.hora || "";
+    document.getElementById("gh-ler-assunto").textContent = item.assunto || "Notificação do Sistema";
+    document.getElementById("gh-ler-corpo").textContent = textoLimpo;
+    document.getElementById("modal-ler-ghost").style.display = "flex";
+    if (!item.lida && typeof rapido === "function") rapido("email_ler " + id);
+  };
+
+  window.acaoMarcarLidaEmail = function(id) {
+    if (typeof rapido === "function") rapido("email_ler " + id);
+  };
+
+  window.acaoApagarEmail = function(id) {
+    if (typeof rapido === "function") rapido("email_apagar " + id);
+  };
+
+  const aguardarSocket = setInterval(() => {
+    if (typeof socket !== "undefined" && socket) {
+      clearInterval(aguardarSocket);
+      socket.on("abrir_emails", (lista) => {
+        window.renderizarCardsEmail(lista);
+        document.getElementById("modal-inbox-ghost").style.display = "flex";
+      });
+    }
+  }, 300);
+})();
+</script>
+
+</body></html>
