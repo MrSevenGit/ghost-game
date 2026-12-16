@@ -1030,7 +1030,53 @@ io.on('connection', (socket) => {
             p.dinheiro -= val; clans[p.clan].cofre += val; if (!clans[p.clan].doacoes) clans[p.clan].doacoes = {}; clans[p.clan].doacoes[p.nome] = (clans[p.clan].doacoes[p.nome] || 0) + val; regHistClan(clans[p.clan], `+${val} GC doado por ${p.nome}`);
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `[+] Doou ${val} GC para [${p.clan}]! Cofre: ${clans[p.clan].cofre} GC`, cor: '#ffe033' });
-        } else if (acao === 'upar_clan') {
+            } else if (acao === 'sacar_clan') {
+      if (!p.clan || !clans[p.clan]) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
+      const c = clans[p.clan];
+      if (!["chefe", "subchefe"].includes(getCargoClan(c, p.nome))) {
+        return socket.emit('msg', { texto: 'Apenas Chefe ou Subchefe pode sacar.', cor: '#ff3b5c' });
+      }
+      const val = parseInt(partes[1]);
+      if (isNaN(val) || val <= 0) return socket.emit('msg', { texto: 'Digite um valor válido.', cor: '#ff3b5c' });
+      if ((c.cofre || 0) < val) return socket.emit('msg', { texto: 'Saldo insuficiente no cofre.', cor: '#ff3b5c' });
+      c.cofre -= val;
+      p.dinheiro = (p.dinheiro || 0) + val;
+      regHistClan(c, `💸 ${p.nome} sacou ${val} GC do cofre`);
+      salvarBanco();
+      atualizarHud(socket);
+      return socket.emit('msg', { texto: `💸 Sacou ${val} GC do cofre da gangue!`, cor: '#2dff75' });
+
+    } else if (acao === 'transferir_clan') {
+      if (!p.clan || !clans[p.clan]) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
+      const c = clans[p.clan];
+      if (!["chefe", "subchefe"].includes(getCargoClan(c, p.nome))) {
+        return socket.emit('msg', { texto: 'Apenas Chefe ou Subchefe pode transferir.', cor: '#ff3b5c' });
+      }
+      const destNick = partes[1];
+      const val = parseInt(partes[2]);
+      if (!destNick || isNaN(val) || val <= 0) return socket.emit('msg', { texto: 'Informe Nick e Valor.', cor: '#ff3b5c' });
+      if ((c.cofre || 0) < val) return socket.emit('msg', { texto: `Cofre não possui ${val} GC.`, cor: '#ff3b5c' });
+      const alvoKey = Object.keys(bancoDados).find(k => k.toLowerCase() === destNick.toLowerCase());
+      if (!alvoKey) return socket.emit('msg', { texto: `Jogador "${destNick}" não encontrado.`, cor: '#ff3b5c' });
+      const alvo = bancoDados[alvoKey];
+      c.cofre -= val;
+      alvo.dinheiro = (alvo.dinheiro || 0) + val;
+      if (!Array.isArray(alvo.notifs)) alvo.notifs = [];
+      alvo.notifs.push({
+        id: "em_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        remetente: `COFRE [${c.tag}] ${c.nome}`,
+        assunto: `💰 Transferência Recebida: +${val} GC`,
+        texto: `A organização [${c.tag}] ${c.nome} (por ${p.nome}) transferiu ${val} GC do cofre da gangue para sua conta.`,
+        cor: "#2dff75",
+        lida: false,
+        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      regHistClan(c, `🏦 ${p.nome} transferiu ${val} GC para ${alvo.nome}`);
+      salvarBanco();
+      atualizarHud(socket);
+      return socket.emit('msg', { texto: `🏦 Transferido ${val} GC do cofre para ${alvo.nome}!`, cor: '#2dff75' });
+
+    } else if (acao === 'upar_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
             if (!["chefe", "subchefe", "gerente"].includes(getCargoClan(c, p.nome))) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode evoluir.', cor: '#ff3b5c' });
