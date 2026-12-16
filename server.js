@@ -542,6 +542,18 @@ function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
     });
 }
 function gerarIp() { return `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`; }
+function buscarJogador(termo) {
+  if (!termo) return null;
+  const limpo = String(termo).trim();
+  const numStr = limpo.startsWith("#") ? limpo.slice(1) : limpo;
+  if (/^\d+$/.test(numStr)) {
+    const idNum = parseInt(numStr, 10);
+    const porId = Object.values(bancoDados).find(u => u.id === idNum);
+    if (porId) return porId;
+  }
+  return Object.values(bancoDados).find(u => u.nome && u.nome.toLowerCase() === limpo.toLowerCase()) || null;
+}
+
 function getBonusClan(p) { return p.clan && clans[p.clan] ? 1 + (clans[p.clan].nivel * 0.10) : 1; }
 
 function regHistClan(c, txt) {
@@ -1202,7 +1214,7 @@ io.on('connection', (socket) => {
       if (!ehDono) return socket.emit("msg", { texto: "[ACESSO NEGADO] Comando exclusivo do Administrador.", cor: "#ff3b5c" });
 
       if (acao === 'admin_gc') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         const val = parseInt(partes[2]);
         if (!alvo || isNaN(val)) return socket.emit("msg", { texto: "Uso: admin_gc <nick> <valor>", cor: "#ffe033" });
         alvo.dinheiro = Math.max(0, (alvo.dinheiro || 0) + val);
@@ -1212,7 +1224,7 @@ io.on('connection', (socket) => {
         return socket.emit("msg", { texto: `[ADMIN] ${val >= 0 ? '+' : ''}${val} GC aplicados em ${alvo.nome} (Saldo: ${alvo.dinheiro} GC).`, cor: "#1aff5c" });
       }
       if (acao === 'admin_nivel') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         const nv = parseInt(partes[2]);
         if (!alvo || isNaN(nv) || nv < 1) return socket.emit("msg", { texto: "Uso: admin_nivel <nick> <nivel>", cor: "#ffe033" });
         alvo.nivel = nv;
@@ -1222,7 +1234,7 @@ io.on('connection', (socket) => {
         return socket.emit("msg", { texto: `[ADMIN] Nível de ${alvo.nome} alterado para Nv.${nv}.`, cor: "#1aff5c" });
       }
       if (acao === 'admin_vip') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         const dias = parseInt(partes[2]) || 30;
         if (!alvo) return socket.emit("msg", { texto: "Uso: admin_vip <nick> <dias>", cor: "#ffe033" });
         alvo.vipAte = Math.max(Date.now(), alvo.vipAte || 0) + (dias * 86400000);
@@ -1243,7 +1255,7 @@ io.on('connection', (socket) => {
         return;
       }
       if (acao === 'admin_ban' || acao === 'admin_desban') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         if (!alvo || alvo.nome.toLowerCase() === 'dom') return socket.emit("msg", { texto: "Jogador inválido.", cor: "#ff3b5c" });
         alvo.banido = (acao === 'admin_ban');
         salvarBanco();
@@ -1255,7 +1267,7 @@ io.on('connection', (socket) => {
         return socket.emit("msg", { texto: `[ADMIN] ${alvo.nome} foi ${alvo.banido ? 'BANIDO' : 'DESBANIDO'}.`, cor: "#ff3b5c" });
       }
       if (acao === 'admin_hardware') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         const nv = Math.max(1, parseInt(partes[2]) || 10);
         if (!alvo) return socket.emit("msg", { texto: "Uso: admin_hardware <nick> <nivel>", cor: "#ffe033" });
         alvo.cpu = nv; alvo.firewall = nv; alvo.vpn = nv; alvo.bruteforce = nv; alvo.ram = nv; alvo.gpu = nv;
@@ -1265,7 +1277,7 @@ io.on('connection', (socket) => {
         return socket.emit("msg", { texto: `[ADMIN] Todos os hardwares de ${alvo.nome} definidos para Nv.${nv}!`, cor: "#1aff5c" });
       }
       if (acao === 'admin_botnet') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         const qtd = Math.max(0, parseInt(partes[2]) || 10);
         if (!alvo) return socket.emit("msg", { texto: "Uso: admin_botnet <nick> <qtd>", cor: "#ffe033" });
         alvo.botnet = (alvo.botnet || 0) + qtd;
@@ -1283,17 +1295,25 @@ io.on('connection', (socket) => {
         return socket.emit("msg", { texto: `[ADMIN] Cofre de [${tag}] atualizado: ${clans[tag].cofre} GC.`, cor: "#ffe033" });
       }
       if (acao === 'admin_inspecionar') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         if (!alvo) return socket.emit("msg", { texto: "Jogador não encontrado.", cor: "#ff3b5c" });
         return socket.emit("msg", { texto: `[INFO ${alvo.nome}] Nv.${alvo.nivel||1} | Carteira: ${alvo.dinheiro||0} GC | Cofre: ${alvo.bancoCofre||0} GC | CPU/FW: ${alvo.cpu||1}/${alvo.firewall||1} | Clã: ${alvo.clan||'Nenhum'} | Gmail: ${alvo.gmail||'Não vinculado'}`, cor: "#29f6ff" });
       }
       if (acao === 'admin_resetar') {
-        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const alvo = buscarJogador(partes[1]);
         if (!alvo || alvo.nome.toLowerCase() === 'dom') return socket.emit("msg", { texto: "Conta inválida.", cor: "#ff3b5c" });
         alvo.dinheiro = 100; alvo.bancoCofre = 0; alvo.nivel = 1; alvo.xp = 0;
         alvo.cpu = 1; alvo.firewall = 1; alvo.vpn = 0; alvo.bruteforce = 0; alvo.botnet = 0;
         salvarBanco();
         return socket.emit("msg", { texto: `[ADMIN] Conta ${alvo.nome} resetada para o nível inicial.`, cor: "#ff3b5c" });
+      }
+      if (acao === 'admin_listar_ids') {
+        const lista = Object.values(bancoDados)
+          .sort((a, b) => (a.id || 9999) - (b.id || 9999))
+          .slice(0, 30)
+          .map(u => `#${u.id || '?'} ${u.nome} (Nv.${u.nivel || 1})`)
+          .join(" | ");
+        return socket.emit("msg", { texto: `[CONTAS POR ID]: ${lista || 'Nenhuma'}`, cor: "#ffe033" });
       }
       if (acao === 'admin_status') {
         const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
@@ -1449,14 +1469,7 @@ io.on('connection', (socket) => {
             const rawDest = (partes[1] || "").trim();
             const val = parseInt(partes[2]);
             if (!rawDest || isNaN(val)) return socket.emit('msg', { texto: 'Abra o 🏦 GHOST BANK no menu ☰ para transferir.', cor: '#29f6ff' });
-            let alvoObj = null;
-            if (rawDest.startsWith("#")) {
-                const idBusca = parseInt(rawDest.slice(1));
-                alvoObj = Object.values(bancoDados).find(u => u.id === idBusca);
-            } else {
-                const k = Object.keys(bancoDados).find(u => u.toLowerCase() === rawDest.toLowerCase());
-                if (k) alvoObj = bancoDados[k];
-            }
+            let alvoObj = buscarJogador(rawDest);
             if (!alvoObj || alvoObj.nome === p.nome || val <= 0 || p.dinheiro < val) return socket.emit('msg', { texto: 'Destinatário inválido ou saldo insuficiente na carteira.', cor: '#ff3b5c' });
             p.dinheiro -= val; alvoObj.dinheiro += val;
             regExtrato(p, "OUT", val, `Transferência enviada para ${alvoObj.nome} (#${alvoObj.id})`);

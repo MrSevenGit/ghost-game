@@ -56,8 +56,8 @@
           <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="__admRun('admin_zerar')">🛡️ Zerar Rastro 0%</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">GERENCIAR JOGADOR</div>
-        <input id="adm-alvo" type="text" autocomplete="off" placeholder="Nick do jogador" value="${meuNick}" onclick="this.focus()" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:11px;font-weight:800;color:#ffe033;">GERENCIAR JOGADOR (POR ID OU NICK)</span><button class="btn-cmd" style="padding:3px 7px;font-size:10px;border-color:#ffe033;color:#ffe033;" onclick="__admRun('admin_listar_ids');document.getElementById('modal-painel-dono').style.display='none';">📋 VER IDs</button></div>
+        <input id="adm-alvo" type="text" autocomplete="off" placeholder="ID (#1 ou 1) ou Nick do jogador" value="#1" onclick="this.focus()" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px;">
         <div style="display:flex;gap:5px;margin-bottom:6px;">
           <input id="adm-valor" type="number" inputmode="numeric" placeholder="Qtd (GC / Nv / Dias)" onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
           <button class="btn-buy" style="padding:0 9px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)__admRun('admin_gc '+u+' '+v);">+GC</button>

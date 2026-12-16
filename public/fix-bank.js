@@ -57,6 +57,23 @@
     else socket.emit("comando", "sacar_banco " + v);
   };
 
+  window.enviarPixSilencioso = function() {
+    if (!bankDest || !bankVal) return cyberAlert("⚠️ DADOS INCOMPLETOS", "Informe o #ID (ou Nick) e o valor da transferência!", "#ffe033");
+    if (typeof socket !== "undefined") socket.emit("comando", "pix " + bankDest + " " + bankVal);
+    bankVal = "";
+    setTimeout(() => window.abrirBanco("ext"), 350);
+  };
+  const _origAbrirB2 = window.abrirBanco;
+  window.abrirBanco = function(aba = "pix", manterCampos = false) {
+    _origAbrirB2(aba, manterCampos);
+    if (aba === "pix") {
+      const bc = document.getElementById("banco-conteudo");
+      const btnEnv = bc ? bc.querySelector("button.btn-cmd") : null;
+      if (btnEnv && btnEnv.textContent.includes("ENVIAR")) {
+        btnEnv.onclick = window.enviarPixSilencioso;
+      }
+    }
+  };
   const agBankHud = setInterval(() => {
     if (typeof socket !== "undefined" && socket) {
       clearInterval(agBankHud);
