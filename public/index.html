@@ -595,7 +595,7 @@ body.crt-on::after { opacity: 0.22 !important; }
             </div>
             <div class="tab-row">
                 <button class="tab-btn" id="tab-inicio" onclick="abrirGuia('inicio')">🚀 INÍCIO</button>
-                <button class="tab-btn" id="tab-pvp" onclick="abrirGuia('pvp')">💻 HACK/PVP</button>
+                <button class="tab-btn" id="tab-pvp" onclick="abrirRadarHack()">💻 HACK/PVP</button>
                 <button class="tab-btn" id="tab-dark" onclick="abrirGuia('dark')">🕶 DARKNET</button>
                 <button class="tab-btn" id="tab-clan" onclick="abrirGuia('clan')">🛡 GANGUES</button>
             </div>
@@ -1581,6 +1581,145 @@ function gerenciarMembroClan(nickM) {
     </div>
   `;
 }
+
+function abrirNotifs() {
+  if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+  if (typeof vibrar === "function") vibrar(10);
+  const mn = document.getElementById("modal-notifs");
+  if (mn) {
+    mn.style.display = "flex";
+    const lista = document.getElementById("lista-notifs") || mn.querySelector(".modal-body");
+    const notifs = (playerAtual && Array.isArray(playerAtual.notifs)) ? playerAtual.notifs : [];
+    if (lista) {
+      lista.innerHTML = notifs.length ? notifs.slice().reverse().map(n => `
+        <div style="background:#0a0f18;border-left:3px solid ${n.cor || '#38f2ff'};padding:8px 10px;border-radius:6px;margin-bottom:6px;">
+          <div style="font-size:10px;color:#789;">${n.hora || 'Agora'}</div>
+          <div style="font-size:12px;color:#eef;margin-top:2px;">${n.texto || n.msg || ''}</div>
+        </div>
+      `).join('') : '<div style="text-align:center;color:#789;padding:20px;font-size:12px;">📭 Nenhuma mensagem na caixa de entrada.</div>';
+    }
+    socket.emit("comando", "ler_notifs");
+  } else {
+    rapido("notifs");
+  }
+}
+
+function abrirPortalBanco(aba = "pix") {
+  if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+  if (typeof vibrar === "function") vibrar(10);
+  bankAbaAtual = aba;
+  const mb = document.getElementById("modal-bank");
+  if (mb) mb.style.display = "flex";
+  if (playerAtual.temPinBanco && !bankDesbloqueado) {
+    const bc = document.getElementById("banco-conteudo");
+    if (bc) {
+      bc.innerHTML = `
+        <div style="text-align:center;padding:15px;">
+          <div style="font-size:13px;font-weight:800;color:#ffe033;margin-bottom:8px;">🔐 PIN DE SEGURANÇA DO BANCO</div>
+          <input id="inp-pin-banco" type="password" inputmode="numeric" maxlength="6" placeholder="Digite seu PIN" style="width:70%;text-align:center;background:#05090d;border:1px solid #ffe033;color:#fff;padding:10px;border-radius:6px;font-size:16px;letter-spacing:4px;margin-bottom:10px;">
+          <br><button class="btn-buy" style="padding:9px 20px;" onclick="const p=document.getElementById('inp-pin-banco').value;bankSenhaInput=p;socket.emit('verificar_pin_banco', p);">DESBLOQUEAR</button>
+        </div>
+      `;
+    }
+  } else {
+    bankDesbloqueado = true;
+    abrirBanco(aba);
+  }
+}
+
+socket.on("proximo_alvo_hack", (data) => {
+  if (!data || !data.alvo) return;
+  const a = data.alvo;
+  const oldBanner = document.getElementById("banner-proximo-alvo");
+  if (oldBanner) oldBanner.remove();
+
+  const banner = document.createElement("div");
+  banner.id = "banner-proximo-alvo";
+  banner.style.cssText = "position:fixed;bottom:78px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;background:linear-gradient(135deg,#09131f,#0f1e30);border:1px solid #38f2ff;box-shadow:0 0 18px rgba(56,242,255,0.35);border-radius:10px;padding:10px 12px;z-index:9999;display:flex;justify-content:space-between;align-items:center;gap:8px;";
+  const corTipo = a.tipo === "JOGADOR" ? "#ffe033" : "#2dff75";
+  banner.innerHTML = `
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:10px;font-weight:800;color:#38f2ff;">🔥 COMBO ${data.combo}x (${data.mult}x GC) • PRÓXIMO ALVO</div>
+      <div style="font-size:12px;font-weight:800;color:${corTipo};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${a.tipo}] ${a.nome} • Def Nv.${a.def}</div>
+      <div style="font-size:10px;color:#9ab;">IP: ${a.ip} • Est: ~${a.recompensaEst} GC</div>
+    </div>
+    <button class="btn-buy" style="padding:8px 12px;font-size:11px;white-space:nowrap;" onclick="document.getElementById('banner-proximo-alvo')?.remove();rapido('hack ${a.ip}');">⚡ INVADIR</button>
+    <button onclick="document.getElementById('banner-proximo-alvo')?.remove();" style="background:none;border:none;color:#89a;font-size:15px;padding:2px 4px;cursor:pointer;">✕</button>
+  `;
+  document.body.appendChild(banner);
+  setTimeout(() => { if (document.getElementById("banner-proximo-alvo")) document.getElementById("banner-proximo-alvo").remove(); }, 12000);
+});
+
+function abrirRadarHack() {
+  if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login primeiro!", "#ff3b5c");
+  if (typeof vibrar === "function") vibrar(10);
+  let mr = document.getElementById("modal-radar-hack");
+  if (!mr) {
+    mr = document.createElement("div");
+    mr.id = "modal-radar-hack";
+    mr.className = "modal-overlay";
+    mr.innerHTML = `
+      <div class="modal-box" style="max-width:460px;width:94%;border-color:#ff3b5c;">
+        <div class="modal-top">
+          <span class="modal-title" style="color:#ff3b5c;">🎯 RADAR DE INVASÃO & PVP</span>
+          <button class="btn-close" onclick="document.getElementById('modal-radar-hack').style.display='none'">FECHAR ✕</button>
+        </div>
+        <div id="radar-hack-conteudo" style="max-height:72dvh;overflow-y:auto;padding-top:6px;"></div>
+      </div>
+    `;
+    document.body.appendChild(mr);
+  }
+  mr.style.display = "flex";
+  const box = document.getElementById("radar-hack-conteudo");
+  if (box) box.innerHTML = '<div style="text-align:center;padding:25px;color:#38f2ff;font-weight:700;">📡 Varrendo rede e rastreando hackers...</div>';
+  socket.emit("comando", "radar_hack");
+}
+
+socket.on("dados_radar_hack", (dados) => {
+  const box = document.getElementById("radar-hack-conteudo");
+  if (!box) return;
+  const mult = Math.min(2.0, 1 + Math.max(0, (dados.combo || 0) - 1) * 0.1).toFixed(1);
+
+  const renderAlvo = (a) => {
+    const podeVencer = (dados.atkTotal || 1) >= a.def;
+    const corBorda = a.protegido ? "#334" : (a.tipo === "JOGADOR" ? "#ffe033" : "#2dff75");
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0f18;border:1px solid ${corBorda};border-radius:8px;padding:9px 10px;margin-bottom:6px;opacity:${a.protegido ? '0.55' : '1'};">
+        <div style="flex:1;min-width:0;padding-right:6px;">
+          <div style="font-size:12px;font-weight:800;color:${a.tipo === 'JOGADOR' ? '#ffe033' : '#2dff75'};">
+            ${a.tipo === 'JOGADOR' ? (a.online ? '🟢' : '⚪') : '🖥️'} ${a.nome} <span style="color:#89a;font-size:10px;">Nv.${a.nivel}</span>
+          </div>
+          <div style="font-size:10px;color:#9ab;">
+            Def: <b style="color:${podeVencer ? '#2dff75' : '#ff3b5c'};">Nv.${a.def}</b> • IP: ${a.ip} • Est: <b style="color:#ffe033;">~${a.recompensaEst} GC</b>
+          </div>
+        </div>
+        ${a.protegido
+          ? '<span style="font-size:10px;color:#89a;font-weight:700;">🛡️ ESCUDO</span>'
+          : `<button class="btn-buy" style="padding:7px 11px;font-size:11px;white-space:nowrap;" onclick="document.getElementById('modal-radar-hack').style.display='none';rapido('hack ${a.ip}');">⚡ INVADIR</button>`
+        }
+      </div>
+    `;
+  };
+
+  const listaJogadores = (dados.jogadores || []).length
+    ? dados.jogadores.map(renderAlvo).join('')
+    : '<div style="font-size:11px;color:#789;padding:8px;">Nenhum jogador vulnerável no momento.</div>';
+
+  const listaServidores = (dados.servidores || []).map(renderAlvo).join('');
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#071019;border:1px solid #1e2d42;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:11px;">
+      <span>⚔️ Ataque: <b style="color:#2dff75;">Nv.${dados.atkTotal}</b></span>
+      <span>🔥 Combo: <b style="color:#38f2ff;">${dados.combo}x (${mult}x)</b></span>
+      <button class="btn-cmd" style="padding:4px 9px;font-size:10px;border-color:#38f2ff;color:#38f2ff;" onclick="abrirRadarHack()">🔄 ATUALIZAR</button>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">👤 HACKERS RASTREADOS (PVP)</div>
+    ${listaJogadores}
+    <div style="font-size:11px;font-weight:800;color:#2dff75;margin:10px 0 6px;">🖥️ SERVIDORES ALVO (DESAFIO CONTÍNUO)</div>
+    ${listaServidores}
+  `;
+}
+
 function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }

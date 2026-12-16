@@ -134,7 +134,15 @@ function finalizarDueloPvp(dueloId) {
             if (sAtk) sAtk.emit("msg", { texto: `[CONTRATO CONCLUÍDO] Bônus +${atk.contratoAtual.bonus} GC!`, cor: "#e099ff" });
             atk.contratoAtual = null;
         }
-        atk.dinheiro = (atk.dinheiro || 0) + ganho;
+        atk.comboHack = (atk.comboHack || 0) + 1;
+      const multCombo = Math.min(2.0, 1 + (atk.comboHack - 1) * 0.1);
+      ganho = Math.floor(ganho * multCombo);
+      atk.dinheiro = (atk.dinheiro || 0) + ganho;
+      if (sAtk) {
+        const prox = gerarProximoAlvo(atk);
+        sAtk.emit("proximo_alvo_hack", { combo: atk.comboHack, mult: multCombo.toFixed(1), ganho, alvo: prox });
+        sAtk.emit("msg", { texto: `[COMBO x${multCombo.toFixed(1)}] Próximo alvo rastreado: ${prox.nome} (${prox.ip}) [Def Nv.${prox.def}]`, cor: "#38f2ff" });
+      }
         salvarBanco();
         if (sAtk) { verificarNivel(atk, sAtk); verificarRastro(atk, sAtk); atualizarHud(sAtk); }
         return;
@@ -162,7 +170,14 @@ function finalizarDueloPvp(dueloId) {
 
     const multCrit = d.acertosAtk >= 4 ? 1.3 : 1.0;
     const pctRoubo = Math.min(0.45, 0.25 * multCrit);
-    const roubo = Math.max(10, Math.floor((def.dinheiro || 0) * pctRoubo));
+    atk.comboHack = (atk.comboHack || 0) + 1;
+    const multComboPvp = Math.min(2.0, 1 + (atk.comboHack - 1) * 0.1);
+    const roubo = Math.max(10, Math.floor((def.dinheiro || 0) * pctRoubo * multComboPvp));
+    if (sAtk) {
+      const prox = gerarProximoAlvo(atk);
+      sAtk.emit("proximo_alvo_hack", { combo: atk.comboHack, mult: multComboPvp.toFixed(1), ganho: roubo, alvo: prox });
+      sAtk.emit("msg", { texto: `[PVP COMBO x${multComboPvp.toFixed(1)}] Próximo alvo: ${prox.nome} (${prox.ip}) [Def Nv.${prox.def}]`, cor: "#ffe033" });
+    }
     def.dinheiro = Math.max(0, (def.dinheiro || 0) - roubo);
     atk.dinheiro = (atk.dinheiro || 0) + roubo;
     atk.xp = (atk.xp || 0) + (d.acertosAtk >= 4 ? 35 : 20);
@@ -542,6 +557,42 @@ function notificarJogador(nickAlvo, texto, cor = "#ffe033") {
     });
 }
 function gerarIp() { return `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*254)+1}`; }
+function gerarProximoAlvo(p) {
+  const agora = Date.now();
+  const jogadores = Object.values(bancoDados).filter(u =>
+    u.nome !== p.nome &&
+    (!p.clan || u.clan !== p.clan) &&
+    (!u.escudoAte || u.escudoAte <= agora) &&
+    (!u.pvpCooldownAte || u.pvpCooldownAte <= agora)
+  );
+  const onlineSet = new Set(Object.values(online));
+  jogadores.sort((a, b) => (onlineSet.has(b.nome) ? 1 : 0) - (onlineSet.has(a.nome) ? 1 : 0));
+
+  if (jogadores.length > 0 && Math.random() < 0.65) {
+    const alvoP = jogadores[Math.floor(Math.random() * Math.min(4, jogadores.length))];
+    const defP = (alvoP.firewall || 1) + (alvoP.vpn || 0);
+    return {
+      tipo: "JOGADOR",
+      nome: alvoP.nome,
+      ip: alvoP.ip,
+      nivel: alvoP.nivel || 1,
+      def: defP,
+      online: onlineSet.has(alvoP.nome),
+      recompensaEst: Math.max(50, Math.floor((alvoP.dinheiro || 100) * 0.25))
+    };
+  }
+
+  const nv = Math.max(1, (p.nivel || 1) + Math.floor((p.comboHack || 0) / 2));
+  const prefixos = ["CyberVault", "OmniCorp", "DarkNode", "NexusBank", "ShadowNet", "AegisCore", "VortexData"];
+  const nomeBot = prefixos[Math.floor(Math.random() * prefixos.length)] + "_" + (100 + Math.floor(Math.random() * 899));
+  const ipBot = `${10 + Math.floor(Math.random() * 230)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${1 + Math.floor(Math.random() * 253)}`;
+  const defBot = Math.max(1, Math.min((p.cpu || 1) + (p.bruteforce || 0), Math.ceil(nv * 0.9) + Math.floor(Math.random() * 2)));
+  const recBot = Math.floor((85 + nv * 45) * (1 + Math.min(1, (p.comboHack || 0) * 0.1)));
+  const novoBot = { ip: ipBot, nome: nomeBot, def: defBot, recompensa: recBot, xp: 20 + nv * 10, dado: `Vault_${nomeBot}.dat` };
+  botsCache[ipBot] = novoBot;
+  return { tipo: "SERVIDOR", nome: nomeBot, ip: ipBot, nivel: nv, def: defBot, online: true, recompensaEst: recBot };
+}
+
 function getBonusClan(p) { return p.clan && clans[p.clan] ? 1 + (clans[p.clan].nivel * 0.10) : 1; }
 
 function regHistClan(c, txt) {
@@ -1341,7 +1392,40 @@ io.on('connection', (socket) => {
                 salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Rastro: ${p.rastreamento}%`);
             }, tLim);
-        } else if (acao === 'hack') {
+        } else if (acao === 'radar_hack') {
+      const agora = Date.now();
+      const onlineSet = new Set(Object.values(online));
+      const jogadores = Object.values(bancoDados)
+        .filter(u => u.nome !== p.nome && (!p.clan || u.clan !== p.clan))
+        .map(u => ({
+          tipo: "JOGADOR",
+          nome: u.nome,
+          ip: u.ip,
+          nivel: u.nivel || 1,
+          def: (u.firewall || 1) + (u.vpn || 0),
+          online: onlineSet.has(u.nome),
+          protegido: Boolean((u.escudoAte && u.escudoAte > agora) || (u.pvpCooldownAte && u.pvpCooldownAte > agora)),
+          recompensaEst: Math.max(50, Math.floor((u.dinheiro || 100) * 0.25))
+        }))
+        .sort((a, b) => (a.protegido - b.protegido) || (b.online - a.online) || (b.recompensaEst - a.recompensaEst))
+        .slice(0, 12);
+
+      const servidores = [];
+      for (let i = 0; i < 4; i++) servidores.push(gerarProximoAlvo({ ...p, comboHack: (p.comboHack || 0) + i }));
+      const botsUnicos = servidores.filter(x => x.tipo === "SERVIDOR");
+      while (botsUnicos.length < 3) {
+        const b = gerarProximoAlvo({ nome: p.nome, nivel: (p.nivel || 1) + botsUnicos.length, cpu: p.cpu, bruteforce: p.bruteforce, comboHack: 4 });
+        if (b.tipo === "SERVIDOR") botsUnicos.push(b);
+      }
+
+      return socket.emit("dados_radar_hack", {
+        atkTotal: (p.cpu || 1) + (p.bruteforce || 0),
+        combo: p.comboHack || 0,
+        rastro: p.rastreamento || 0,
+        jogadores,
+        servidores: botsUnicos
+      });
+    } else if (acao === 'hack') {
             const targetIp = partes[1];
             if (!targetIp) return socket.emit('msg', { texto: 'Use: hack <IP>', cor: '#ff3b5c' });
             if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu próprio IP.', cor: '#ff3b5c' });
