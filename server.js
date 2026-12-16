@@ -1197,7 +1197,68 @@ io.on('connection', (socket) => {
             else if (c.lider === p.nome) c.lider = c.membros[0];
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `Saiu do clã [${tag}].`, cor: '#ff3b5c' });
-        } else if (acao === 'vincular_gmail') {
+        } else if (acao.startsWith('admin_')) {
+      const ehDono = (p.nome && p.nome.toLowerCase() === 'dom') || p.id === 1;
+      if (!ehDono) return socket.emit("msg", { texto: "[ACESSO NEGADO] Comando exclusivo do Administrador.", cor: "#ff3b5c" });
+
+      if (acao === 'admin_gc') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const val = parseInt(partes[2]);
+        if (!alvo || isNaN(val)) return socket.emit("msg", { texto: "Uso: admin_gc <nick> <valor>", cor: "#ffe033" });
+        alvo.dinheiro = Math.max(0, (alvo.dinheiro || 0) + val);
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] ${val >= 0 ? '+' : ''}${val} GC aplicados em ${alvo.nome} (Saldo: ${alvo.dinheiro} GC).`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_nivel') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const nv = parseInt(partes[2]);
+        if (!alvo || isNaN(nv) || nv < 1) return socket.emit("msg", { texto: "Uso: admin_nivel <nick> <nivel>", cor: "#ffe033" });
+        alvo.nivel = nv;
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] Nível de ${alvo.nome} alterado para Nv.${nv}.`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_vip') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const dias = parseInt(partes[2]) || 30;
+        if (!alvo) return socket.emit("msg", { texto: "Uso: admin_vip <nick> <dias>", cor: "#ffe033" });
+        alvo.vipAte = Math.max(Date.now(), alvo.vipAte || 0) + (dias * 86400000);
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] +${dias} dias de VIP ativados para ${alvo.nome}!`, cor: "#ffe033" });
+      }
+      if (acao === 'admin_zerar') {
+        p.rastreamento = 0; p.pvpCooldownAte = 0;
+        salvarBanco(); atualizarHud(socket);
+        return socket.emit("msg", { texto: "[ADMIN] Rastreamento zerado (0%) e cooldowns limpos!", cor: "#29f6ff" });
+      }
+      if (acao === 'admin_anuncio') {
+        const txt = partes.slice(1).join(" ").trim();
+        if (!txt) return socket.emit("msg", { texto: "Uso: admin_anuncio <mensagem>", cor: "#ffe033" });
+        io.emit("msg", { texto: `📢 [ADMINISTRAÇÃO]: ${txt}`, cor: "#ffe033" });
+        return;
+      }
+      if (acao === 'admin_ban' || acao === 'admin_desban') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        if (!alvo || alvo.nome.toLowerCase() === 'dom') return socket.emit("msg", { texto: "Jogador inválido.", cor: "#ff3b5c" });
+        alvo.banido = (acao === 'admin_ban');
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (alvo.banido && sid && io.sockets.sockets.get(sid)) {
+          io.sockets.sockets.get(sid).emit("msg", { texto: "[BANIDO] Sua conta foi suspensa pela Administração.", cor: "#ff3b5c" });
+          io.sockets.sockets.get(sid).disconnect(true);
+        }
+        return socket.emit("msg", { texto: `[ADMIN] ${alvo.nome} foi ${alvo.banido ? 'BANIDO' : 'DESBANIDO'}.`, cor: "#ff3b5c" });
+      }
+      if (acao === 'admin_status') {
+        const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
+        return socket.emit("msg", { texto: `[SERVIDOR] Online: ${Object.keys(online).length} | Contas: ${Object.keys(bancoDados).length} | Clãs: ${Object.keys(clans).length} | RAM: ${mb}MB`, cor: "#29f6ff" });
+      }
+    } else if (acao === 'vincular_gmail') {
       const email = (partes[1] || "").trim().toLowerCase();
       if (!email || !/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
         return socket.emit("msg", { texto: "[ERRO] Digite um endereço @gmail.com válido!", cor: "#ff3b5c" });
