@@ -40,24 +40,28 @@
       bC.style.color = aba === "cmds" ? "#29f6ff" : "#94a3b8";
     }
 
-    if (aba === "acoes") {
-      const meuNick = (window.playerAtual && window.playerAtual.nome) ? window.playerAtual.nome : "dom";
+        if (aba === "acoes") {
+      const meuNick = (typeof playerAtual !== "undefined" && playerAtual && playerAtual.nome) ? playerAtual.nome : "dom";
+      const meuNv = (typeof playerAtual !== "undefined" && playerAtual && playerAtual.nivel) ? playerAtual.nivel : 1;
       box.innerHTML = `
-        <div style="font-size:11px;font-weight:800;color:#2dff75;margin-bottom:6px;">ATALHOS PARA SUA CONTA (${meuNick})</div>
+        <div style="font-size:11px;font-weight:800;color:#2dff75;margin-bottom:6px;">ATALHOS PARA SUA CONTA (${meuNick} • Nv.${meuNv})</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
           <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:9px;font-size:11px;" onclick="rapido('admin_gc ${meuNick} 100000')">💰 +100.000 GC</button>
-          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="rapido('admin_zerar')">🛡️ Zerar Rastro 0%</button>
+          <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:9px;font-size:11px;" onclick="rapido('admin_nivel ${meuNick} ${meuNv + 5}');setTimeout(()=>abrirPainelDono('acoes'),350);">⬆️ Subir +5 Níveis</button>
           <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;" onclick="rapido('admin_vip ${meuNick} 30')">⭐ +30 Dias VIP</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="rapido('admin_zerar')">🛡️ Zerar Rastro 0%</button>
+          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:9px;font-size:11px;" onclick="rapido('admin_nivel ${meuNick} 50');setTimeout(()=>abrirPainelDono('acoes'),350);">👑 Definir Nível 50</button>
           <button class="btn-cmd" style="border-color:#b86bff;color:#b86bff;padding:9px;font-size:11px;" onclick="rapido('admin_status');document.getElementById('modal-painel-dono').style.display='none';">📊 Status Servidor</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">GERENCIAR JOGADOR</div>
-        <input id="adm-alvo" placeholder="Nick do jogador (ex: ${meuNick})" value="${meuNick}" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px;">
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <input id="adm-valor" type="number" inputmode="numeric" placeholder="Valor (GC / Nível / Dias)" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:4px;">GERENCIAR JOGADOR (DAR GC / NÍVEL / VIP)</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;">Digite o nick e o valor desejado, depois toque em +GC (dinheiro), NV (nível) ou VIP (dias):</div>
+        <input id="adm-alvo" type="text" autocomplete="off" placeholder="Nick do jogador (ex: ${meuNick})" value="${meuNick}" onclick="this.focus()" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;margin-bottom:6px;">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="adm-valor" type="number" inputmode="numeric" placeholder="Qtd (ex: 50000 ou 20)" onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
           <button class="btn-buy" style="padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_gc '+u+' '+v);">+GC</button>
-          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_nivel '+u+' '+v);">NV</button>
-          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)rapido('admin_vip '+u+' '+v);">VIP</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 10px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_nivel '+u+' '+v);">NV</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 10px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)rapido('admin_vip '+u+' '+v);">VIP</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
           <button class="btn-cmd" style="border-color:#ff3b5c;color:#ff3b5c;padding:8px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Banir '+u+'?'))rapido('admin_ban '+u);">🚫 BANIR CONTA</button>
@@ -66,7 +70,7 @@
 
         <div style="font-size:11px;font-weight:800;color:#29f6ff;margin-bottom:6px;">📢 ANÚNCIO GLOBAL NO SERVIDOR</div>
         <div style="display:flex;gap:6px;">
-          <input id="adm-msg-global" placeholder="Mensagem para todos online..." style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <input id="adm-msg-global" type="text" autocomplete="off" placeholder="Mensagem para todos online..." onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
           <button class="btn-buy" style="padding:0 12px;font-size:11px;" onclick="const m=document.getElementById('adm-msg-global').value.trim();if(m){rapido('admin_anuncio '+m);document.getElementById('adm-msg-global').value='';}">ENVIAR</button>
         </div>
       `;
@@ -102,6 +106,14 @@
     btn.style.display = ehDono ? "block" : "none";
   }
   setInterval(checarVisibilidadeDono, 500);
+  
+  document.addEventListener("keydown", function(e) {
+    const m = document.getElementById("modal-painel-dono");
+    if (m && m.style.display === "flex") {
+      e.stopPropagation();
+    }
+  }, true);
+
   checarVisibilidadeDono();
 
   (function ativarArrasteDono() {
@@ -157,16 +169,17 @@
     }
     const md = document.getElementById("menu-dinamico");
     if (md && md.offsetParent !== null && !document.getElementById("btn-acoes-top-rank")) {
+      const grid = md.querySelector(".grid-menu") || md;
       const bTop = document.createElement("button");
       bTop.id = "btn-acoes-top-rank";
       bTop.className = "btn-cmd";
-      bTop.style.cssText = "border-color:#ffe033;color:#ffe033;font-weight:800;";
+      bTop.style.cssText = "border-color:#ffe033;color:#ffe033;";
       bTop.innerHTML = "🏆 TOP / RANKING";
       bTop.onclick = function() {
         if (typeof fecharModais === "function") fecharModais();
         if (typeof rapido === "function") rapido("top");
       };
-      md.appendChild(bTop);
+      grid.appendChild(bTop);
     }
   }, 300);
 
