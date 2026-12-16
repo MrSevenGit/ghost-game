@@ -1,0 +1,104 @@
+(function() {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `
+    <button id="btn-floating-dono" onclick="abrirPainelDono('acoes')" style="display:none;position:fixed;bottom:76px;right:12px;z-index:9300;background:linear-gradient(135deg,#2b1d04,#140e02);border:1px solid #ffe033;color:#ffe033;border-radius:99px;padding:8px 13px;font-size:11px;font-weight:900;box-shadow:0 0 16px rgba(255,224,51,0.4);cursor:pointer;">
+      👑 DONO
+    </button>
+
+    <div id="modal-painel-dono" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9600;align-items:center;justify-content:center;padding:12px;" onclick="if(event.target===this)this.style.display='none'">
+      <div style="background:#090e17;border:1px solid #ffe033;border-radius:12px;width:100%;max-width:440px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #26200c;background:#120f05;">
+          <span style="color:#ffe033;font-weight:900;font-size:14px;">👑 CENTRAL DO ADMINISTRADOR</span>
+          <button onclick="document.getElementById('modal-painel-dono').style.display='none'" style="background:none;border:none;color:#ff3b5c;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 6px 12px;">
+          <button id="dtab-acoes" onclick="abrirPainelDono('acoes')" style="background:#261e08;border:1px solid #ffe033;color:#ffe033;padding:8px;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;">⚡ AÇÕES RÁPIDAS</button>
+          <button id="dtab-cmds" onclick="abrirPainelDono('cmds')" style="background:#0c131f;border:1px solid #1e293b;color:#94a3b8;padding:8px;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;">📜 COMANDOS</button>
+        </div>
+
+        <div id="dono-conteudo-aba" style="padding:10px 12px 14px 12px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  window.abrirPainelDono = function(aba = "acoes") {
+    const modal = document.getElementById("modal-painel-dono");
+    const box = document.getElementById("dono-conteudo-aba");
+    const bA = document.getElementById("dtab-acoes");
+    const bC = document.getElementById("dtab-cmds");
+    if (!modal || !box) return;
+    modal.style.display = "flex";
+
+    if (bA && bC) {
+      bA.style.background = aba === "acoes" ? "#261e08" : "#0c131f";
+      bA.style.borderColor = aba === "acoes" ? "#ffe033" : "#1e293b";
+      bA.style.color = aba === "acoes" ? "#ffe033" : "#94a3b8";
+      bC.style.background = aba === "cmds" ? "#0d2233" : "#0c131f";
+      bC.style.borderColor = aba === "cmds" ? "#29f6ff" : "#1e293b";
+      bC.style.color = aba === "cmds" ? "#29f6ff" : "#94a3b8";
+    }
+
+    if (aba === "acoes") {
+      const meuNick = (window.playerAtual && window.playerAtual.nome) ? window.playerAtual.nome : "dom";
+      box.innerHTML = `
+        <div style="font-size:11px;font-weight:800;color:#2dff75;margin-bottom:6px;">ATALHOS PARA SUA CONTA (${meuNick})</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:9px;font-size:11px;" onclick="rapido('admin_gc ${meuNick} 100000')">💰 +100.000 GC</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="rapido('admin_zerar')">🛡️ Zerar Rastro 0%</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;" onclick="rapido('admin_vip ${meuNick} 30')">⭐ +30 Dias VIP</button>
+          <button class="btn-cmd" style="border-color:#b86bff;color:#b86bff;padding:9px;font-size:11px;" onclick="rapido('admin_status');document.getElementById('modal-painel-dono').style.display='none';">📊 Status Servidor</button>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">GERENCIAR JOGADOR</div>
+        <input id="adm-alvo" placeholder="Nick do jogador (ex: ${meuNick})" value="${meuNick}" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input id="adm-valor" type="number" inputmode="numeric" placeholder="Valor (GC / Nível / Dias)" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_gc '+u+' '+v);">+GC</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_nivel '+u+' '+v);">NV</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)rapido('admin_vip '+u+' '+v);">VIP</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+          <button class="btn-cmd" style="border-color:#ff3b5c;color:#ff3b5c;padding:8px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Banir '+u+'?'))rapido('admin_ban '+u);">🚫 BANIR CONTA</button>
+          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:8px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u)rapido('admin_desban '+u);">✅ DESBANIR</button>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:#29f6ff;margin-bottom:6px;">📢 ANÚNCIO GLOBAL NO SERVIDOR</div>
+        <div style="display:flex;gap:6px;">
+          <input id="adm-msg-global" placeholder="Mensagem para todos online..." style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="padding:0 12px;font-size:11px;" onclick="const m=document.getElementById('adm-msg-global').value.trim();if(m){rapido('admin_anuncio '+m);document.getElementById('adm-msg-global').value='';}">ENVIAR</button>
+        </div>
+      `;
+    } else {
+      const listaCmds = [
+        { cmd: "admin_gc <nick> <valor>", desc: "Adiciona ou remove GhostCoins (use valor negativo para remover)." },
+        { cmd: "admin_nivel <nick> <nivel>", desc: "Define o nível exato de qualquer conta." },
+        { cmd: "admin_vip <nick> <dias>", desc: "Ativa ou soma dias de VIP para o jogador." },
+        { cmd: "admin_zerar", desc: "Zera seu rastreamento para 0% e limpa cooldowns." },
+        { cmd: "admin_anuncio <mensagem>", desc: "Envia alerta global destacado para todos online." },
+        { cmd: "admin_ban <nick>", desc: "Suspende a conta e desconecta o jogador na hora." },
+        { cmd: "admin_desban <nick>", desc: "Remove o banimento de uma conta." },
+        { cmd: "admin_status", desc: "Mostra jogadores online, total de contas, clãs e RAM." }
+      ];
+      box.innerHTML = listaCmds.map(c => `
+        <div style="background:#0d1421;border:1px solid #1e293b;border-left:3px solid #29f6ff;border-radius:7px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-family:monospace;font-size:12px;font-weight:800;color:#ffe033;">${c.cmd}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.desc}</div>
+          </div>
+          <button onclick="const inp=document.getElementById('comando');if(inp){inp.value='${c.cmd.split(' ')[0]} ';inp.focus();}document.getElementById('modal-painel-dono').style.display='none';" style="background:#112233;border:1px solid #29f6ff;color:#29f6ff;border-radius:6px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;">USAR</button>
+        </div>
+      `).join('');
+    }
+  };
+
+  setInterval(() => {
+    const btn = document.getElementById("btn-floating-dono");
+    const p = window.playerAtual;
+    if (btn && p) {
+      const ehDono = (p.nome && p.nome.toLowerCase() === "dom") || p.id === 1;
+      btn.style.display = ehDono ? "block" : "none";
+    }
+  }, 800);
+})();
