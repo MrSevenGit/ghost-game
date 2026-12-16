@@ -1,142 +1,198 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GHOST NETWORK - Baixar Oficial (Android & PC)</title>
-    <style>
-        :root {
-            --bg: #030805; --panel: #08140c; --green: #1aff5c;
-            --cyan: #29f6ff; --gold: #ffe033; --purple: #e099ff;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background: radial-gradient(circle at 50% 0%, #0d2b16 0%, #030805 65%);
-            color: #e6fff0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.5; overflow-x: hidden;
-        }
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 20px; background: rgba(4, 12, 7, 0.92);
-            border-bottom: 1px solid rgba(26, 255, 92, 0.25); position: sticky; top: 0; z-index: 100;
-            backdrop-filter: blur(8px);
-        }
-        .logo { font-family: monospace; font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 2px; }
-        .logo span { color: var(--cyan); }
-        .btn-top {
-            background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
-            padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;
-        }
-        .hero { text-align: center; padding: 40px 18px 28px; max-width: 740px; margin: 0 auto; }
-        .badge-ver {
-            display: inline-block; background: rgba(26, 255, 92, 0.12); border: 1px solid var(--green);
-            color: var(--green); font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px;
-        }
-        h1 { font-size: 32px; font-weight: 900; line-height: 1.15; margin-bottom: 12px; text-transform: uppercase; }
-        h1 span { color: var(--green); text-shadow: 0 0 18px rgba(26, 255, 92, 0.4); }
-        .subtitle { color: #9ec9ab; font-size: 15px; margin-bottom: 24px; }
-        .cta-group { display: flex; flex-direction: column; gap: 12px; max-width: 360px; margin: 0 auto 28px; }
-        .btn-download {
-            background: linear-gradient(90deg, #00b837 0%, #1aff5c 100%);
-            color: #021206; text-decoration: none; padding: 16px 20px; border-radius: 10px;
-            font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 0 25px rgba(26, 255, 92, 0.35);
-        }
-        .btn-web {
-            background: #0b1f12; border: 1px solid var(--cyan); color: var(--cyan);
-            text-decoration: none; padding: 13px 20px; border-radius: 10px; font-size: 14px; font-weight: 800;
-        }
-        .stats-bar {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            background: var(--panel); border: 1px solid rgba(41, 246, 255, 0.3);
-            border-radius: 10px; padding: 14px 8px; max-width: 520px; margin: 0 auto;
-        }
-        .stat-num { font-size: 20px; font-weight: 900; color: var(--gold); font-family: monospace; }
-        .stat-lbl { font-size: 11px; color: #8fb899; font-weight: 700; text-transform: uppercase; }
-        .section { padding: 26px 18px; max-width: 860px; margin: 0 auto; }
-        .sec-title { text-align: center; font-size: 20px; font-weight: 800; color: var(--cyan); margin-bottom: 18px; text-transform: uppercase; }
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-        .card { background: var(--panel); border: 1px solid #184224; border-radius: 10px; padding: 16px; }
-        .card-ico { font-size: 24px; margin-bottom: 8px; }
-        .card h3 { font-size: 15px; color: var(--gold); margin-bottom: 5px; }
-        .card p { font-size: 13px; color: #a7d4b5; }
-        .install-box { background: #06120a; border: 1px dashed var(--gold); border-radius: 10px; padding: 18px; }
-        .step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 13px; }
-        .step-num {
-            background: var(--gold); color: #000; font-weight: 900; width: 24px; height: 24px;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        footer { text-align: center; padding: 24px 16px; font-size: 12px; color: #678c72; border-top: 1px solid #102b18; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHOST NETWORK — Simulador Hacker Multiplayer (Android & PC)</title>
+  <meta name="description" content="Invada servidores, enfrente hackers reais em PvP, crie sua gangue e domine a Darknet no GHOST NETWORK.">
+  <style>
+    :root {
+      --bg: #03070b; --panel: #08121c; --green: #1aff5c;
+      --cyan: #29f6ff; --gold: #ffe033; --red: #ff3b5c; --purple: #b86bff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0b2538 0%, #03070b 62%);
+      color: #e6fff0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5; overflow-x: hidden;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: rgba(4, 10, 16, 0.92);
+      border-bottom: 1px solid rgba(41, 246, 255, 0.22); position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .logo { font-family: monospace; font-size: 20px; font-weight: 900; color: var(--green); letter-spacing: 2px; }
+    .logo span { color: var(--cyan); }
+    .btn-top {
+      background: rgba(41, 246, 255, 0.1); border: 1px solid var(--cyan); color: var(--cyan);
+      padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 800; text-decoration: none;
+    }
+    .hero { text-align: center; padding: 38px 18px 24px; max-width: 780px; margin: 0 auto; }
+    .badge-ver {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(26, 255, 92, 0.12);
+      border: 1px solid var(--green); color: var(--green); font-size: 11px; font-weight: 800;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 14px;
+    }
+    h1 { font-size: 32px; font-weight: 900; line-height: 1.15; margin-bottom: 12px; text-transform: uppercase; }
+    h1 span { color: var(--cyan); text-shadow: 0 0 20px rgba(41, 246, 255, 0.45); }
+    .subtitle { color: #9ec9ab; font-size: 15px; margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .cta-group { display: flex; flex-direction: column; gap: 12px; max-width: 380px; margin: 0 auto 14px; }
+    .btn-download {
+      background: linear-gradient(90deg, #00b837 0%, #1aff5c 100%);
+      color: #021206; text-decoration: none; padding: 16px 20px; border-radius: 10px;
+      font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 0 26px rgba(26, 255, 92, 0.35);
+    }
+    .btn-web {
+      background: #0b1826; border: 1px solid var(--cyan); color: var(--cyan);
+      text-decoration: none; padding: 13px 20px; border-radius: 10px; font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .apk-meta { font-size: 11px; color: #7ca398; margin-bottom: 24px; }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--panel); border: 1px solid rgba(41, 246, 255, 0.28);
+      border-radius: 10px; padding: 14px 8px; max-width: 540px; margin: 0 auto 24px;
+    }
+    .stat-num { font-size: 21px; font-weight: 900; color: var(--gold); font-family: monospace; }
+    .stat-lbl { font-size: 10px; color: #8fb899; font-weight: 800; text-transform: uppercase; }
+    .term-preview {
+      max-width: 540px; margin: 0 auto; background: #040911; border: 1px solid #1b3147;
+      border-radius: 10px; text-align: left; font-family: monospace; font-size: 12px; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    }
+    .term-top { background: #0b1624; padding: 7px 12px; display: flex; justify-content: space-between; color: #6c8ba3; font-size: 11px; border-bottom: 1px solid #16283b; }
+    .term-body { padding: 12px; line-height: 1.6; }
+    .section { padding: 26px 18px; max-width: 880px; margin: 0 auto; }
+    .sec-title { text-align: center; font-size: 20px; font-weight: 900; color: var(--cyan); margin-bottom: 18px; text-transform: uppercase; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid #18324a; border-radius: 10px; padding: 16px; }
+    .card-ico { font-size: 24px; margin-bottom: 8px; }
+    .card h3 { font-size: 15px; color: var(--gold); margin-bottom: 5px; }
+    .card p { font-size: 13px; color: #a7c7d9; }
+    .install-box { background: #06101a; border: 1px dashed var(--gold); border-radius: 10px; padding: 18px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 13px; }
+    .step-num { background: var(--gold); color: #000; font-weight: 900; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    footer { text-align: center; padding: 24px 16px; font-size: 12px; color: #678c72; border-top: 1px solid #102436; }
+  </style>
 </head>
 <body>
-    <header>
-        <div class="logo">GHOST<span>NET</span></div>
-        <a href="/" class="btn-top">ACESSAR TERMINAL</a>
-    </header>
+  <header>
+    <div class="logo">GHOST<span>NET</span></div>
+    <a href="/" class="btn-top">⚡ JOGAR AGORA</a>
+  </header>
 
-    <section class="hero">
-        <div class="badge-ver">● SERVIDOR 24H ONLINE • VERSÃO 6.3</div>
-        <h1>Domine a Rede no <span>GHOST</span></h1>
-        <p class="subtitle">O simulador hacker multiplayer para Android e PC. Monte sua estação de trabalho, invada jogadores, gerencie facções estilo RP e conquiste o Pódio.</p>
+  <section class="hero">
+    <div class="badge-ver">🟢 SERVIDOR 24H ONLINE • VERSÃO 7.0 (NOVA ATUALIZAÇÃO)</div>
+    <h1>Invada Sistemas. Domine a <span>DARKNET</span>.</h1>
+    <p class="subtitle">O simulador hacker multiplayer em tempo real para Android e PC. Hackeie servidores, enfrente jogadores reais em PvP, crie sua gangue e suba no Ranking Global.</p>
 
-        <div class="cta-group">
-            <a id="link-apk" href="https://github.com/MrSevenGit/ghost-game/releases/latest/download/GHOST-Network.apk" target="_blank" class="btn-download">
-                <span>⬇ BAIXAR APK ANDROID (NATIVO)</span>
-            </a>
-            <a href="/" class="btn-web">💻 JOGAR NO PC OU NAVEGADOR</a>
-        </div>
+    <div style="background:linear-gradient(90deg,rgba(255,224,51,0.12),rgba(41,246,255,0.12));border:1px solid var(--gold);border-radius:10px;padding:10px 14px;max-width:440px;margin:0 auto 18px;font-size:12.5px;color:#fff7cc;">
+      🎁 <b>NOVO POR AQUI?</b> Entre agora com <b>Tutorial Guiado Interativo</b> + <b>Bônus Inicial</b> para montar sua estação hacker!
+    </div>
 
-        <div class="stats-bar">
-            <div><div class="stat-num" id="st-online">...</div><div class="stat-lbl">Online Agora</div></div>
-            <div><div class="stat-num" id="st-contas">...</div><div class="stat-lbl">Hackers</div></div>
-            <div><div class="stat-num" id="st-clas">...</div><div class="stat-lbl">Facções / Clãs</div></div>
-        </div>
-    </section>
+    <div class="cta-group">
+      <a id="link-apk" href="https://github.com" target="_blank" class="btn-download">
+        <span>📲 BAIXAR APK ANDROID (OFICIAL)</span>
+      </a>
+      <a href="/" class="btn-web">💻 JOGAR DIRETO NO NAVEGADOR (PC / CELULAR)</a>
+      <button onclick="compartilharJogo()" style="background:rgba(184,107,255,0.12);border:1px solid var(--purple);color:#e5c7ff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;">
+        🔗 CONVIDAR AMIGOS PARA SUA GANGUE
+      </button>
+    </div>
+    <div id="apk-release-info" class="apk-meta">Última build verificada • Atualização automática integrada</div>
 
-    <section class="section">
-        <h2 class="sec-title">Novidades da Versão 6.3</h2>
-        <div class="features">
-            <div class="card">
-                <div class="card-ico">🖥</div>
-                <h3>Estação de Trabalho & Arsenal</h3>
-                <p>Evolua CPU, Memória RAM DDR5, SSD NVMe, GPU Rig, Firewall, VPN e use Vírus Trojan, Overclock 2x e Radar IP.</p>
-            </div>
-            <div class="card">
-                <div class="card-ico">🛡</div>
-                <h3>Facções & Roster Estilo RP</h3>
-                <p>Funde seu clã, gerencie 6 patentes (Chefe, Sub-Chefe, Gerente, Veterano, Membro, Novato), chat interno e guerras DDoS.</p>
-            </div>
-            <div class="card">
-                <div class="card-ico">🏆</div>
-                <h3>Hall da Fama & Ghost Bank</h3>
-                <p>Dispute o Pódio Ouro/Prata/Bronze, proteja seus GC no Cofre Bancário anti-hack e acompanhe seu extrato.</p>
-            </div>
-            <div class="card">
-                <div class="card-ico">💻</div>
-                <h3>Multiplataforma (Android & PC)</h3>
-                <p>App Android nativo com atualização automática e modo Widescreen exclusivo com suporte a teclado físico no PC.</p>
-            </div>
-        </div>
-    </section>
+    <div class="stats-bar">
+      <div><div class="stat-num" id="st-online">...</div><div class="stat-lbl">🟢 Online Agora</div></div>
+      <div><div class="stat-num" id="st-contas">...</div><div class="stat-lbl">👤 Hackers</div></div>
+      <div><div class="stat-num" id="st-clas">...</div><div class="stat-lbl">🏴‍☠️ Gangues</div></div>
+    </div>
 
-    <section id="instalar" class="section">
-        <h2 class="sec-title">Como Instalar no Android ou PC</h2>
-        <div class="install-box">
-            <div class="step"><div class="step-num">1</div><div><b>No Android:</b> Toque em <b>BAIXAR APK ANDROID</b>, abra o arquivo baixado e ative <b>Permitir desta fonte</b> se solicitado.</div></div>
-            <div class="step"><div class="step-num">2</div><div><b>Play Protect:</b> Se aparecer aviso do Google Play Protect, toque em <b>Mais detalhes</b> e depois em <b>Instalar assim mesmo</b>.</div></div>
-            <div class="step" style="margin-bottom:0"><div class="step-num">3</div><div><b>No PC (Windows/Mac):</b> Toque em <b>JOGAR NO PC OU NAVEGADOR</b> e clique no ícone <b>Instalar App</b> na barra de endereços do Chrome/Edge.</div></div>
-        </div>
-    </section>
+    <div class="term-preview">
+      <div class="term-top"><span>root@ghost-net:~# radar --live</span><span style="color:var(--green);">● CONECTADO</span></div>
+      <div class="term-body" id="live-feed-box">
+        <div style="color:var(--cyan);">[RADAR] 4 servidores corporativos vulneráveis detectados...</div>
+        <div style="color:var(--gold);">[PVP] Duelo de invasão ativo • Firewall vs Exploit 3-em-1!</div>
+        <div style="color:var(--green);">[GANGUES] Disputa de território e cofre compartilhado em andamento.</div>
+        <div style="color:#a7c7d9;">> Digite <b style="color:#fff;">scan</b> ou toque em <b style="color:var(--green);">⚡ INVADIR</b> para começar...</div>
+      </div>
+    </div>
+  </section>
 
-    <footer>GHOST NETWORK © 2026 • Todos os direitos reservados.</footer>
+  <section class="section">
+    <h2 class="sec-title">Por que jogar GHOST NETWORK?</h2>
+    <div class="features">
+      <div class="card">
+        <div class="card-ico">🎯</div>
+        <h3>Radar Visual & PvP Real</h3>
+        <p>Escaneie servidores e jogadores online em tempo real. Enfrente minigames de invasão e contra-ataque de defesa antes do tempo zerar!</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">🧭</div>
+        <h3>Tutorial Guiado Interativo</h3>
+        <p>Comece do zero sem complicação: o sistema aponta na tela cada passo para varrer a rede, invadir seu primeiro alvo e proteger seu lucro.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">🏴‍☠️</div>
+        <h3>Gangues, Chat & Guerras</h3>
+        <p>Funde sua organização, promova membros (Chefe, Subchefe, Encarregado, Veterano), converse no chat privado e inicie Guerras DDoS!</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">🏦</div>
+        <h3>Ghost Bank, PIN & Cripto</h3>
+        <p>Proteja seus GhostCoins contra invasores com senha PIN no Cofre Bancário e opere na Bolsa Cripto para multiplicar seus ganhos.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">⚡</div>
+        <h3>Hardware & Botnet Passiva</h3>
+        <p>Evolua CPU, Memória RAM, SSD NVMe, GPU Rig, Firewall e compre Mineradores Botnet para gerar renda automática.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">📱</div>
+        <h3>Android Nativo & Web/PC</h3>
+        <p>Jogue no celular via APK nativo ou no PC pelo navegador com a mesma conta sincronizada na nuvem 24 horas por dia.</p>
+      </div>
+    </div>
+  </section>
 
-    <script>
-        fetch("/api/stats").then(r => r.json()).then(d => {
-            document.getElementById("st-online").textContent = d.online;
-            document.getElementById("st-contas").textContent = d.contas;
-            document.getElementById("st-clas").textContent = d.clas;
-        }).catch(() => {});
-    </script>
+  <section id="instalar" class="section">
+    <h2 class="sec-title">Como Instalar no Android ou PC</h2>
+    <div class="install-box">
+      <div class="step"><div class="step-num">1</div><div><b>No Android:</b> Toque em <b>BAIXAR APK ANDROID</b> acima, abra o arquivo baixado e toque em <b>Permitir desta fonte</b> se solicitado.</div></div>
+      <div class="step"><div class="step-num">2</div><div><b>Google Play Protect:</b> Se aparecer aviso de app fora da loja, toque em <b>Mais detalhes</b> e depois em <b>Instalar assim mesmo</b>.</div></div>
+      <div class="step" style="margin-bottom:0;"><div class="step-num">3</div><div><b>No PC ou iPhone:</b> Toque em <b>JOGAR DIRETO NO NAVEGADOR</b> — funciona instantaneamente sem precisar baixar nada!</div></div>
+    </div>
+  </section>
+
+  <footer>GHOST NETWORK © 2026 • Todos os direitos reservados.</footer>
+
+  <script>
+    fetch("/api/stats").then(r => r.json()).then(d => {
+      document.getElementById("st-online").textContent = d.online;
+      document.getElementById("st-contas").textContent = d.contas;
+      document.getElementById("st-clas").textContent = d.clas;
+    }).catch(() => {});
+
+    fetch("https://github.com")
+      .then(r => r.json())
+      .then(rel => {
+        if (rel && rel.tag_name) {
+          const dt = rel.published_at ? new Date(rel.published_at).toLocaleDateString("pt-BR") : "";
+          document.getElementById("apk-release-info").textContent = "Release " + rel.tag_name + (dt ? " • Atualizado em " + dt : "") + " • Pronto para baixar";
+        }
+      }).catch(() => {});
+
+    function compartilharJogo() {
+      const url = window.location.origin + "/baixar.html";
+      const txt = "🔥 Vem jogar GHOST NETWORK comigo! Simulador hacker multiplayer para Android e PC. Baixe ou jogue agora:";
+      if (navigator.share) {
+        navigator.share({ title: "GHOST NETWORK", text: txt, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt + " " + url);
+        alert("✅ Link de convite copiado! Cole no WhatsApp ou Discord para chamar seus amigos.");
+      }
+    }
+  </script>
 </body>
 </html>
