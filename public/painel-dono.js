@@ -1,7 +1,7 @@
 (function() {
   const wrap = document.createElement("div");
   wrap.innerHTML = `
-    <button id="btn-floating-dono" onclick="abrirPainelDono('acoes')" style="display:none;position:fixed;bottom:76px;right:12px;z-index:9300;background:linear-gradient(135deg,#2b1d04,#140e02);border:1px solid #ffe033;color:#ffe033;border-radius:99px;padding:8px 13px;font-size:11px;font-weight:900;box-shadow:0 0 16px rgba(255,224,51,0.4);cursor:pointer;">
+    <button id="btn-floating-dono" onclick="abrirPainelDono('acoes')" style="display:none;position:fixed;top:54px;right:10px;z-index:9300;background:linear-gradient(135deg,#2b1d04,#140e02);border:1px solid #ffe033;color:#ffe033;border-radius:99px;padding:8px 13px;font-size:11px;font-weight:900;box-shadow:0 0 16px rgba(255,224,51,0.4);cursor:pointer;">
       👑 DONO
     </button>
 
@@ -93,12 +93,14 @@
     }
   };
 
-  setInterval(() => {
+  function checarVisibilidadeDono() {
     const btn = document.getElementById("btn-floating-dono");
-    const p = window.playerAtual;
-    if (btn && p) {
-      const ehDono = (p.nome && p.nome.toLowerCase() === "dom") || p.id === 1;
-      btn.style.display = ehDono ? "block" : "none";
-    }
-  }, 800);
+    if (!btn) return;
+    const p = (typeof playerAtual !== "undefined" && playerAtual) ? playerAtual : null;
+    const saved = (localStorage.getItem("ghost_user") || "").toLowerCase();
+    const ehDono = (p && ((p.nome && p.nome.toLowerCase() === "dom") || p.id === 1)) || saved === "dom";
+    btn.style.display = ehDono ? "block" : "none";
+  }
+  setInterval(checarVisibilidadeDono, 500);
+  checarVisibilidadeDono();
 })();
