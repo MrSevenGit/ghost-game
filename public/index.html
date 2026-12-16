@@ -494,6 +494,22 @@ body.crt-on::after { opacity: 0.22 !important; }
 .tut-mini-btn { background: #132636; border: 1px solid #38f2ff; color: #fff; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
 .tut-mini-btn.ok { background: #0d4a26; border-color: #2dff75; color: #2dff75; }
 .tut-mini-btn.skip { background: #2b1219; border-color: #ff4766; color: #ff9eb0; }
+
+/* === PAINEL DE CLÃ / FACÇÃO (ESTILO ONESTATE RP x GHOST NETWORK) === */
+.os-wrap { display: flex; gap: 8px; min-height: 310px; }
+.os-side { width: 74px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; background: #070d12; border: 1px solid rgba(56,242,255,0.25); border-radius: 8px; padding: 6px 4px; }
+.os-tab { background: transparent; border: 1px solid transparent; color: #8fb899; padding: 8px 2px; border-radius: 6px; font-size: 9.5px; font-weight: 800; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.os-tab .ico { font-size: 15px; }
+.os-tab.active { background: #0f2430; border-color: #38f2ff; color: #ffffff; }
+.os-main { flex: 1; overflow-x: auto; background: #070d12; border: 1px solid rgba(45,255,117,0.25); border-radius: 8px; padding: 8px; }
+.os-top-stats { display: flex; justify-content: space-between; align-items: center; background: #0c1720; border: 1px solid rgba(255,216,59,0.3); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; font-size: 11px; }
+.os-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.os-table th { color: #7fa693; font-size: 9.5px; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.12); text-align: left; }
+.os-table td { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #e8fff0; }
+.os-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+.os-dot.on { background: #2dff75; }
+.os-dot.off { background: #55666e; }
+.os-badge { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #10202b; border: 1px solid rgba(255,255,255,0.15); }
 </style>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/icon.png">
@@ -520,7 +536,7 @@ body.crt-on::after { opacity: 0.22 !important; }
                     <span id="badge-notif" style="display:none;position:absolute;top:-4px;right:2px;background:#ff3b5c;color:#fff;font-size:9px;padding:1px 4px;border-radius:8px;font-weight:800;">0</span>
                 </button>
                 <button class="btn-nav" onclick="abrirClan()" style="color:var(--neon-gold);border-color:rgba(255,224,51,0.45)">
-                    <span class="ico">🛡</span><span class="lbl">CLÃ</span>
+                    <span class="ico">🏴</span><span class="lbl">CLÃ</span>
                 </button>
                 <button class="btn-nav" onclick="abrirOps()">
                     <span class="ico">☰</span><span class="lbl">AÇÕES</span>
@@ -1287,6 +1303,13 @@ function abrirOps() {
     }
     mo.style.display = "block";
 }
+
+(function() {
+    const isApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Android.*wv/i.test(navigator.userAgent);
+    const btnVkb = document.getElementById("btn-vkb");
+    if (btnVkb && isApk) btnVkb.style.display = "none";
+})();
+
 function toggleVkb() {
     vibrar(12);
     const tk = document.getElementById("teclado");
@@ -1297,8 +1320,74 @@ function toggleVkb() {
     if (btn) btn.textContent = oculto ? "Teclado Tela (PC): ON" : "Teclado Tela (PC): OFF";
 }
 
-function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
-        function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
+var clanAbaAtual = "membros", ultimoDadosClan = null;
+function abrirClan(aba = "membros") {
+    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
+    vibrar(15); fecharModais();
+    clanAbaAtual = aba;
+    const mcModal = document.getElementById("modal-clan");
+    const mc = document.getElementById("menu-clan-dinamico");
+    if (!mcModal || !mc) return;
+    mcModal.style.display = "block";
+    mc.innerHTML = `<div style="text-align:center;padding:30px;color:#38f2ff;font-weight:800;">🏴 Carregando Organização...</div>`;
+    socket.emit("comando", "clan_painel");
+}
+function mudarAbaClan(aba) {
+    vibrar(8); clanAbaAtual = aba;
+    if (ultimoDadosClan) renderPainelOneState(ultimoDadosClan);
+}
+socket.on("dados_clan_painel", (dados) => { ultimoDadosClan = dados; renderPainelOneState(dados); });
+
+function renderPainelOneState(dados) {
+    const mc = document.getElementById("menu-clan-dinamico");
+    if (!mc) return;
+    if (dados.semClan) {
+        const lista = dados.listaClans || [];
+        const rows = lista.length
+            ? lista.map(c => `<tr><td><b style="color:#ffe033;">[${c.tag}]</b> ${c.nome}</td><td>Nv.${c.nivel}</td><td>${c.qtdMembros}</td><td style="text-align:right;"><button class="btn-buy" onclick="rapido('entrar_clan ${c.tag}'); setTimeout(()=>socket.emit('comando','clan_painel'),350);">ENTRAR</button></td></tr>`).join("")
+            : `<tr><td colspan="4" style="text-align:center;padding:14px;color:#888;">Nenhuma organização fundada ainda. Seja o primeiro!</td></tr>`;
+        mc.innerHTML = `
+            <div class="bank-card" style="margin-bottom:10px;">
+                <div style="font-size:13px;font-weight:800;color:#ffe033;margin-bottom:6px;">🏴 FUNDAR NOVA ORGANIZAÇÃO (50.000 GC)</div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input id="inp-clan-tag" maxlength="4" placeholder="TAG (4)" style="width:32%;background:#060c10;border:1px solid #ffe033;color:#fff;padding:9px;border-radius:6px;font-weight:800;text-transform:uppercase;">
+                    <input id="inp-clan-nome" maxlength="20" placeholder="Nome do Clã" style="flex:1;background:#060c10;border:1px solid #ffe033;color:#fff;padding:9px;border-radius:6px;font-weight:700;">
+                </div>
+                <button class="btn-cmd" style="width:100%;background:#2b2104;border-color:#ffe033;color:#ffe033;" onclick="const t=document.getElementById('inp-clan-tag').value.trim(); const n=document.getElementById('inp-clan-nome').value.trim(); if(!t||!n) return cyberAlert('⚠️ AVISO','Preencha TAG e Nome!','#ff3b5c'); rapido('criar_clan '+t+' '+n); setTimeout(()=>socket.emit('comando','clan_painel'),400);">⚡ FUNDAR CLÃ AGORA (50.000 GC)</button>
+            </div>
+            <div class="os-main">
+                <div style="font-size:12px;font-weight:800;color:#38f2ff;margin-bottom:6px;">🌐 ORGANIZAÇÕES ATIVAS (ENTRE COM 1 TOQUE)</div>
+                <table class="os-table"><thead><tr><th>CLÃ</th><th>NÍVEL</th><th>MEMBROS</th><th style="text-align:right;">AÇÃO</th></tr></thead><tbody>${rows}</tbody></table>
+            </div>`;
+        return;
+    }
+    const c = dados.clan, isChefe = c.lider === dados.meuNick;
+    let conteudoAba = "";
+    if (clanAbaAtual === "membros") {
+        const linhas = c.membros.map((m, i) => {
+            const icoCargo = m.cargo === "Chefe" ? "👑" : m.cargo === "Subchefe" ? "⚡" : m.cargo === "Encarregado" ? "🛡️" : "💻";
+            const btnGestao = (isChefe && m.nome !== dados.meuNick) ? `<button class="btn-buy" style="padding:3px 7px;" onclick="gerenciarMembroClan('${m.nome}')">⋮</button>` : `<span style="color:#556;">—</span>`;
+            return `<tr><td style="color:#888;font-weight:800;">${i+1}</td><td><span class="os-dot ${m.online?'on':'off'}"></span><b>${m.nome}</b></td><td>${m.nivel}</td><td><span class="os-badge">${icoCargo} ${m.cargo}</span></td><td style="color:#ffe033;font-weight:800;">${m.honra}</td><td style="font-size:10px;color:${m.online?'#2dff75':'#888'};">${m.atividade}</td><td style="text-align:right;">${btnGestao}</td></tr>`;
+        }).join("");
+        conteudoAba = `<div style="font-size:11px;font-weight:800;color:#38f2ff;margin-bottom:6px;">👥 MEMBROS (${c.membros.length}/45)</div><table class="os-table"><thead><tr><th>#</th><th>MEMBRO</th><th>NV</th><th>PATENTE</th><th>HONRA</th><th>STATUS</th><th>⋮</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    } else if (clanAbaAtual === "placar") {
+        const rankRows = (dados.listaClans || []).map((rc, idx) => `<tr><td style="font-weight:800;color:${idx===0?'#ffe033':'#888'};">#${idx+1}</td><td><b style="color:#38f2ff;">[${rc.tag}]</b> ${rc.nome}</td><td>Nv.${rc.nivel}</td><td style="color:#2dff75;font-weight:800;">${rc.cofre} GC</td><td>${rc.qtdMembros}</td></tr>`).join("");
+        conteudoAba = `<div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">🏆 PLACAR GLOBAL</div><table class="os-table"><thead><tr><th>POS</th><th>CLÃ</th><th>NV</th><th>COFRE</th><th>MEMBROS</th></tr></thead><tbody>${rankRows}</tbody></table>`;
+    } else if (clanAbaAtual === "cofre") {
+        const custoUp = c.nivel * 5000;
+        conteudoAba = `<div style="font-size:12px;font-weight:800;color:#2dff75;margin-bottom:8px;">💰 COFRE & EVOLUÇÃO</div><div style="font-size:11px;color:#b8d8c4;margin-bottom:10px;">Cofre: <b style="color:#ffe033;">${c.cofre} GC</b> • Bônus: <b style="color:#2dff75;">+${c.nivel*10}%</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 1000'); setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 1.000 GC</button><button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 5000'); setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 5.000 GC</button><button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('doar_clan 15000'); setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 15.000 GC</button><button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;" onclick="rapido('upar_clan'); setTimeout(()=>socket.emit('comando','clan_painel'),350);">⬆️ Upar (${custoUp} GC)</button></div>`;
+    } else {
+        conteudoAba = `<div style="font-size:12px;font-weight:800;color:#ffe033;margin-bottom:6px;">ℹ️ INFORMAÇÕES & RÁDIO</div><div style="background:#0c1720;padding:8px;border-radius:6px;font-size:11px;color:#b8d8c4;margin-bottom:8px;"><b>Clã:</b> [${c.tag}] ${c.nome} • <b>Chefe:</b> 👑 ${c.lider}<br><b>Mural:</b> ${c.mural}</div><div style="display:flex;gap:6px;margin-bottom:10px;"><input id="inp-cc-msg" placeholder="Mensagem no chat do clã..." style="flex:1;background:#060c10;border:1px solid #2dff75;color:#fff;padding:8px;border-radius:6px;font-size:12px;"><button class="btn-cmd" style="padding:8px 12px;border-color:#2dff75;color:#2dff75;" onclick="const m=document.getElementById('inp-cc-msg').value.trim(); if(m){ rapido('cc '+m); document.getElementById('inp-cc-msg').value=''; }">ENVIAR</button></div><button class="btn-cmd" style="width:100%;border-color:#ff4766;color:#ff4766;" onclick="rapido('sair_clan'); fecharModais();">🚪 ABANDONAR CLÃ</button>`;
+    }
+    mc.innerHTML = `<div class="os-top-stats"><div><b style="color:#ffe033;">[${c.tag}] ${c.nome}</b> • <span style="color:#38f2ff;">Nv.${c.nivel}</span></div><div>💰 <b style="color:#2dff75;">${c.cofre} GC</b> | 👥 <b>${c.membros.length}/45</b></div></div><div class="os-wrap"><div class="os-side"><button class="os-tab ${clanAbaAtual==='info'?'active':''}" onclick="mudarAbaClan('info')"><span class="ico">ℹ️</span>INFO</button><button class="os-tab ${clanAbaAtual==='membros'?'active':''}" onclick="mudarAbaClan('membros')"><span class="ico">👥</span>MEMBROS</button><button class="os-tab ${clanAbaAtual==='placar'?'active':''}" onclick="mudarAbaClan('placar')"><span class="ico">🏆</span>PLACAR</button><button class="os-tab ${clanAbaAtual==='cofre'?'active':''}" onclick="mudarAbaClan('cofre')"><span class="ico">💰</span>COFRE</button></div><div class="os-main">${conteudoAba}</div></div>`;
+}
+
+function gerenciarMembroClan(nickM) {
+    const mc = document.getElementById("menu-clan-dinamico");
+    if (!mc) return;
+    mc.innerHTML = `<div class="bank-card" style="text-align:center;"><div style="font-size:13px;font-weight:800;color:#ffe033;margin-bottom:10px;">⚙️ GERENCIAR: ${nickM}</div><div style="display:grid;gap:6px;"><button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('clan_cargo ${nickM} subchefe'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">⚡ Promover a Subchefe</button><button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;" onclick="rapido('clan_cargo ${nickM} encarregado'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">🛡️ Definir como Encarregado</button><button class="btn-cmd" onclick="rapido('clan_cargo ${nickM} soldado'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">💻 Rebaixar para Soldado</button><button class="btn-cmd" style="border-color:#ff4766;color:#ff4766;" onclick="rapido('clan_cargo ${nickM} expulsar'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">🚫 Expulsar do Clã</button><button class="btn-cmd" onclick="renderPainelOneState(ultimoDadosClan)">← Voltar</button></div></div>`;
+}
+function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
         
 
 

@@ -775,6 +775,70 @@ io.on('connection', (socket) => {
             socket.emit('msg', 'scan | hack [IP] | minerar | contrato | limpar | proxy | loja | comprar [cpu/firewall/vpn] | top | pix [nick] [GC]');
             socket.emit('msg', 'chat [msg] | dados | vender [ID] [GC] | mercado | comprar_dados [ID]');
             socket.emit('msg', `clan | criar_clan [TAG] [Nome] (${CUSTO_CRIAR_CLAN} GC) | entrar_clan [TAG] | doar_clan [GC] | upar_clan | cc [msg]`);
+        } else if (acao === 'clan_painel') {
+            const listaClans = Object.values(clans).map(c => ({
+                tag: c.tag,
+                nome: c.nome,
+                nivel: c.nivel || 1,
+                cofre: c.cofre || 0,
+                lider: c.lider,
+                qtdMembros: (c.membros || []).length
+            })).sort((a, b) => (b.nivel - a.nivel) || (b.cofre - a.cofre));
+
+            if (!p.clan || !clans[p.clan]) {
+                return socket.emit('dados_clan_painel', { semClan: true, listaClans, custoCriar: CUSTO_CRIAR_CLAN });
+            }
+            const c = clans[p.clan];
+            const membrosDetalhe = (c.membros || []).map(nickM => {
+                const u = bancoDados[nickM] || { nome: nickM, nivel: 1, xp: 0 };
+                const isOnline = Object.values(online).includes(nickM);
+                let cargo = "Soldado";
+                if (c.lider === nickM) cargo = "Chefe";
+                else if ((c.subchefes || []).includes(nickM)) cargo = "Subchefe";
+                else if ((c.gerentes || []).includes(nickM)) cargo = "Encarregado";
+                return {
+                    nome: nickM,
+                    online: isOnline,
+                    nivel: u.nivel || 1,
+                    cargo,
+                    honra: (c.honra && c.honra[nickM]) ? c.honra[nickM] : (u.xp || 0),
+                    atividade: isOnline ? "Online agora" : "Offline"
+                };
+            });
+            return socket.emit('dados_clan_painel', {
+                semClan: false,
+                meuNick: p.nome,
+                clan: {
+                    tag: c.tag,
+                    nome: c.nome,
+                    nivel: c.nivel || 1,
+                    cofre: c.cofre || 0,
+                    lider: c.lider,
+                    mural: c.mural || "Bem-vindo à organização!",
+                    membros: membrosDetalhe
+                },
+                listaClans
+            });
+        } else if (acao === 'clan_cargo') {
+            if (!p.clan || !clans[p.clan]) return;
+            const c = clans[p.clan];
+            if (c.lider !== p.nome) return socket.emit('msg', { texto: 'Apenas o Chefe do Clã pode alterar patentes!', cor: '#ff3b5c' });
+            const alvoM = partes[1];
+            const novoCargo = partes[2];
+            if (!alvoM || alvoM === p.nome || !(c.membros || []).includes(alvoM)) return;
+            c.subchefes = (c.subchefes || []).filter(x => x !== alvoM);
+            c.gerentes = (c.gerentes || []).filter(x => x !== alvoM);
+            if (novoCargo === "subchefe") c.subchefes.push(alvoM);
+            else if (novoCargo === "encarregado") c.gerentes.push(alvoM);
+            else if (novoCargo === "expulsar") {
+                c.membros = c.membros.filter(x => x !== alvoM);
+                if (bancoDados[alvoM]) bancoDados[alvoM].clan = null;
+                salvarBanco();
+                socket.emit('msg', { texto: `[CLÃ] ${alvoM} foi removido da organização.`, cor: '#ff3b5c' });
+                return;
+            }
+            salvarBanco();
+            socket.emit('msg', { texto: `[CLÃ] Patente de ${alvoM} atualizada para ${novoCargo.toUpperCase()}!`, cor: '#1aff5c' });
         } else if (acao === 'criar_clan') {
             if (p.clan) return socket.emit('msg', { texto: 'Você já pertence a um clã.', cor: '#ff3b5c' });
             const tag = (partes[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
