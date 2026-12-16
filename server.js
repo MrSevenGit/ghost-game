@@ -439,10 +439,10 @@ setInterval(() => {
         if (!p || !(p.botnet > 0) || !Array.isArray(p.botsMinerando) || p.botsMinerando.length === 0) return;
         const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
         const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
-        const ganhoCiclo = p.botsMinerando.reduce((acc, b) => acc + Math.floor((18 + (b.def || 1) * 14) * (1 + (p.botnet - 1) * 0.25) * multOc * multVip), 0);
+        const ganhoCiclo = p.botsMinerando.reduce((acc, b) => acc + Math.floor((10 + (b.def || 1) * 8) * (1 + (p.botnet - 1) * 0.2) * multOc * multVip), 0);
         p.cofreBotnet = (p.cofreBotnet || 0) + ganhoCiclo;
     });
-}, 30000);
+}, 45000);
 
 const botsCache = {};
 function gerarBotsInfinitos(cpuNivel = 1) {
@@ -457,7 +457,7 @@ function gerarBotsInfinitos(cpuNivel = 1) {
     const tipo = tipos[Math.floor(Math.random() * tipos.length)];
     const tag = Math.floor(100 + Math.random() * 899);
     const ip = `${Math.floor(11 + Math.random() * 210)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(2 + Math.random() * 250)}`;
-    const recompensa = Math.floor((90 + Math.random() * 60) * Math.pow(def, 1.45));
+    const recompensa = Math.floor((45 + Math.random() * 35) * Math.pow(def, 1.32));
     const xp = Math.floor(20 + def * 38 + Math.random() * 25);
     const dadoBase = dados[Math.floor(Math.random() * dados.length)];
     const bot = { ip, nome: `${org}_${tipo}_${tag}`, def, recompensa, xp, dado: `${dadoBase}_${tag}.dat` };
@@ -1111,8 +1111,8 @@ io.on('connection', (socket) => {
                 vpn: (p.vpn + 1) * 280,
                 rig: ((p.rig || 0) + 1) * 450,
                 bruteforce: ((p.bruteforce || 0) + 1) * 600,
-                botnet: ((p.botnet || 0) + 1) * 300,
-                cleaner: ((p.cleaner || 0) + 1) * 350,
+                botnet: ((p.botnet || 0) + 1) * 450,
+                cleaner: ((p.cleaner || 0) + 1) * 450,
                 decrypt: ((p.decrypt || 0) + 1) * 550,
                 ssd: ((p.ssd || 0) + 1) * 420,
                 monitor: ((p.monitor || 0) + 1) * 380,
@@ -1201,7 +1201,7 @@ io.on('connection', (socket) => {
                 delete ocupados[socket.id];
                 const multOc = (p.overclockAte && p.overclockAte > Date.now()) ? 2 : 1;
                 const multVip = (p.vipAte && p.vipAte > Date.now()) ? 1.25 : 1;
-                const acumulado = p.cofreBotnet || 0; p.cofreBotnet = 0; const ganhoBots = p.botsMinerando.reduce((a, b) => a + (25 + (b.def || 1) * 18), 0); const ganho = acumulado + Math.floor((ganhoBots + ((p.rig || 0) * 35)) * (1 + (p.botnet - 1) * 0.25) * getBonusClan(p) * multOc * multVip);
+                const acumulado = p.cofreBotnet || 0; p.cofreBotnet = 0; const ganhoBots = p.botsMinerando.reduce((a, b) => a + (14 + (b.def || 1) * 10), 0); const ganho = acumulado + Math.floor((ganhoBots + ((p.rig || 0) * 35)) * (1 + (p.botnet - 1) * 0.25) * getBonusClan(p) * multOc * multVip);
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, tMin);

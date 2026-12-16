@@ -475,6 +475,25 @@ body.crt-on::after { opacity: 0.22 !important; }
   .btn-cmd { font-size: 13px !important; padding: 11px 8px !important; }
   #input-line { font-size: 15.5px !important; padding: 10px 14px !important; }
 }
+
+/* === MODO LEVE SEM POLUICAO + TUTORIAL INTERATIVO === */
+* { text-shadow: none !important; }
+#hud, .modal-box, .shop-item, .vip-banner, .bank-card { box-shadow: none !important; }
+#tut-widget {
+  display: none;
+  background: #0b1620;
+  border: 1px solid #38f2ff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  font-size: 12px;
+  color: #e6fbff;
+}
+#tut-widget-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #38f2ff; margin-bottom: 4px; }
+#tut-widget-btns { display: flex; gap: 6px; margin-top: 6px; }
+.tut-mini-btn { background: #132636; border: 1px solid #38f2ff; color: #fff; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+.tut-mini-btn.ok { background: #0d4a26; border-color: #2dff75; color: #2dff75; }
+.tut-mini-btn.skip { background: #2b1219; border-color: #ff4766; color: #ff9eb0; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/icon.png">
@@ -515,7 +534,8 @@ body.crt-on::after { opacity: 0.22 !important; }
             </div>
         </div>
 
-        <div id="log"><div class="log-banner">=== GHOST NETWORK v8.1 [HD TERMINAL] ===</div></div>
+        <div id="tut-widget"><div id="tut-widget-head"><span id="tut-titulo">🎓 TUTORIAL HACKER</span><button class="tut-mini-btn skip" onclick="pularTutorial()">Pular ✕</button></div><div id="tut-texto"></div><div id="tut-widget-btns"></div></div>
+<div id="log"><div class="log-banner">=== GHOST NETWORK v8.1 [HD TERMINAL] ===</div></div>
 
         <div id="prog-box">
             <div class="prog-header"><span id="prog-txt">...</span><span id="prog-pct">0%</span></div>
@@ -1045,7 +1065,7 @@ function abrirLoja(aba) {
         ],
         sw: [
             { id: "bruteforce", nome: `BruteForce.exe (Nv.${p.bruteforce || 0})`, desc: "Software de ataque: +1 de força total em invasões.", preco: ((p.bruteforce || 0) + 1) * 600 },
-            { id: "cleaner", nome: `LogCleaner Pro (Nv.${p.cleaner || 0})`, desc: "Aumenta em +15% a limpeza de rastro ao usar LIMPAR.", preco: ((p.cleaner || 0) + 1) * 350 },
+            { id: "cleaner", nome: `LogCleaner Pro (Nv.${p.cleaner || 0})`, desc: "Aumenta em +15% a limpeza de rastro ao usar LIMPAR.", preco: ((p.cleaner || 0) + 1) * 450 },
             { id: "decrypt", nome: `CryptoDecryptor (Nv.${p.decrypt || 0})`, desc: "Aumenta em +25% o lucro ao comprar dados no Mercado.", preco: ((p.decrypt || 0) + 1) * 550 }
         ],
         ut: [
@@ -1059,39 +1079,121 @@ function abrirLoja(aba) {
     lc.innerHTML = `<div style="font-size:12px;color:#ffe033;margin-bottom:8px;font-weight:bold;">Seu Saldo: ${p.dinheiro} GC</div>` +
         itens[aba].map(it => `<div class="shop-item"><div class="shop-info"><div class="shop-name">${it.nome}</div><div class="shop-desc">${it.desc}</div></div><button class="btn-buy" onclick="rapido('comprar ${it.id}'); setTimeout(() => abrirLoja('${aba}'), 250);">${it.preco} GC</button></div>`).join("");
 }
-function abrirGuia(aba) {
+function abrirGuia(aba = "inicio") {
     vibrar(15); fecharModais();
     const mg = document.getElementById("modal-guia"), gc = document.getElementById("guia-conteudo");
     if (!mg || !gc) return;
     mg.style.display = "block";
-    ["inicio", "pvp", "dark", "clan"].forEach(t => { const el = document.getElementById("tab-" + t); if (el) el.classList.toggle("active", t === aba); });
+    ["inicio", "pvp", "dark", "clan"].forEach(t => {
+        const el = document.getElementById("tab-" + t);
+        if (el) el.classList.toggle("active", t === aba);
+    });
     const dados = {
         inicio: [
-            { q: "Como ganho Ghost Coins (GC) e subo de nível?", a: "Toque em MINERAR para ganhar GC com segurança, ou toque em SCAN e clique direto no IP azul de um servidor para invadir e ganhar GC + XP!" },
-            { q: "O que é o RASTRO e como não perder dinheiro?", a: "Invadir aumenta seu RASTRO. Se chegar a 100%, a polícia confisca metade dos GC da sua carteira! Use LIMPAR (-35%) ou compre Proxy Tor na Loja Tech (zera rastro e troca seu IP)." },
-            { q: "Como funcionam os Contratos?", a: "No menu ☰ AÇÕES, toque em Contrato (+GC) para receber um alvo prioritário que paga +80% de bônus em Ghost Coins ao ser invadido." },
-            { q: "Como jogar no PC e salvar minha conta?", a: "Seu progresso salva na nuvem e faz login automático. No PC, use o teclado físico normalmente (Enter, Backspace, Esc, Tab e Setas ↑/↓). Para sair da conta sem resetar, use Sair / Desligar em ⚙ CONFIG." }
+            { q: "1. Por que MINERAR e LIMPAR começam bloqueados?", a: "Para manter a progressão realista, você precisa primeiro invadir alguns alvos via SCAN, juntar 450 GC e comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b> na <b>Loja Tech (aba Software)</b>." },
+            { q: "2. Como funciona a Botnet de Mineração?", a: "Após comprar o <b>Minerador Botnet</b> e hackear um Bot com sucesso, toque no botão verde <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal. Ele minera GC sozinho a cada 45s e você coleta tudo no botão <b>MINERAR / COLETAR</b>." },
+            { q: "3. O que é o RASTRO e como não perder metade do dinheiro?", a: "Cada invasão aumenta seu Rastro. Se chegar a <b>100%</b>, a polícia confisca 50% da sua carteira! Compre o <b>LogCleaner Pro</b> para desbloquear <b>LIMPAR</b> ou use <b>Proxy Tor</b> na Loja." },
+            { q: "4. Como proteger meu dinheiro no Ghost Bank?", a: "No menu <b>AÇÕES -> Ghost Bank</b>, crie seu <b>PIN numérico exclusivo (4 a 6 dígitos)</b> na primeira entrada. Guarde seus GC no Cofre para protegê-los de invasores!" }
         ],
         pvp: [
-            { q: "Estação de Trabalho (🖥 Meu PC) e Periféricos:", a: "Evolua seus 6 componentes: CPU (+ataque e mineração), Firewall (-rastro e defesa), VPN (+defesa PvP), GPU Mining Rig (+35 GC/mineração), SSD NVMe (+10% velocidade nas tarefas) e Memória RAM DDR5 (+15% GC em invasões)." },
-            { q: "Softwares & Exploits da Loja Tech (🛒):", a: "BruteForce.exe (+1 força de ataque), LogCleaner Pro (+15% limpeza de logs), CryptoDecryptor (+25% lucro na revenda de dados) e Escudo Fantasma (bloqueia ataques PvP por 30 minutos)." },
-            { q: "Como invadir outros jogadores (PvP)?", a: "Use SCAN para ver hackers online. Se seu Ataque (CPU + BruteForce) for maior que a Defesa (Firewall + VPN) do alvo e ele não tiver Escudo, você rouba 25% da carteira dele e extrai um Dump de Memória!" }
+            { q: "Como funcionam os Minigames por Nível?", a: "<b>Nv.1-2:</b> Quebra de Nós / Bloqueio de Portas.<br><b>Nv.3-4:</b> Labirinto Hacker 4x4 (guie ⚡ até 💎/🛡️).<br><b>Nv.5-6:</b> Sequência HEX ordenada (#1 → #4).<br><b>Nv.7+:</b> Labirinto Quântico 5x5 com armadilhas ICE ☠️." },
+            { q: "Como atacar outros jogadores ou usar Trojan?", a: "Use <b>SCAN</b> para ver jogadores online e bots. Para usar um <b>Vírus Trojan</b> comprado na Loja Tech (aba Tático), toque em <b>🎯 USAR</b> ao lado do item ou digite <b>trojan NomeDoAlvo</b>." }
         ],
         dark: [
-            { q: "Como funciona o 🏦 GHOST BANK?", a: "Guarde seus Ghost Coins no Cofre Bancário para ficarem 100% protegidos contra ataques PvP! Você também pode transferir GC para qualquer jogador pelo Nick ou #ID e consultar todo o Extrato de transações." },
-            { q: "Como lucrar com Dados Roubados no Mercado Dark?", a: "Vá em Meus Dados no menu ☰, toque no #ID do arquivo extraído e defina um preço em GC. Ao comprar dados de outros hackers em MERCADO, você revende com lucro de +40% (aumentado pelo CryptoDecryptor) + XP!" },
-            { q: "Chat Dark vs Chat Privado (PM):", a: "Chat Dark fala com todos online. Chat Privado (pm Nick Mensagem) envia mensagem secreta que fica salva no sino 🔔 mesmo se o jogador estiver offline!" }
+            { q: "Dúvida: Não recebi meu pacote VIP/GC ainda?", a: "Feche e abra o jogo ou faça login novamente: o sistema sincroniza automaticamente qualquer pagamento aprovado no Mercado Pago direto na sua conta." },
+            { q: "Para que servem os Arquivos Extraídos (.dat)?", a: "Ao invadir bots, você rouba arquivos secretos. Abra o <b>MERCADO</b> para vendê-los por GC extra (evolua o <b>CryptoDecryptor</b> para ganhar mais na revenda)." }
         ],
         clan: [
-            { q: "Para que serve subir o Nível do Clã?", a: "Cada nível do clã garante +10% de bônus permanente de GC em todas as minerações e invasões de TODOS os membros da gangue, além de aumentar a força nas guerras!" },
-            { q: "Para que serve o Cofre do Clã?", a: "Financia: 1) Upar Clã; 2) Ataques DDoS contra gangues rivais (500 GC); 3) Ajuda financeira direta aos membros via Doar p/ Membro. Todo movimento fica salvo no Histórico do Cofre." },
-            { q: "Como funciona a Hierarquia (4 Cargos)?", a: "CHEFE: controle total e saques ilimitados. GERENTE: aprova pedidos, evolui clã, edita mural, inicia guerras e pode movimentar até 5.000 GC/dia do cofre (gerando alerta ao Chefe). MEMBRO: veterano. NOVATO: cargo inicial ao ser aprovado." },
-            { q: "Chat Interno da Gangue:", a: "Dentro do painel 🛡 CLÃ, toque em 💬 Chat do Clã para conversar em tempo real com balões exclusivos por cargo e teclado integrado sem sair da janela." }
+            { q: "Como criar ou entrar em um Clã?", a: "Toque em <b>CLÃ</b> no topo ou <b>MEU CLÃ</b> nos atalhos para criar sua organização ou entrar usando uma TAG existente e ganhar bônus em equipe." }
         ]
     };
-    gc.innerHTML = dados[aba].map(i => `<div class="faq-card"><div class="faq-q">${i.q}</div><div class="faq-a">${i.a}</div></div>`).join("");
+    const lista = dados[aba] || dados.inicio;
+    gc.innerHTML = `
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <button class="btn-cmd" style="flex:1;background:#0d4a26;border-color:#2dff75;color:#2dff75;" onclick="iniciarTutorial(true)">🎓 INICIAR TUTORIAL PASSO A PASSO</button>
+        </div>
+    ` + lista.map(x => `<div class="faq-card"><div class="faq-q">${x.q}</div><div class="faq-a">${x.a}</div></div>`).join("");
 }
-function abrirOps() { vibrar(15); renderMenuCompleto(playerAtual); modalOps.style.display = 'block'; } function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
+
+// === SISTEMA DE TUTORIAL INTERATIVO (FAZER / NAO FAZER / PULAR) ===
+let tutPasso = 0;
+const passosTutorial = [
+    {
+        titulo: "🎓 TUTORIAL (1/4) — VARRER A REDE",
+        texto: "Bem-vindo ao GHOST Network! Primeiro, toque no botão <b>SCAN</b> abaixo para localizar servidores vulneráveis na rede.",
+        acaoTxt: "📡 Executar SCAN agora",
+        acaoFn: () => { rapido("scan"); avancarTutorial(2); }
+    },
+    {
+        titulo: "🎓 TUTORIAL (2/4) — PRIMEIRA INVASÃO",
+        texto: "Ótimo! Veja os alvos no terminal. Toque em qualquer <b>IP azul</b> acima (ou no botão abaixo) para iniciar o minigame de invasão e ganhar seus primeiros GC.",
+        acaoTxt: "➡️ Próximo Passo",
+        acaoFn: () => avancarTutorial(3)
+    },
+    {
+        titulo: "🎓 TUTORIAL (3/4) — FERRAMENTAS NA LOJA",
+        texto: "Os botões <b>MINERAR</b> e <b>LIMPAR</b> começam bloqueados. Junte <b>450 GC</b> invadindo bots e abra <b>AÇÕES → Loja Tech → Software</b> para comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b>.",
+        acaoTxt: "🛒 Abrir Loja Tech (Software)",
+        acaoFn: () => { abrirLoja("sw"); avancarTutorial(4); }
+    },
+    {
+        titulo: "🎓 TUTORIAL (4/4) — BOTNET & RASTRO",
+        texto: "Com o <b>Minerador Botnet</b> comprado, invada um bot e toque em <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal! Ele vai minerar GC sozinho e você coleta no botão <b>MINERAR</b>. Use <b>LIMPAR</b> sempre que o Rastro subir!",
+        acaoTxt: "✅ Concluir Tutorial",
+        acaoFn: () => pularTutorial(true)
+    }
+];
+
+function perguntarTutorialNovoJogador() {
+    const w = document.getElementById("tut-widget");
+    const t = document.getElementById("tut-titulo");
+    const txt = document.getElementById("tut-texto");
+    const btns = document.getElementById("tut-widget-btns");
+    if (!w || !btns) return;
+    w.style.display = "block";
+    t.textContent = "🎓 BEM-VINDO AO GHOST NETWORK";
+    txt.innerHTML = "Deseja fazer o <b>Tutorial Rápido</b> para aprender a hackear, desbloquear ferramentas e montar sua Botnet?";
+    btns.innerHTML = `
+        <button class="tut-mini-btn ok" onclick="iniciarTutorial(true)">✅ Fazer Tutorial</button>
+        <button class="tut-mini-btn skip" onclick="pularTutorial(false)">⏭️ Não fazer / Pular</button>
+    `;
+}
+
+function iniciarTutorial(forcar = false) {
+    fecharModais();
+    tutPasso = 1;
+    localStorage.setItem("ghost_tut_status", "ativo");
+    renderTutorialPasso();
+}
+
+function avancarTutorial(proximo) {
+    tutPasso = proximo;
+    renderTutorialPasso();
+}
+
+function pularTutorial(concluido = false) {
+    tutPasso = 0;
+    localStorage.setItem("ghost_tut_status", concluido ? "concluido" : "pulado");
+    const w = document.getElementById("tut-widget");
+    if (w) w.style.display = "none";
+    if (concluido) cyberAlert("🎓 TUTORIAL CONCLUÍDO", "Você dominou o básico! Você pode refazer o tutorial a qualquer momento na aba <b>? GUIA</b>.", "#2dff75");
+}
+
+function renderTutorialPasso() {
+    const w = document.getElementById("tut-widget");
+    const p = passosTutorial[tutPasso - 1];
+    if (!w || !p) return;
+    w.style.display = "block";
+    document.getElementById("tut-titulo").textContent = p.titulo;
+    document.getElementById("tut-texto").innerHTML = p.texto;
+    const btns = document.getElementById("tut-widget-btns");
+    btns.innerHTML = `
+        <button class="tut-mini-btn ok" id="tut-act-btn">${p.acaoTxt}</button>
+        <button class="tut-mini-btn skip" onclick="pularTutorial(false)">Pular Tutorial</button>
+    `;
+    document.getElementById("tut-act-btn").onclick = p.acaoFn;
+}
+function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
         
 
