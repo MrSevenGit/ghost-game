@@ -977,7 +977,7 @@ function abrirMeuPC(aba = "hw") {
                         <div class="shop-name" style="color:var(--neon-cyan)">📄 #${d.id} • ${d.nome}</div>
                         <div class="shop-desc">Valor base estimado: <b style="color:#ffe033">${d.valor} GC</b></div>
                     </div>
-                    <button class="btn-buy" onclick="setCmd('vender ${d.id} '); fecharModais();">VENDER</button>
+                    <button class="btn-buy" onclick="rapido('vender ${d.id}'); setTimeout(() => abrirMeuPC('dl'), 300);">VENDER AGORA</button>
                 </div>
             `).join("");
         return;
@@ -1061,7 +1061,10 @@ socket.on("bot_hackeado_ok", ({ ip, nome }) => {
     if (!logEl) return;
     const div = document.createElement("div");
     div.className = "log-line";
-    div.innerHTML = `<button class="btn-cmd" style="width:100%;margin:4px 0;background:#1aff5c22;border-color:#1aff5c;color:#1aff5c;font-weight:800;" onclick="this.disabled=true;this.textContent='⏳ IMPLANTANDO...';rapido('implantar_bot ${ip} ${nome}')">⛏️ IMPLANTAR BOT DE MINERAÇÃO EM ${nome}</button>`;
+    const btnSuite = (playerAtual && (playerAtual.autoroot || 0) > 0)
+        ? `<button class="btn-cmd" style="width:100%;margin:4px 0;background:#241136;border-color:#e099ff;color:#e099ff;font-weight:800;" onclick="this.disabled=true;this.textContent='⚡ EXECUTANDO 3 FERRAMENTAS EM SEQUÊNCIA...';rapido('suite_3em1 ${ip} ${nome}')">⚡ RODAR SUITE 3-EM-1 (DADOS + DOWNLOAD PC + BOTNET) EM ${nome}</button>`
+        : "";
+    div.innerHTML = btnSuite + `<button class="btn-cmd" style="width:100%;margin:4px 0;background:#1aff5c22;border-color:#1aff5c;color:#1aff5c;font-weight:800;" onclick="this.disabled=true;this.textContent='⏳ IMPLANTANDO...';rapido('implantar_bot ${ip} ${nome}')">⛏️ IMPLANTAR BOT DE MINERAÇÃO EM ${nome}</button>`;
     logEl.appendChild(div);
     logEl.scrollTop = logEl.scrollHeight;
 });

@@ -119,7 +119,7 @@ function finalizarDueloPvp(dueloId) {
             }
         });
         // Suite Valiosa Auto-Root 3-em-1: alem dos 4 dados, implanta botnet automaticamente e corta rastro pela metade
-        if ((atk.autoroot || 0) > 0) {
+        if (false && (atk.autoroot || 0) > 0) {
             atk.rastreamento = Math.max(0, (atk.rastreamento || 0) - 10);
             if ((atk.botnet || 0) > 0) {
                 if (!Array.isArray(atk.botsMinerando)) atk.botsMinerando = [];
@@ -1164,7 +1164,7 @@ io.on('connection', (socket) => {
                 stealer: ((p.stealer || 0) + 1) * 1500,
                 sniffer: ((p.sniffer || 0) + 1) * 3000,
                 drainer: ((p.drainer || 0) + 1) * 5000,
-                autoroot: ((p.autoroot || 0) + 1) * 35000,
+                autoroot: ((p.autoroot || 0) + 1) * 40000,
                 cleaner: ((p.cleaner || 0) + 1) * 450,
                 decrypt: ((p.decrypt || 0) + 1) * 550,
                 ssd: ((p.ssd || 0) + 1) * 420,
@@ -1235,6 +1235,63 @@ io.on('connection', (socket) => {
             p.dinheiro -= 120; p.rastreamento = 0; p.ip = gerarIp();
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', `[+] Novo IP: ${p.ip} | Rastro: 0%`);
+        } else if (acao === 'suite_3em1') {
+            if (!(p.autoroot > 0)) return socket.emit('msg', { texto: '[BLOQUEADO] Compre a Suite Auto-Root 3-em-1 (40.000 GC) na Loja Tech!', cor: '#ff3b5c' });
+            const ipAlvo = partes[1];
+            const nomeAlvo = partes.slice(2).join(" ") || ipAlvo;
+            if (!ipAlvo) return;
+            const botRef = botsCache[ipAlvo] || { ip: ipAlvo, nome: nomeAlvo, def: 2, recompensa: 300 };
+            if (!Array.isArray(p.inventario)) p.inventario = [];
+            if (p.inventario.some(x => x.vitima === nomeAlvo && x.viaSuite)) {
+                return socket.emit('msg', { texto: `[AVISO] A Suite 3-em-1 já extraiu todos os pacotes de ${nomeAlvo}!`, cor: '#ffe033' });
+            }
+
+            socket.emit('msg', { texto: `⚡ [SUITE 3-EM-1 | ETAPA 1/3] Varrendo e extraindo até 4 dados aleatórios de ${nomeAlvo}...`, cor: '#29f6ff' });
+            setTimeout(() => {
+                const tipos = [
+                    { tag: "LOGIN & SENHA", arq: `Login_Senha_${nomeAlvo}.txt`, mult: 0.7 },
+                    { tag: "DADOS PESSOAIS", arq: `Dados_Pessoais_CPF_${nomeAlvo}.csv`, mult: 0.8 },
+                    { tag: "DADOS BANCÁRIOS", arq: `Dados_Bancarios_PIX_${nomeAlvo}.bnk`, mult: 1.05 },
+                    { tag: "CARTEIRA CRIPTO", arq: `Wallet_gBTC_${nomeAlvo}.wlt`, mult: 1.2 },
+                    { tag: "TOKEN 2FA", arq: `Token_Sessao2FA_${nomeAlvo}.tok`, mult: 0.85 },
+                    { tag: "CHAVE PRIVADA", arq: `Chave_Privada_SSH_${nomeAlvo}.pem`, mult: 0.95 }
+                ];
+                for (let i = tipos.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [tipos[i], tipos[j]] = [tipos[j], tipos[i]];
+                }
+                const escolhidos = tipos.slice(0, 4);
+                escolhidos.forEach(t => {
+                    if (t.tag === "CARTEIRA CRIPTO") {
+                        const btc = Number(((0.03 + Math.random() * 0.06) * (botRef.def || 1)).toFixed(4));
+                        p.gbtc = Number(((p.gbtc || 0) + btc).toFixed(4));
+                        if (!Array.isArray(p.carteirasCripto)) p.carteirasCripto = [];
+                        p.carteirasCripto.unshift({ alvo: nomeAlvo, qtd: btc, hora: new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) });
+                    }
+                    p.inventario.push({
+                        id: nextDadoId++,
+                        nome: `[${t.tag}] ${t.arq}`,
+                        vitima: nomeAlvo,
+                        valor: Math.max(90, Math.floor((botRef.recompensa || 250) * t.mult)),
+                        viaSuite: true
+                    });
+                });
+                socket.emit('msg', { texto: `📥 [SUITE 3-EM-1 | ETAPA 2/3] Download concluído! 4 pacotes salvos na pasta Downloads do Meu PC.`, cor: '#ff55ff' });
+            }, 900);
+
+            setTimeout(() => {
+                p.rastreamento = Math.max(0, (p.rastreamento || 0) - 15);
+                let msgBot = "Limpeza de rastros concluída (-15%).";
+                if ((p.botnet || 0) > 0) {
+                    if (!Array.isArray(p.botsMinerando)) p.botsMinerando = [];
+                    if (!p.botsMinerando.some(b => b.ip === ipAlvo) && p.botsMinerando.length < p.botnet * 3) {
+                        p.botsMinerando.push({ ip: ipAlvo, nome: nomeAlvo, def: botRef.def || 1, criadoEm: Date.now() });
+                        msgBot = `Minerador Botnet implantado (${p.botsMinerando.length}/${p.botnet * 3}) + rastro limpo!`;
+                    }
+                }
+                salvarBanco(); atualizarHud(socket);
+                socket.emit('msg', { texto: `✅ [SUITE 3-EM-1 | ETAPA 3/3] Concluído! ${msgBot}`, cor: '#1aff5c' });
+            }, 1800);
         } else if (acao === 'implantar_bot') {
             if (!(p.botnet > 0)) return socket.emit('msg', { texto: '[BLOQUEADO] Compre o Minerador Botnet na Loja Tech primeiro!', cor: '#ff3b5c' });
             const ipVitima = partes[1];
