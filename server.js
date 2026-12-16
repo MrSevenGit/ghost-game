@@ -770,7 +770,8 @@ io.on('connection', (socket) => {
       p.notifs = (p.notifs || []).filter(n => n.id !== id);
       salvarBanco();
       atualizarHud(socket);
-      return socket.emit("abrir_emails", p.notifs); else if (acao === 'limpar_notifs') {
+      return socket.emit("abrir_emails", p.notifs);
+    } else if (acao === 'limpar_notifs') {
             p.notifs = []; salvarBanco(); atualizarHud(socket);
             return socket.emit('msg', { texto: 'Notificações apagadas.', cor: '#888' });
         } else if (acao === 'pm') {
