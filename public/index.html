@@ -599,7 +599,8 @@ body.crt-on::after { opacity: 0.22 !important; }
                 <button class="tab-btn" id="tab-dark" onclick="abrirGuia('dark')">🕶 DARKNET</button>
                 <button class="tab-btn" id="tab-clan" onclick="abrirGuia('clan')">🛡 GANGUES</button>
             </div>
-            <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
+            <div style="margin-bottom:8px;text-align:right;"><button onclick="fecharModais();abrirTutorialGhost(true);" style="background:#0d2b1d;border:1px solid #2dff75;color:#2dff75;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:800;">🎓 TUTORIAL INTERATIVO</button></div>
+      <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
         </div>
     </div>
         <div id="modal-loja" class="modal-overlay">
@@ -2092,7 +2093,7 @@ socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo, nivel = 1 }) 
     mm.style.display = "block";
     card.classList.toggle("def", tipo === "defesa");
     const nv = Number(nivel) || (playerAtual ? (playerAtual.cpu || 1) : 1);
-    const modo = nv >= 7 ? "lab5" : nv >= 5 ? "seq" : nv >= 3 ? "lab4" : "classico";
+    const modosPool=["classico","lab4","seq","lab5"];const modo=modosPool[Math.floor(Math.random()*modosPool.length)];
     const totalAlvos = tipo === "ataque" ? 4 : 3;
     let acertos = 0, encerrado = false;
     const fim = Date.now() + (tempo * 1000);
@@ -2408,4 +2409,5 @@ socket.on("acao_progresso", d => {
 })();
 </script>
 
+  <script src="/radar-tut.js"></script>
 </body></html>
