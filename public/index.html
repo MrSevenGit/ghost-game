@@ -599,7 +599,8 @@ body.crt-on::after { opacity: 0.22 !important; }
                 <button class="tab-btn" id="tab-dark" onclick="abrirGuia('dark')">🕶 DARKNET</button>
                 <button class="tab-btn" id="tab-clan" onclick="abrirGuia('clan')">🛡 GANGUES</button>
             </div>
-            <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
+            <div style="margin-bottom:8px;display:flex;justify-content:flex-end;"><button onclick="fecharModais();abrirTutorialGhost(true);" style="background:#0d2b1d;border:1px solid #2dff75;color:#2dff75;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer;">🎓 INICIAR TUTORIAL INTERATIVO</button></div>
+      <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
         </div>
     </div>
         <div id="modal-loja" class="modal-overlay">
@@ -1678,6 +1679,99 @@ socket.on("acao_progresso", d => {
       });
     }
   }, 300);
+})();
+</script>
+
+<div id="modal-tutorial-ghost" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:9800;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0a0f18;border:1px solid #2dff75;border-radius:12px;width:100%;max-width:410px;padding:18px;box-shadow:0 0 28px rgba(45,255,117,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span id="tut-step-badge" style="background:#11291d;border:1px solid #2dff75;color:#2dff75;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;">PASSO 1 DE 5</span>
+      <button onclick="fecharTutorialGhost()" style="background:none;border:none;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Pular ✕</button>
+    </div>
+    <div id="tut-card-icon" style="font-size:32px;margin-bottom:6px;">📡</div>
+    <div id="tut-card-titulo" style="font-size:16px;font-weight:900;color:#ffe033;margin-bottom:8px;"></div>
+    <div id="tut-card-texto" style="font-size:13px;line-height:1.5;color:#cbd5e1;background:#060911;border:1px solid #1e293b;border-radius:8px;padding:12px;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button id="tut-btn-ant" onclick="mudarPassoTut(-1)" style="flex:1;background:#111827;border:1px solid #334155;color:#94a3b8;padding:10px;border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;">⬅️ ANTERIOR</button>
+      <button id="tut-btn-prox" onclick="mudarPassoTut(1)" style="flex:2;background:#2dff75;border:none;color:#000;padding:10px;border-radius:7px;font-weight:900;font-size:12px;cursor:pointer;">PRÓXIMO ➡️</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const passosTut = [
+    {
+      ico: "📡",
+      titulo: "1. RADAR DE REDE & INVASÕES",
+      texto: "Toque em <b>SCAN</b> para abrir o Radar Visual. Lá você encontra <b>Servidores/Bots</b> e <b>Hackers Online</b>. Verifique se o seu <b>Ataque</b> é maior ou igual à <b>Defesa</b> do alvo e toque em <b>⚡ INVADIR</b>."
+    },
+    {
+      ico: "🎮",
+      titulo: "2. MINIGAMES DE FIREWALL",
+      texto: "Ao invadir um alvo, você enfrenta desafios aleatórios como <b>Labirinto de Rota</b>, <b>Sequência de Portas</b> e <b>Quebra de Nó</b>. Vença antes do tempo acabar para roubar GC e XP! Se um hacker atacar você, jogue o minigame de Defesa para bloqueá-lo."
+    },
+    {
+      ico: "🏦",
+      titulo: "3. GHOST BANK, PIN & CRIPTO",
+      texto: "Proteja seus ganhos! Abra o <b>Ghost Bank</b> no menu Ações, cadastre seu <b>PIN numérico</b> e guarde seu dinheiro no Cofre para não ser roubado. Use a <b>Aba Cripto</b> para lucrar com a variação das moedas."
+    },
+    {
+      ico: "🤖",
+      titulo: "4. BOTNET, CONTRATOS & DADOS",
+      texto: "Compre o <b>Minerador Botnet</b> na Loja Tech para minerar GC passivamente nos alvos invadidos. Pegue <b>Contratos</b> (+80% bônus) e venda os <b>Pacotes de Dados</b> (máx. 4) capturados nas invasões."
+    },
+    {
+      ico: "🛡️",
+      titulo: "5. GANGUES, CHAT & ✉️ EMAIL",
+      texto: "Entre ou crie uma <b>Gangue</b> para ganhar bônus de XP/GC, conversar no <b>Chat do Clã</b> e usar o Cofre coletivo. Fique de olho em <b>✉️ EMAIL</b> no topo para ler alertas, transferências e mensagens."
+    }
+  ];
+
+  let idxTut = 0;
+
+  window.abrirTutorialGhost = function(forcarInicio = true) {
+    if (forcarInicio) idxTut = 0;
+    const modal = document.getElementById("modal-tutorial-ghost");
+    if (!modal) return;
+    renderPassoTut();
+    modal.style.display = "flex";
+  };
+
+  window.fecharTutorialGhost = function() {
+    const modal = document.getElementById("modal-tutorial-ghost");
+    if (modal) modal.style.display = "none";
+    localStorage.setItem("ghost_tut_v2_visto", "1");
+  };
+
+  window.mudarPassoTut = function(dir) {
+    idxTut += dir;
+    if (idxTut < 0) idxTut = 0;
+    if (idxTut >= passosTut.length) {
+      window.fecharTutorialGhost();
+      return;
+    }
+    renderPassoTut();
+  };
+
+  function renderPassoTut() {
+    const p = passosTut[idxTut];
+    document.getElementById("tut-step-badge").textContent = "PASSO " + (idxTut + 1) + " DE " + passosTut.length;
+    document.getElementById("tut-card-icon").textContent = p.ico;
+    document.getElementById("tut-card-titulo").textContent = p.titulo;
+    document.getElementById("tut-card-texto").innerHTML = p.texto;
+    const btnAnt = document.getElementById("tut-btn-ant");
+    const btnProx = document.getElementById("tut-btn-prox");
+    btnAnt.style.visibility = idxTut === 0 ? "hidden" : "visible";
+    btnProx.textContent = idxTut === passosTut.length - 1 ? "✅ CONCLUIR E JOGAR" : "PRÓXIMO ➡️";
+  }
+
+  // Abre automaticamente para novos jogadores (e 1x na nova versão para veteranos)
+  setTimeout(() => {
+    if (!localStorage.getItem("ghost_tut_v2_visto")) {
+      window.abrirTutorialGhost(true);
+    }
+  }, 1500);
 })();
 </script>
 
