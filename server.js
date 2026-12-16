@@ -819,6 +819,17 @@ io.on('connection', (socket) => {
                 },
                 listaClans
             });
+        } else if (acao === 'clan_mural') {
+            if (!p.clan || !clans[p.clan]) return;
+            const c = clans[p.clan];
+            if (c.lider !== p.nome && !(c.subchefes || []).includes(p.nome)) {
+                return socket.emit('msg', { texto: 'Apenas Chefe ou Subchefe podem editar o mural!', cor: '#ff3b5c' });
+            }
+            const novoMural = partes.slice(1).join(" ").trim().slice(0, 90);
+            if (!novoMural) return;
+            c.mural = novoMural;
+            salvarBanco();
+            socket.emit('msg', { texto: `[CLÃ] Mural atualizado: "${novoMural}"`, cor: '#1aff5c' });
         } else if (acao === 'clan_cargo') {
             if (!p.clan || !clans[p.clan]) return;
             const c = clans[p.clan];
@@ -828,6 +839,7 @@ io.on('connection', (socket) => {
             if (!alvoM || alvoM === p.nome || !(c.membros || []).includes(alvoM)) return;
             c.subchefes = (c.subchefes || []).filter(x => x !== alvoM);
             c.gerentes = (c.gerentes || []).filter(x => x !== alvoM);
+            if (novoCargo === "lider") { c.lider = alvoM; salvarBanco(); return socket.emit("msg", { texto: `[CLÃ] Liderança transferida para ${alvoM}!`, cor: "#ffe033" }); }
             if (novoCargo === "subchefe") c.subchefes.push(alvoM);
             else if (novoCargo === "encarregado") c.gerentes.push(alvoM);
             else if (novoCargo === "expulsar") {
