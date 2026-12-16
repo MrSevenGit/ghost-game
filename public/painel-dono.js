@@ -103,4 +103,71 @@
   }
   setInterval(checarVisibilidadeDono, 500);
   checarVisibilidadeDono();
+
+  (function ativarArrasteDono() {
+    const b = document.getElementById("btn-floating-dono");
+    if (!b) return;
+    const posSalva = JSON.parse(localStorage.getItem("ghost_dono_pos") || "null");
+    if (posSalva && posSalva.top && posSalva.left) {
+      b.style.top = posSalva.top;
+      b.style.left = posSalva.left;
+      b.style.right = "auto";
+      b.style.bottom = "auto";
+    }
+    let arrastando = false, moveu = false, offX = 0, offY = 0;
+    b.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      const r = b.getBoundingClientRect();
+      offX = t.clientX - r.left;
+      offY = t.clientY - r.top;
+      arrastando = true; moveu = false;
+    }, { passive: true });
+    b.addEventListener("touchmove", (e) => {
+      if (!arrastando) return;
+      moveu = true;
+      const t = e.touches[0];
+      const nx = Math.max(4, Math.min(window.innerWidth - b.offsetWidth - 4, t.clientX - offX));
+      const ny = Math.max(4, Math.min(window.innerHeight - b.offsetHeight - 4, t.clientY - offY));
+      b.style.left = nx + "px";
+      b.style.top = ny + "px";
+      b.style.right = "auto";
+      b.style.bottom = "auto";
+    }, { passive: true });
+    b.addEventListener("touchend", () => {
+      if (arrastando && moveu) {
+        localStorage.setItem("ghost_dono_pos", JSON.stringify({ top: b.style.top, left: b.style.left }));
+      }
+      arrastando = false;
+    });
+    b.onclick = function(ev) {
+      if (moveu) { ev.preventDefault(); moveu = false; return; }
+      abrirPainelDono("acoes");
+    };
+  })();
+
+  // 2. Remove aba PLACAR do Cla e adiciona botao TOP / RANKING no menu ACOES
+  setInterval(() => {
+    const mc = document.getElementById("menu-clan-dinamico");
+    if (mc) {
+      mc.querySelectorAll("button").forEach(btn => {
+        if (btn.textContent && btn.textContent.toUpperCase().includes("PLACAR")) {
+          btn.style.display = "none";
+        }
+      });
+    }
+    const md = document.getElementById("menu-dinamico");
+    if (md && md.offsetParent !== null && !document.getElementById("btn-acoes-top-rank")) {
+      const bTop = document.createElement("button");
+      bTop.id = "btn-acoes-top-rank";
+      bTop.className = "btn-cmd";
+      bTop.style.cssText = "border-color:#ffe033;color:#ffe033;font-weight:800;";
+      bTop.innerHTML = "🏆 TOP / RANKING";
+      bTop.onclick = function() {
+        if (typeof fecharModais === "function") fecharModais();
+        if (typeof rapido === "function") rapido("top");
+      };
+      md.appendChild(bTop);
+    }
+  }, 300);
+
 })();
