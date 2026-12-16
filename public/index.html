@@ -562,7 +562,7 @@ body.crt-on::after { opacity: 0.22 !important; }
             </div>
         </div>
 
-        <div id="tut-widget"><div id="tut-widget-head"><span id="tut-titulo">🎓 TUTORIAL HACKER</span><button class="tut-mini-btn skip" onclick="pularTutorial()">Pular ✕</button></div><div id="tut-texto"></div><div id="tut-widget-btns"></div></div>
+        
 <div id="log"><div class="log-banner">=== GHOST NETWORK v8.1 [HD TERMINAL] ===</div></div>
 
         <div id="prog-box">
@@ -1183,900 +1183,48 @@ function abrirLoja(aba) {
         itens[aba].map(it => `<div class="shop-item"><div class="shop-info"><div class="shop-name">${it.nome}</div><div class="shop-desc">${it.desc}</div></div><button class="btn-buy" onclick="rapido('comprar ${it.id}'); setTimeout(() => abrirLoja('${aba}'), 250);">${it.preco} GC</button></div>`).join("");
 }
 function abrirGuia(aba = "inicio") {
-    vibrar(15); fecharModais();
-    const mg = document.getElementById("modal-guia"), gc = document.getElementById("guia-conteudo");
-    if (!mg || !gc) return;
-    mg.style.display = "block";
-    ["inicio", "pvp", "dark", "clan"].forEach(t => {
-        const el = document.getElementById("tab-" + t);
-        if (el) el.classList.toggle("active", t === aba);
-    });
-    const dados = {
-        inicio: [
-            { q: "1. Por que MINERAR e LIMPAR começam bloqueados?", a: "Para manter a progressão realista, você precisa primeiro invadir alguns alvos via SCAN, juntar 450 GC e comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b> na <b>Loja Tech (aba Software)</b>." },
-            { q: "2. Como funciona a Botnet de Mineração?", a: "Após comprar o <b>Minerador Botnet</b> e hackear um Bot com sucesso, toque no botão verde <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal. Ele minera GC sozinho a cada 45s e você coleta tudo no botão <b>MINERAR / COLETAR</b>." },
-            { q: "3. O que é o RASTRO e como não perder metade do dinheiro?", a: "Cada invasão aumenta seu Rastro. Se chegar a <b>100%</b>, a polícia confisca 50% da sua carteira! Compre o <b>LogCleaner Pro</b> para desbloquear <b>LIMPAR</b> ou use <b>Proxy Tor</b> na Loja." },
-            { q: "4. Como proteger meu dinheiro no Ghost Bank?", a: "No menu <b>AÇÕES -> Ghost Bank</b>, crie seu <b>PIN numérico exclusivo (4 a 6 dígitos)</b> na primeira entrada. Guarde seus GC no Cofre para protegê-los de invasores!" }
-        ],
-        pvp: [
-            { q: "Como funcionam os Minigames por Nível?", a: "<b>Nv.1-2:</b> Quebra de Nós / Bloqueio de Portas.<br><b>Nv.3-4:</b> Labirinto Hacker 4x4 (guie ⚡ até 💎/🛡️).<br><b>Nv.5-6:</b> Sequência HEX ordenada (#1 → #4).<br><b>Nv.7+:</b> Labirinto Quântico 5x5 com armadilhas ICE ☠️." },
-            { q: "Como atacar outros jogadores ou usar Trojan?", a: "Use <b>SCAN</b> para ver jogadores online e bots. Para usar um <b>Vírus Trojan</b> comprado na Loja Tech (aba Tático), toque em <b>🎯 USAR</b> ao lado do item ou digite <b>trojan NomeDoAlvo</b>." }
-        ],
-        dark: [
-            { q: "Dúvida: Não recebi meu pacote VIP/GC ainda?", a: "Feche e abra o jogo ou faça login novamente: o sistema sincroniza automaticamente qualquer pagamento aprovado no Mercado Pago direto na sua conta." },
-            { q: "Para que servem os Arquivos Extraídos (.dat)?", a: "Ao invadir bots, você rouba arquivos secretos. Abra o <b>MERCADO</b> para vendê-los por GC extra (evolua o <b>CryptoDecryptor</b> para ganhar mais na revenda)." }
-        ],
-        clan: [
-            { q: "Como criar ou entrar em um Clã?", a: "Toque em <b>CLÃ</b> no topo ou <b>MEU CLÃ</b> nos atalhos para criar sua organização ou entrar usando uma TAG existente e ganhar bônus em equipe." }
-        ]
-    };
-    const lista = dados[aba] || dados.inicio;
-    gc.innerHTML = `
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-            <button class="btn-cmd" style="flex:1;background:#0d4a26;border-color:#2dff75;color:#2dff75;" onclick="iniciarTutorial(true)">🎓 INICIAR TUTORIAL PASSO A PASSO</button>
-        </div>
-    ` + lista.map(x => `<div class="faq-card"><div class="faq-q">${x.q}</div><div class="faq-a">${x.a}</div></div>`).join("");
-}
-
-// === SISTEMA DE TUTORIAL INTERATIVO (FAZER / NAO FAZER / PULAR) ===
-let tutPasso = 0;
-const passosTutorial = [
-    {
-        titulo: "🎓 TUTORIAL (1/4) — VARRER A REDE",
-        texto: "Bem-vindo ao GHOST Network! Primeiro, toque no botão <b>SCAN</b> abaixo para localizar servidores vulneráveis na rede.",
-        acaoTxt: "📡 Executar SCAN agora",
-        acaoFn: () => { rapido("scan"); avancarTutorial(2); }
-    },
-    {
-        titulo: "🎓 TUTORIAL (2/4) — PRIMEIRA INVASÃO",
-        texto: "Ótimo! Veja os alvos no terminal. Toque em qualquer <b>IP azul</b> acima (ou no botão abaixo) para iniciar o minigame de invasão e ganhar seus primeiros GC.",
-        acaoTxt: "➡️ Próximo Passo",
-        acaoFn: () => avancarTutorial(3)
-    },
-    {
-        titulo: "🎓 TUTORIAL (3/4) — FERRAMENTAS NA LOJA",
-        texto: "Os botões <b>MINERAR</b> e <b>LIMPAR</b> começam bloqueados. Junte <b>450 GC</b> invadindo bots e abra <b>AÇÕES → Loja Tech → Software</b> para comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b>.",
-        acaoTxt: "🛒 Abrir Loja Tech (Software)",
-        acaoFn: () => { abrirLoja("sw"); avancarTutorial(4); }
-    },
-    {
-        titulo: "🎓 TUTORIAL (4/4) — BOTNET & RASTRO",
-        texto: "Com o <b>Minerador Botnet</b> comprado, invada um bot e toque em <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal! Ele vai minerar GC sozinho e você coleta no botão <b>MINERAR</b>. Use <b>LIMPAR</b> sempre que o Rastro subir!",
-        acaoTxt: "✅ Concluir Tutorial",
-        acaoFn: () => pularTutorial(true)
-    }
-];
-
-function perguntarTutorialNovoJogador() {
-    const w = document.getElementById("tut-widget");
-    const t = document.getElementById("tut-titulo");
-    const txt = document.getElementById("tut-texto");
-    const btns = document.getElementById("tut-widget-btns");
-    if (!w || !btns) return;
-    w.style.display = "block";
-    t.textContent = "🎓 BEM-VINDO AO GHOST NETWORK";
-    txt.innerHTML = "Deseja fazer o <b>Tutorial Rápido</b> para aprender a hackear, desbloquear ferramentas e montar sua Botnet?";
-    btns.innerHTML = `
-        <button class="tut-mini-btn ok" onclick="iniciarTutorial(true)">✅ Fazer Tutorial</button>
-        <button class="tut-mini-btn skip" onclick="pularTutorial(false)">⏭️ Não fazer / Pular</button>
-    `;
-}
-
-function iniciarTutorial(forcar = false) {
-    fecharModais();
-    tutPasso = 1;
-    localStorage.setItem("ghost_tut_status", "ativo");
-    renderTutorialPasso();
-}
-
-function avancarTutorial(proximo) {
-    tutPasso = proximo;
-    renderTutorialPasso();
-}
-
-function pularTutorial(concluido = false) {
-    tutPasso = 0;
-    localStorage.setItem("ghost_tut_status", concluido ? "concluido" : "pulado");
-    const w = document.getElementById("tut-widget");
-    if (w) w.style.display = "none";
-    if (concluido) cyberAlert("🎓 TUTORIAL CONCLUÍDO", "Você dominou o básico! Você pode refazer o tutorial a qualquer momento na aba <b>? GUIA</b>.", "#2dff75");
-}
-
-function renderTutorialPasso() {
-    const w = document.getElementById("tut-widget");
-    const p = passosTutorial[tutPasso - 1];
-    if (!w || !p) return;
-    w.style.display = "block";
-    document.getElementById("tut-titulo").textContent = p.titulo;
-    document.getElementById("tut-texto").innerHTML = p.texto;
-    const btns = document.getElementById("tut-widget-btns");
-    btns.innerHTML = `
-        <button class="tut-mini-btn ok" id="tut-act-btn">${p.acaoTxt}</button>
-        <button class="tut-mini-btn skip" onclick="pularTutorial(false)">Pular Tutorial</button>
-    `;
-    document.getElementById("tut-act-btn").onclick = p.acaoFn;
-}
-
-function abrirOps() {
-    vibrar(15); fecharModais();
-    const mo = document.getElementById("modal-ops");
-    const md = document.getElementById("menu-dinamico");
-    if (!mo) return;
-    if (md && !md.innerHTML.trim()) {
-        md.innerHTML = `
-            <div class="grid-menu">
-                <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan);" onclick="abrirMeuPC()">💻 Meu PC</button>
-                <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
-                <button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033;" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
-                <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="abrirPortalBanco('pix')">🏦 Ghost Bank</button>
-                <button class="btn-cmd dark" onclick="rapido('contrato'); fecharModais();">📜 Contrato (+GC)</button>
-            </div>
-        `;
-    }
-    mo.style.display = "block";
-}
-
-(function() {
-    const isApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Android.*wv/i.test(navigator.userAgent);
-    const btnVkb = document.getElementById("btn-vkb");
-    const tk = document.getElementById("teclado");
-    if (isApk) {
-        if (btnVkb) btnVkb.style.display = "none";
-        return;
-    }
-    const pref = localStorage.getItem("ghost_web_vkb") || "ON";
-    if (tk) tk.style.display = pref === "OFF" ? "none" : "flex";
-    if (btnVkb) btnVkb.textContent = "⌨️ Teclado Virtual: " + pref;
-})();
-function toggleVkb() {
-    vibrar(12);
-    const tk = document.getElementById("teclado");
-    const btn = document.getElementById("btn-vkb");
-    if (!tk) return;
-    const atual = (tk.style.display === "none") ? "OFF" : "ON";
-    const novo = atual === "ON" ? "OFF" : "ON";
-    tk.style.display = novo === "ON" ? "flex" : "none";
-    localStorage.setItem("ghost_web_vkb", novo);
-    if (btn) btn.textContent = "⌨️ Teclado Virtual: " + novo;
-}
-function abrirClan(aba = "membros") {
-    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15); fecharModais();
-    clanAbaAtual = aba;
-    const mcModal = document.getElementById("modal-clan");
-    const mc = document.getElementById("menu-clan-dinamico");
-    if (!mcModal || !mc) return;
-    mcModal.style.display = "block";
-    mc.innerHTML = `<div style="text-align:center;padding:30px;color:#38f2ff;font-weight:800;">🏴 Carregando Organização...</div>`;
-    socket.emit("comando", "clan_painel");
-}
-function mudarAbaClan(aba) {
-    vibrar(8); clanAbaAtual = aba;
-    if (ultimoDadosClan) renderPainelOneState(ultimoDadosClan);
-}
-socket.on("dados_clan_painel", (dados) => { ultimoDadosClan = dados; renderPainelOneState(dados); });
-
-function renderPainelOneState(dados) {
-  const mc = document.getElementById("menu-clan-dinamico");
-  if (!mc) return;
-
-  if (dados.semClan) {
-    const lista = dados.listaClans || [];
-    const cardsClans = lista.length ? lista.map((c, i) => `
-      <div style="background:#0d1420;border:1px solid #1e293b;border-left:3px solid #ffe033;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <div style="font-size:13px;font-weight:800;color:#fff;"><span style="color:#ffe033;">#${i+1} [${c.tag}]</span> ${c.nome}</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">👑 ${c.lider} • ⚡ Nv.${c.nivel} • 👥 ${c.qtdMembros}/45</div>
-        </div>
-        <button class="btn-buy" style="padding:7px 10px;font-size:11px;white-space:nowrap;" onclick="rapido('entrar_clan ${c.tag}');setTimeout(()=>socket.emit('comando','clan_painel'),350);">⚡ ENTRAR</button>
-      </div>
-    `).join("") : `<div style="text-align:center;padding:16px;color:#8fb899;font-size:12px;">Nenhuma gangue fundada ainda.</div>`;
-
-    mc.innerHTML = `
-      <div class="os-hero" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div style="font-size:13px;font-weight:800;color:#ffe033;">🛡️ FUNDAR NOVA GANGUE (50.000 GC)</div>
-        <div style="display:flex;gap:6px;">
-          <input id="inp-clan-tag" maxlength="4" placeholder="TAG" style="width:28%;background:#05090d;border:1px solid #ffe033;color:#fff;padding:9px;border-radius:6px;font-weight:800;text-transform:uppercase;text-align:center;">
-          <input id="inp-clan-nome" maxlength="20" placeholder="Nome da Organização" style="flex:1;background:#05090d;border:1px solid #ffe033;color:#fff;padding:9px;border-radius:6px;font-weight:700;">
-        </div>
-        <button class="btn-cmd" style="width:100%;background:#2b2104;border-color:#ffe033;color:#ffe033;padding:10px;font-weight:800;" onclick="const t=document.getElementById('inp-clan-tag').value.trim();const n=document.getElementById('inp-clan-nome').value.trim();if(!t||!n)return cyberAlert('AVISO','Preencha TAG e Nome!','#ff3b5c');rapido('criar_clan '+t+' '+n);setTimeout(()=>socket.emit('comando','clan_painel'),400);">⚡ FUNDAR ORGANIZAÇÃO (50.000 GC)</button>
-      </div>
-      <div style="margin-top:10px;font-size:11px;font-weight:800;color:#38f2ff;margin-bottom:6px;">🌐 ORGANIZAÇÕES ATIVAS</div>
-      <div style="display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;">${cardsClans}</div>
-    `;
-    return;
-  }
-
-  const c = dados.clan;
-  const meuCargo = (c.membros.find(m => m.nome === dados.meuNick) || {}).cargo || "Soldado";
-  const souLideranca = (meuCargo === "Chefe" || meuCargo === "Subchefe");
-  let conteudoAba = "";
-
-  if (clanAbaAtual === "membros") {
-    const cardsMembros = (c.membros || []).map((m, idx) => {
-      const corCargo = m.cargo === "Chefe" ? "#ffe033" : (m.cargo === "Subchefe" ? "#38f2ff" : (m.cargo === "Encarregado" ? "#a855f7" : "#94a3b8"));
-      const iconCargo = m.cargo === "Chefe" ? "👑" : (m.cargo === "Subchefe" ? "🎖️" : (m.cargo === "Encarregado" ? "🔧" : "💻"));
-      const btnGer = (souLideranca && m.nome !== dados.meuNick)
-        ? `<button onclick="gerenciarMembroClan('${m.nome}')" style="background:#111d2e;border:1px solid #2dff75;color:#2dff75;border-radius:6px;padding:5px 9px;font-size:13px;cursor:pointer;">⋮</button>` : "";
-      return `
-        <div style="background:#0c131f;border:1px solid #1e293b;border-radius:8px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:9px;">
-            <span style="width:9px;height:9px;border-radius:50%;background:${m.online ? '#2dff75' : '#475569'};"></span>
-            <div>
-              <div style="font-size:13px;font-weight:800;color:#fff;">#${idx+1} ${m.nome} <span style="font-size:10px;color:#38f2ff;">Nv.${m.nivel}</span></div>
-              <div style="font-size:11px;color:${corCargo};margin-top:2px;">${iconCargo} ${m.cargo} • <span style="color:${m.online ? '#2dff75' : '#64748b'};">${m.online ? 'Online' : 'Offline'}</span></div>
-            </div>
-          </div>
-          ${btnGer}
-        </div>
-      `;
-    }).join("");
-    conteudoAba = `<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:12px;font-weight:800;color:#38f2ff;">👥 TROPA (${c.membros.length}/45)</span><span style="font-size:10px;color:#94a3b8;">Cargo: <b style="color:#ffe033;">${meuCargo}</b></span></div><div style="display:flex;flex-direction:column;gap:7px;max-height:250px;overflow-y:auto;">${cardsMembros}</div>`;
-  } else if (clanAbaAtual === "gestao") {
-    conteudoAba = `
-      <div style="font-size:12px;font-weight:800;color:#ffe033;margin-bottom:8px;">⚙️ GESTÃO DA GANGUE</div>
-      <div style="background:#0c131f;border:1px solid #1e293b;border-left:3px solid #ffe033;border-radius:8px;padding:10px;margin-bottom:8px;">
-        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;">📌 MURAL OFICIAL</div>
-        <div style="font-size:12px;color:#fff;font-weight:600;margin-bottom:7px;">"${c.mural}"</div>
-        <div style="display:flex;gap:6px;">
-          <input id="inp-mural-clan" maxlength="90" placeholder="Novo recado no mural..." style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="padding:0 12px;" onclick="const m=document.getElementById('inp-mural-clan').value.trim();if(m){rapido('clan_mural '+m);setTimeout(()=>socket.emit('comando','clan_painel'),300);}">SALVAR</button>
-        </div>
-      </div>
-      <div style="background:#0c131f;border:1px solid #1e293b;border-left:3px solid #2dff75;border-radius:8px;padding:10px;margin-bottom:8px;">
-        <div style="font-size:10px;color:#2dff75;font-weight:800;margin-bottom:5px;">📻 RÁDIO INTERNO</div>
-        <div style="display:flex;gap:6px;">
-          <input id="inp-cc-msg" placeholder="Comunicado para membros..." style="flex:1;background:#05090d;border:1px solid #2dff75;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="border-color:#2dff75;color:#2dff75;padding:0 12px;" onclick="const m=document.getElementById('inp-cc-msg').value.trim();if(m){rapido('cc '+m);document.getElementById('inp-cc-msg').value='';}">ENVIAR</button>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-        <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:9px;" onclick="mudarAbaClan('membros')">👥 Cargos</button>
-        <button class="btn-cmd" style="border-color:#ff4766;color:#ff4766;padding:9px;" onclick="rapido('sair_clan');fecharModais();">🚪 Abandonar</button>
-      </div>
-    `;
-    } else if (clanAbaAtual === "cofre") {
-    const custoUp = c.nivel * 1500;
-    const blocoLideranca = souLideranca ? `
-      <div style="background:#0c131f;border:1px solid rgba(255,224,51,0.4);border-radius:8px;padding:10px;margin-top:8px;">
-        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">🔐 TESOURARIA (CHEFE / SUBCHEFE)</div>
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <input id="inp-sacar-clan" type="number" inputmode="numeric" placeholder="Valor para sacar (GC)" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="border-color:#ffe033;color:#ffe033;padding:0 14px;font-weight:800;" onclick="executarSaqueClan()">💸 SACAR</button>
-        </div>
-        <div style="font-size:10px;color:#38f2ff;font-weight:800;margin-bottom:5px;">🏦 TRANSFERIR DO COFRE PARA JOGADOR</div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <input id="inp-transf-nick" type="text" placeholder="Nick do jogador destinatário..." style="width:100%;box-sizing:border-box;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
-          <input id="inp-transf-val" type="number" inputmode="numeric" placeholder="Valor da transferência (GC)..." style="width:100%;box-sizing:border-box;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="width:100%;border-color:#38f2ff;color:#38f2ff;padding:10px;font-weight:800;font-size:12px;" onclick="executarTransfClan()">🏦 TRANSFERIR AGORA</button>
-        </div>
-      </div>` : "";
-    const histHtml = (c.historico && c.historico.length) ? c.historico.map(h => `<div style="font-size:11px;color:#94a3b8;padding:4px 0;border-bottom:1px solid #1e293b;">${typeof h === 'string' ? h : (h.txt || h.texto || '')}</div>`).join("") : `<div style="font-size:11px;color:#64748b;">Sem movimentações.</div>`;
-    conteudoAba = `
-      <div style="background:#0d1b2a;border:1px solid #2dff75;border-radius:8px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-        <div><div style="font-size:10px;color:#94a3b8;">SALDO DO COFRE</div><div style="font-size:16px;font-weight:900;color:#ffe033;">💰 ${c.cofre} GC</div></div>
-        <div style="text-align:right;"><div style="font-size:10px;color:#94a3b8;">BÔNUS</div><div style="font-size:13px;font-weight:800;color:#2dff75;">+${c.nivel * 10}%</div></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 1000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 1k</button>
-        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 5000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 5k</button>
-        <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('doar_clan 25000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 25k</button>
-        <button class="btn-cmd" style="background:#0d2a38;border-color:#38f2ff;color:#38f2ff;" onclick="rapido('upar_clan');setTimeout(()=>socket.emit('comando','clan_painel'),400);">⬆️ Evoluir (${custoUp})</button>
-      </div>
-      ${blocoLideranca}
-      <div style="margin-top:8px;background:#080d16;border:1px solid #1e293b;border-radius:8px;padding:8px;max-height:110px;overflow-y:auto;">
-        <div style="font-size:10px;font-weight:800;color:#94a3b8;margin-bottom:4px;">📜 EXTRATO DO COFRE</div>${histHtml}
-      </div>`;
-
-  } else {
-    const cardsRank = (dados.listaClans || []).map((rc, idx) => {
-      const medalha = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx+1}`));
-      const destaque = rc.tag === c.tag ? "border-color:#2dff75;background:#0e1d26;" : "border-color:#1e293b;background:#0c131f;";
-      return `
-        <div style="${destaque}border-width:1px;border-style:solid;border-radius:8px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:13px;font-weight:800;color:#fff;">${medalha} <span style="color:#ffe033;">[${rc.tag}]</span> ${rc.nome}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">⚡ Nv.${rc.nivel} • 👥 ${rc.qtdMembros}/45 membros</div>
-          </div>
-          <div style="text-align:right;font-size:12px;font-weight:800;color:#2dff75;">💰 ${rc.cofre} GC</div>
-        </div>
-      `;
-    }).join("");
-    conteudoAba = `<div style="font-size:12px;font-weight:800;color:#ffe033;margin-bottom:8px;">🏆 RANKING GLOBAL DE GANGUES</div><div style="display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;">${cardsRank}</div>`;
-  }
-
-  mc.innerHTML = `<div class="os-hero"><div class="os-hero-title"><span class="os-hero-tag">[${c.tag}]</span>${c.nome}</div><div class="os-hero-pills"><span class="os-pill" style="color:#38f2ff;">⚡ Nv.${c.nivel} (+${c.nivel*10}%)</span><span class="os-pill" style="color:#2dff75;">💰 ${c.cofre} GC</span><span class="os-pill">👥 ${c.membros.length}/45</span></div></div><div class="os-wrap"><div class="os-side"><button class="os-tab ${clanAbaAtual==='membros'?'active':''}" onclick="mudarAbaClan('membros')"><span class="ico">👥</span>MEMBROS</button><button class="os-tab ${clanAbaAtual==='gestao'?'active':''}" onclick="mudarAbaClan('gestao')"><span class="ico">⚙️</span>GESTÃO</button><button class="os-tab ${clanAbaAtual==='cofre'?'active':''}" onclick="mudarAbaClan('cofre')"><span class="ico">💰</span>COFRE</button><button class="os-tab ${clanAbaAtual==='placar'?'active':''}" onclick="mudarAbaClan('placar')"><span class="ico">🏆</span>PLACAR</button></div><div class="os-main">${conteudoAba}</div></div>`;
+  vibrar(15); fecharModais();
+  const mg = document.getElementById("modal-guia"), gc = document.getElementById("guia-conteudo");
+  if (!mg || !gc) return;
+  mg.style.display = "block";
+  ["inicio", "pvp", "dark", "clan"].forEach(t => {
+    const el = document.getElementById("tab-" + t);
+    if (el) el.classList.toggle("active", t === aba);
+  });
+  const dados = {
+    inicio: [
+      { q: "1. Como começar e ganhar meus primeiros GC?", a: "Toque em <b>SCAN</b> para abrir o Radar de Rede, escolha um alvo compatível com seu nível de Ataque e vença o <b>Minigame de Invasão</b> para faturar GC e XP." },
+      { q: "2. Como funciona a Botnet de Mineração?", a: "Compre o <b>Minerador Botnet</b> na Loja Tech. Após invadir um servidor, implante seu minerador oculto para gerar GC passivamente e colete tudo em <b>MINERAR / COLETAR</b>." },
+      { q: "3. Como proteger meu dinheiro de outros hackers?", a: "Acesse o <b>Ghost Bank</b> no menu Ações, configure seu <b>PIN numérico</b> e guarde seu saldo no Cofre. Dinheiro na carteira pode ser roubado em invasões." },
+      { q: "4. O que é o Rastro e como zerar?", a: "Cada ataque aumenta seu Rastro policial. Se atingir <b>100%</b>, metade da sua carteira é confiscada. Use <b>LIMPAR</b> ou compre <b>Proxy Tor</b> na Loja." },
+      { q: "5. Onde vejo transferências e alertas?", a: "Toque em <b>✉️ EMAIL</b> no topo para abrir sua Caixa de Entrada com cards individuais, leitura detalhada e opções rápidas." }
+    ],
+    pvp: [
+      { q: "1. Como funciona o novo Radar de Rede (SCAN)?", a: "O <b>SCAN</b> abre a lista visual de <b>Bots/Servidores</b> e <b>Hackers Online</b>, mostrando IP, Defesa, Recompensa estimada e se há um <b>Contrato Ativo</b>." },
+      { q: "2. Quais são os Minigames de Invasão?", a: "Ao invadir um alvo, o sistema sorteia desafios dinâmicos como <b>Labirinto de Rota</b>, <b>Sequência de Portas</b> e <b>Quebra de Nó</b>. Vença antes do tempo acabar!" },
+      { q: "3. Como funciona o PvP e a Defesa?", a: "Se você atacar um jogador online, ele recebe um alerta em tempo real para jogar o minigame de <b>Defesa de Firewall</b> e tentar bloquear seu roubo." },
+      { q: "4. Para que serve a Suite Auto-Root 3-em-1?", a: "Disponível na Loja Tech, ela aparece direto no card do Radar (<b>🤖 AUTO-ROOT</b>) permitindo invadir e extrair recursos instantaneamente." }
+    ],
+    dark: [
+      { q: "1. O que são os Pacotes de Dados?", a: "Durante invasões você intercepta arquivos confidenciais (máx. 4 na pasta <b>/downloads</b>). Venda no Mercado Negro ou negocie com outros hackers." },
+      { q: "2. Como funciona a Aba Cripto no Bank?", a: "No Ghost Bank você pode comprar e vender criptomoedas com cotação dinâmica para multiplicar seus lucros." },
+      { q: "3. Como funcionam os Contratos?", a: "Toque em <b>CONTRATO</b> para receber um alvo prioritário. Invadir o alvo do contrato paga um bônus extra de <b>+80% GC</b>." }
+    ],
+    clan: [
+      { q: "1. Como criar ou entrar em uma Gangue?", a: "Abra <b>GANGUES</b> no menu, escolha uma organização ativa para entrar ou invista <b>50.000 GC</b> com uma TAG de até 4 letras para fundar a sua." },
+      { q: "2. Como funciona o Cofre e a Tesouraria?", a: "Todos os membros podem doar GC para evoluir o nível da gangue (aumentando o bônus de XP/GC de todos). <b>Chefe e Subchefe</b> podem sacar ou transferir direto do Cofre para qualquer jogador." },
+      { q: "3. Onde fica o Chat e o Placar?", a: "Na aba <b>GESTÃO</b> você conversa ao vivo no <b>Chat do Clã</b> e edita o mural. Na aba <b>PLACAR</b> você acompanha o ranking global de <b>Jogadores</b> e <b>Gangues</b>." }
+    ]
+  };
+  gc.innerHTML = (dados[aba] || dados.inicio).map(item => `
+    <div style="background:#0c131f;border:1px solid #1e293b;border-left:3px solid #2dff75;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <div style="font-size:12px;font-weight:800;color:#ffe033;margin-bottom:4px;">${item.q}</div>
+      <div style="font-size:12px;line-height:1.45;color:#cbd5e1;">${item.a}</div>
+    </div>
+  `).join("");
 }
 
 
-
-function gerenciarMembroClan(nickM) {
-    const mc = document.getElementById("menu-clan-dinamico");
-    if (!mc) return;
-    mc.innerHTML = `<div class="os-hero" style="flex-direction:column;align-items:stretch;text-align:center;"><div style="font-size:14px;font-weight:800;color:#ffe033;margin-bottom:8px;">⚙️ GERENCIAR: ${nickM}</div><div style="display:grid;gap:7px;"><button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('clan_cargo ${nickM} subchefe'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">⚡ Promover a Subchefe</button><button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;" onclick="rapido('clan_cargo ${nickM} encarregado'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">🛡️ Definir como Encarregado</button><button class="btn-cmd" onclick="rapido('clan_cargo ${nickM} soldado'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">💻 Rebaixar para Soldado</button><button class="btn-cmd" style="border-color:#ffd83b;color:#ffd83b;" onclick="rapido('clan_cargo ${nickM} lider'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">👑 Transferir Liderança</button><button class="btn-cmd" style="border-color:#ff4766;color:#ff4766;" onclick="rapido('clan_cargo ${nickM} expulsar'); setTimeout(()=>socket.emit('comando','clan_painel'),300);">🚫 Expulsar da Gangue</button><button class="btn-cmd" onclick="renderPainelOneState(ultimoDadosClan)">← Voltar ao Painel</button></div></div>`;
-}
-function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
-        
-
-
-var bankDesbloqueado = false, bankSenhaInput = "";
-function digitarSenhaBanco(t) {
-    vibrar(8);
-    if (t === "DEL") bankSenhaInput = bankSenhaInput.slice(0, -1);
-    else if (t === "OK") { destravarBanco(); return; }
-    else if (bankSenhaInput.length < 6) bankSenhaInput += t;
-    const el = document.getElementById("bk-pass-disp");
-    const criando = !playerAtual || !playerAtual.pinBanco;
-    if (el) el.textContent = bankSenhaInput ? "•".repeat(bankSenhaInput.length) : (criando ? "Novo PIN (4 a 6 dígitos)..." : "Digite seu PIN...");
-}
-
-function destravarBanco() {
-    const criando = !playerAtual || !playerAtual.pinBanco;
-    if (bankSenhaInput.length < 4 || bankSenhaInput.length > 6) {
-        return cyberAlert("🔐 PIN INVÁLIDO", "O PIN do Ghost Bank deve ter entre 4 e 6 números!", "#ff3b5c");
-    }
-    const el = document.getElementById("bk-pass-disp");
-    if (el) el.textContent = criando ? "Criando PIN..." : "Verificando PIN...";
-    socket.emit("auth_banco", bankSenhaInput);
-}
-
-function abrirPortalBanco(aba = "pix") {
-    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15);
-    fecharModais();
-    bankDesbloqueado = false;
-    bankSenhaInput = "";
-    bankAbaAtual = aba;
-    const mb = document.getElementById("modal-bank"), bc = document.getElementById("banco-conteudo");
-    if (!mb || !bc) return;
-    mb.style.display = "block";
-    const criando = !playerAtual.pinBanco;
-    const teclas = ["1","2","3","4","5","6","7","8","9","DEL","0","OK"];
-    bc.innerHTML = `
-        <div class="bank-card" style="text-align:center;">
-            <div style="font-size:12px;color:#ffe033;font-weight:900;margin-bottom:4px;">${criando ? "🆕 CRIAR PIN DO GHOST BANK" : "🔐 ACESSO AO GHOST BANK"}</div>
-            <div style="font-size:11px;color:#99c7a6;margin-bottom:10px;">Titular: <b>${playerAtual.nome} (#${playerAtual.id})</b><br>${criando ? "Crie um PIN numérico exclusivo (4 a 6 dígitos) para proteger seu cofre." : "Digite seu PIN exclusivo do banco para liberar o cofre."}</div>
-            <div class="bank-input active" id="bk-pass-disp" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:12px;">${criando ? "Novo PIN (4 a 6 dígitos)..." : "Digite seu PIN..."}</div>
-            <div class="bank-kb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto;">${teclas.map(k => `<button class="bk-key ${k==='OK'?'ok':''}" style="padding:12px;font-size:16px;" onclick="digitarSenhaBanco('${k}')">${k==='DEL'?'⌫':k}</button>`).join("")}</div>
-        </div>
-    `;
-}
-
-function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
-
-        function toggleVkb() { document.body.classList.toggle("force-kb"); }
-function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
-function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
-function sairConta() { localStorage.removeItem("ghost_auth"); location.reload(); }
-socket.on("connect", () => { const saved = localStorage.getItem("ghost_auth"); if (saved) socket.emit("comando", "login " + saved); });
-function toggleVib() { vibOn = !vibOn; document.getElementById('btn-vib').textContent = `Vibração: ${vibOn ? 'ON' : 'OFF'}`; }
-        function toggleCrt() { crtOn = !crtOn; document.body.classList.toggle('crt-on', crtOn); document.getElementById('btn-crt').textContent = `Filtro CRT: ${crtOn ? 'ON' : 'OFF'}`; }
-        function confirmarReset() {
-            if (!playerAtual) return alert('Faça login primeiro!');
-            if (confirm('Zerar seu nível, upgrades e voltar para 100 GC?')) { rapido('resetar'); fecharModais(); }
-        }
-
-        const dicas = [
-            'DICA: Toque em SCAN e depois toque direto no IP azul para invadir sem digitar!',
-            'DICA: Ao hackear servidores, você rouba Dados. Use "Meus Dados" no menu ☰ para vendê-los no Mercado Dark!',
-            'DICA: Pegue um CONTRATO no menu ☰ antes de invadir para ganhar +80% de Ghost Coins extras!',
-            'DICA: Se o RASTRO chegar a 100%, a polícia confisca metade dos seus Ghost Coins. Use LIMPAR ou PROXY!',
-            'DICA: Junte 2.500 GC para criar seu próprio Clã e dar +10% de bônus de ganho para todos os membros!'
-        ];
-        setTimeout(() => addLog(`[SISTEMA] ${dicas[0]}`, '#8fb899'), 1500);
-        setInterval(() => {
-            if (playerAtual && dicasOn) addLog(`[SISTEMA] ${dicas[Math.floor(Math.random() * dicas.length)]}`, '#8fb899');
-        }, 90000);
-function renderEssenciais(p) {
-    if (!p) {
-        atalhos.style.gridTemplateColumns = "repeat(2, 1fr)";
-        atalhos.innerHTML = `<button class="btn-cmd" onclick="setCmd('login ')">LOGIN / CRIAR CONTA</button><button class="btn-cmd" onclick="rapido('help')">AJUDA</button>`;
-        return;
-    }
-    atalhos.style.gridTemplateColumns = "repeat(3, 1fr)";
-    atalhos.innerHTML = `
-        <button class="btn-cmd" onclick="rapido('scan')">SCAN</button>
-        <button class="btn-cmd" id="btn-atalho-minerar" onclick="usarAtalhoMinerar()">🔒 MINERAR</button>
-        <button class="btn-cmd" id="btn-atalho-limpar" onclick="usarAtalhoLimpar()">🔒 LIMPAR</button>
-        <button class="btn-cmd dark" onclick="setCmd('chat ')">CHAT DARK</button>
-        <button class="btn-cmd dark" onclick="rapido('mercado')">MERCADO</button>
-        <button class="btn-cmd clan" onclick="rapido('clan')">${p.clan ? "MEU CLÃ" : "CLÃS"}</button>
-    `;
-}
-function renderMenuCompleto(p) {
-    if (!p) {
-        menuDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Fazer Login</button>`;
-        return;
-    }
-    menuDinamico.innerHTML = `
-        <div class="sec-title">Operações & DarkNet</div>
-        <div class="grid-menu">
-            <button class="btn-cmd" onclick="rapido('contrato'); fecharModais();">Contrato (+GC)</button>
-            <button class="btn-cmd" onclick="rapido('proxy'); fecharModais();">Proxy (120 GC)</button>
-            <button class="btn-cmd dark" onclick="rapido('dados'); fecharModais();">Meus Dados</button>
-            <button class="btn-cmd dark" onclick="setCmd('vender '); fecharModais();">Vender Dados</button>
-            <button class="btn-cmd dark" onclick="setCmd('pm '); addLog('[TUTORIAL PM] Digite: pm NickDoJogador SuaMensagem e aperte ENTER (funciona mesmo offline!)', '#ff66cc'); fecharModais();">Chat Privado</button>
-            <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan)" onclick="abrirMeuPC()">🖥 Meu PC</button><button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirLoja('hw')">🛒 Loja Tech</button><button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
-            <button class="btn-cmd" onclick="rapido('top'); fecharModais();">Top Hackers</button>
-            <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold)" onclick="abrirPortalBanco('pix')">🏦 Ghost Bank</button>
-        </div>
-    `;
-}
-function filtrarMembrosRP(tipo) {
-    ["all", "on", "off"].forEach(k => { const b = document.getElementById("rpf-" + k); if (b) b.classList.toggle("active", k === tipo); });
-    document.querySelectorAll(".rp-member-card").forEach(card => {
-        const st = card.getAttribute("data-status");
-        card.style.display = (tipo === "all" || st === tipo) ? "block" : "none";
-    });
-}
-
-let _confirmCallback = null;
-function fecharCyberConfirm() {
-    const mc = document.getElementById("modal-confirm");
-    if (mc) mc.style.display = "none";
-    _confirmCallback = null;
-}
-function executarCyberConfirm() {
-    const cb = _confirmCallback;
-    fecharCyberConfirm();
-    if (cb) cb();
-}
-function cyberConfirm(titulo, msg, onOk, cor = "#ff3b5c") {
-    vibrar(20);
-    _confirmCallback = onOk;
-    document.getElementById("ca-title").textContent = titulo;
-    document.getElementById("ca-title").style.color = cor;
-    document.getElementById("cyber-alert-card").style.borderColor = cor;
-    document.getElementById("ca-msg").textContent = msg;
-    document.getElementById("ca-btns").style.gridTemplateColumns = "1fr 1fr";
-    document.getElementById("ca-btns").innerHTML = `
-        <button class="btn-cmd" onclick="fecharCyberConfirm()">CANCELAR</button>
-        <button class="btn-cmd btn-danger" style="border-color:${cor};color:#fff;" onclick="executarCyberConfirm()">CONFIRMAR</button>
-    `;
-    document.getElementById("modal-confirm").style.display = "block";
-}
-function cyberAlert(titulo, msg, cor = "#ffe033") {
-    vibrar(15);
-    document.getElementById("ca-title").textContent = titulo;
-    document.getElementById("ca-title").style.color = cor;
-    document.getElementById("cyber-alert-card").style.borderColor = cor;
-    document.getElementById("ca-msg").textContent = msg;
-    document.getElementById("ca-btns").style.gridTemplateColumns = "1fr";
-    document.getElementById("ca-btns").innerHTML = `<button class="btn-cmd" style="border-color:${cor};color:${cor};" onclick="fecharCyberConfirm()">ENTENDIDO</button>`;
-    document.getElementById("modal-confirm").style.display = "block";
-}
-function confirmarSairClan() {
-    cyberConfirm("⚠ ABANDONAR FACÇÃO", "Tem certeza que deseja SAIR do clã? Você perderá sua patente e benefícios atuais!", () => {
-        rapido("sair_clan");
-        fecharModais();
-    }, "#ff3b5c");
-}
-
-function abrirSeletorCargo(nickAlvo, meuCargo) {
-    let opcoes = `<button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} novato'); fecharModais();">NOVATO</button>
-                  <button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} membro'); fecharModais();">MEMBRO</button>
-                  <button class="btn-cmd clan" style="grid-column:span 2" onclick="rapido('cargo_clan ${nickAlvo} veterano'); fecharModais();">VETERANO</button>`;
-    if (meuCargo === "chefe") {
-        opcoes += `<button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} gerente'); fecharModais();">GERENTE</button>
-                   <button class="btn-cmd clan" onclick="rapido('cargo_clan ${nickAlvo} subchefe'); fecharModais();">SUB-CHEFE</button>`;
-    }
-    menuClanDinamico.innerHTML = `
-        <div class="sec-title">Definir Patente de ${nickAlvo}</div>
-        <div class="grid-menu" style="margin-bottom:10px;">${opcoes}</div>
-        <button class="btn-cmd" style="width:100%" onclick="renderMenuClan(playerAtual)">← Voltar ao Clã</button>
-    `;
-}
-
-function renderMenuClan(p) {
-    if (!p) {
-        menuClanDinamico.innerHTML = `<div class="sec-title">Acesso</div><button class="btn-cmd" style="width:100%" onclick="setCmd('login '); fecharModais();">Fazer Login</button>`;
-        return;
-    }
-    if (!p.clan || !p.clanData) {
-        menuClanDinamico.innerHTML = `
-            <div class="sec-title">Recrutamento & Gangues</div>
-            <div class="grid-menu">
-                <button class="btn-cmd clan" onclick="rapido('clan'); fecharModais();">Listar Clãs</button>
-                <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Gangues</button>
-                <button class="btn-cmd clan" onclick="setCmd('criar_clan '); fecharModais();">Criar Clã (20.000 GC)</button>
-                <button class="btn-cmd clan" onclick="setCmd('entrar_clan '); fecharModais();">Pedir Entrada</button>
-            </div>
-        `;
-        return;
-    }
-    const c = p.clanData;
-    const isChefe = p.cargoClan === "chefe";
-    const isLideranca = ["chefe", "subchefe", "gerente"].includes(p.cargoClan);
-
-    let pendHtml = "";
-    if (isLideranca) {
-        const listaP = c.pendentes || [];
-        pendHtml = `<div class="sec-title" style="color:#ffe033">Pedidos de Entrada (${listaP.length})</div>`;
-        if (!listaP.length) pendHtml += `<div style="font-size:11px;color:#777;margin-bottom:6px;">Nenhuma solicitação pendente.</div>`;
-        else listaP.forEach(cand => {
-            pendHtml += `<div class="member-row"><span><b>${cand}</b> pediu entrada</span><div><button class="mini-btn" onclick="rapido('aceitar_clan ${cand}'); fecharModais();">ACEITAR</button><button class="mini-btn red" onclick="rapido('recusar_clan ${cand}'); fecharModais();">RECUSAR</button></div></div>`;
-        });
-    }
-
-    const onCount = c.listaMembros.filter(m => m.online).length;
-    const offCount = c.listaMembros.length - onCount;
-    let membrosHtml = `
-        <div class="sec-title" style="margin-top:8px;">Roster da Facção (${onCount}/${c.listaMembros.length} Online)</div>
-        <div class="rp-filter-bar">
-            <div class="rp-filter-btn active" id="rpf-all" onclick="filtrarMembrosRP('all')">TODOS (${c.listaMembros.length})</div>
-            <div class="rp-filter-btn" id="rpf-on" onclick="filtrarMembrosRP('on')">ONLINE (${onCount})</div>
-            <div class="rp-filter-btn" id="rpf-off" onclick="filtrarMembrosRP('off')">OFFLINE (${offCount})</div>
-        </div>
-        <div id="rp-roster-list">
-    `;
-    c.listaMembros.forEach(m => {
-        let acoes = "";
-        if (m.nome !== p.nome && isLideranca) {
-            acoes += `<button class="mini-btn" style="border-color:#ffe033;color:#ffe033" onclick="setCmd('doar_membro ${m.nome} '); fecharModais();">💸 ENVIAR GC</button>`;
-            if (m.nome !== c.lider && !(!isChefe && ["gerente", "subchefe"].includes(m.cargo))) {
-                acoes += `<button class="mini-btn" onclick="abrirSeletorCargo('${m.nome}', '${p.cargoClan}')">🎖 CARGO</button>`;
-                acoes += `<button class="mini-btn red" onclick="rapido('expulsar_clan ${m.nome}'); fecharModais();">EXPULSAR</button>`;
-            }
-        }
-        membrosHtml += `
-            <div class="rp-member-card ${m.online ? "online" : ""}" data-status="${m.online ? "on" : "off"}">
-                <div class="rp-m-top">
-                    <div class="rp-m-name"><span class="rp-m-id">#${m.id || 0}</span> ${m.nome} <span class="badge-cargo c-${m.cargo}">${m.cargo.toUpperCase()}</span></div>
-                    <span style="font-size:10px;font-weight:800;color:${m.online ? "#1aff5c" : "#777"}">${m.online ? "● ONLINE" : "○ OFFLINE"}</span>
-                </div>
-                <div class="rp-m-sub"><span>Nível: <b>NV.${m.nivel || 1}</b></span><span>Contribuição: <b style="color:#ffe033">${m.doado || 0} GC</b></span></div>
-                ${acoes ? `<div class="rp-m-actions">${acoes}</div>` : ""}
-            </div>
-        `;
-    });
-    membrosHtml += `</div>`;
-
-    let histHtml = (c.historico && c.historico.length > 0) ? `<div class="sec-title" style="margin-top:8px;">Histórico do Cofre</div><div class="hist-box">${c.historico.map(h => `<div>${h}</div>`).join("")}</div>` : "";
-    let gestaoHtml = isLideranca ? `
-        <div class="sec-title" style="margin-top:8px;">Gestão da Liderança</div>
-        <div class="grid-menu">
-            <button class="btn-cmd clan" onclick="rapido('upar_clan'); fecharModais();">Upar Clã (${c.nivel * 1500} GC)</button>
-            <button class="btn-cmd clan" onclick="setCmd('sacar_clan '); fecharModais();">Sacar Cofre</button>
-            <button class="btn-cmd clan" onclick="setCmd('doar_membro '); fecharModais();">Doar p/ Membro</button>
-            <button class="btn-cmd clan" onclick="setCmd('mural_clan '); fecharModais();">Editar Mural</button>
-            <button class="btn-cmd clan" onclick="setCmd('atacar_clan '); fecharModais();">Atacar Gangue</button>
-            <button class="btn-cmd clan" onclick="rapido('top_clans'); fecharModais();">Top Gangues</button>
-        </div>` : "";
-
-    menuClanDinamico.innerHTML = `
-        <div class="clan-card">
-            <div class="clan-header-row"><span class="clan-tag-big">[${c.tag}] ${c.nome}</span><span class="badge-cargo c-${p.cargoClan}">${p.cargoClan.toUpperCase()}</span></div>
-            <div class="clan-stats-grid">
-                <div><div style="color:#8fb899">NÍVEL</div><b>Nv.${c.nivel} (+${c.nivel*10}%)</b></div>
-                <div><div style="color:#8fb899">COFRE</div><b style="color:#ffe033">${c.cofre} GC</b></div>
-                <div><div style="color:#8fb899">REPUTAÇÃO</div><b style="color:#29f6ff">${c.rep} REP</b></div>
-            </div>
-            ${c.mural ? `<div class="clan-mural-box"><b>MURAL:</b> ${c.mural}</div>` : ""}
-        </div>
-        ${pendHtml}${membrosHtml}${histHtml}
-        <div class="sec-title" style="margin-top:8px;">Ações Rápidas</div>
-        <div class="grid-menu">
-            <button class="btn-cmd clan" onclick="abrirChatClanVisual()">💬 Chat do Clã</button>
-            <button class="btn-cmd clan" onclick="setCmd('doar_clan '); fecharModais();">Doar ao Cofre</button>
-            <button class="btn-cmd btn-danger" style="grid-column:span 2" onclick="confirmarSairClan()">Sair do Clã</button>
-        </div>
-        ${gestaoHtml}
-    `;
-}
-renderEssenciais(null);
-function formatarClicavel(txt) {
-    let s = txt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    s = s.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/g, `<span class="cli-link" onclick="rapido('hack $1')">$1</span>`);
-    s = s.replace(/ID:\s*#(\d+)/g, `ID: <span class="cli-link" onclick="setCmd('vender $1 ')">#$1</span>`);
-    s = s.replace(/comprar_dados\s+(\d+)/g, `<span class="cli-link" onclick="rapido('comprar_dados $1')">[COMPRAR #$1]</span>`);
-    s = s.replace(/\[CLÃ-TAG:([A-Z0-9]+)\]/g, `<span class="cli-link" onclick="rapido('entrar_clan $1')">[ENTRAR $1]</span>`);
-    return s;
-}
-function atualizarDisplay() { textoCmd.textContent = buffer; }
-function setCmd(t) { vibrar(15); buffer = t; atualizarDisplay(); }
-function limparTela() { log.innerHTML = `<div class="log-banner">=== TERMINAL LIMPO ===</div>`; }
-function addLog(t, c = "#1aff5c") { const d = document.createElement("div"); d.className = "log-line"; d.style.color = c; d.innerHTML = formatarClicavel(t); log.appendChild(d); log.scrollTop = log.scrollHeight; }
-function rapido(c) { vibrar(15); addLog(`$ ${c}`, "#7ca386"); if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); } socket.emit("comando", c); }
-function pressionarTecla(t) {
-            if (t === "SHIFT") {
-                shiftMode = (shiftMode + 1) % 3;
-                desenharTeclado();
-                return;
-            } else if (t === "APAGAR") {
-                buffer = buffer.slice(0, -1);
-            } else if (t === "ESPAÇO") {
-                buffer += " ";
-            } else if (t === "ENTER") {
-                const c = buffer.trim();
-                if (c) {
-                    if (c.toLowerCase() === "cls" || c.toLowerCase() === "clear") limparTela();
-                    else {
-                        if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); }
-                        addLog(`$ ${c}`, "#7ca386");
-                        socket.emit("comando", c);
-                    }
-                    buffer = "";
-                }
-            } else {
-                const ch = shiftMode > 0 ? t.toUpperCase() : t;
-                buffer += ch;
-                if (shiftMode === 1) { shiftMode = 0; desenharTeclado(); }
-            }
-            atualizarDisplay();
-        }
-        socket.on("clan_chat", m => { if (playerAtual && playerAtual.clanData) { if (!playerAtual.clanData.chatLog) playerAtual.clanData.chatLog = []; playerAtual.clanData.chatLog.push(m); const feed = document.getElementById("clan-chat-feed"); if (feed) { const vz = document.getElementById("chat-vazio-aviso"); if (vz) vz.remove(); feed.innerHTML += `<div class="chat-bubble ${m.cargo}"><div class="chat-meta"><span>${m.autor} [${m.cargo.toUpperCase()}]</span><span style="color:#777">${m.hora}</span></div><div style="color:#fff">${m.texto}</div></div>`; feed.scrollTop = feed.scrollHeight; } } });
-        
-        let histCmds = [], histIdx = -1;
-        document.addEventListener("keydown", (e) => {
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
-            const mb = document.getElementById("modal-bank");
-            const mc = document.getElementById("modal-clan");
-            const mg = document.getElementById("modal-guia");
-            const ml = document.getElementById("modal-loja");
-            const mp = document.getElementById("modal-pc");
-
-            if (e.key === "Escape") { fecharModais(); return; }
-
-            // 1. Se o GHOST BANK estiver aberto
-            if (mb && mb.style.display === "block") {
-                if (!bankDesbloqueado) {
-                    if (e.key === "Backspace") { e.preventDefault(); digitarSenhaBanco("DEL"); }
-                    else if (e.key === "Enter") { e.preventDefault(); destravarBanco(); }
-                    else if (e.key.length === 1) { e.preventDefault(); digitarSenhaBanco(e.key); }
-                    return;
-                }
-                if (e.key === "Tab") { e.preventDefault(); setBankFoco(bankFoco === "dest" ? "val" : "dest"); }
-                else if (e.key === "Backspace") {
-                    e.preventDefault();
-                    if (bankFoco === "dest") bankDest = bankDest.slice(0, -1);
-                    else bankVal = bankVal.slice(0, -1);
-                } else if (e.key === "Enter") {
-                    e.preventDefault();
-                    if (bankAbaAtual === "pix" && bankDest && bankVal) { rapido("pix " + bankDest + " " + bankVal); setTimeout(() => abrirBanco("ext"), 300); }
-                } else if (e.key.length === 1) {
-                    if (bankFoco === "dest") bankDest += e.key;
-                    else if ("0123456789".includes(e.key)) bankVal += e.key;
-                }
-                const dEl = document.getElementById("bf-dest"), vEl = document.getElementById("bf-val");
-                if (dEl) dEl.textContent = bankDest || "Toque para digitar...";
-                if (vEl) vEl.textContent = bankVal ? bankVal + " GC" : "0 GC";
-                return;
-            }
-
-            // 2. Se o Chat Interno do Cla estiver aberto
-            const clanDisp = document.getElementById("clan-texto-cmd");
-            if (mc && mc.style.display === "block" && clanDisp) {
-                if (e.key === "Backspace") { e.preventDefault(); clanBuffer = clanBuffer.slice(0, -1); }
-                else if (e.key === "Enter") {
-                    e.preventDefault();
-                    const msg = clanBuffer.trim();
-                    if (msg) { socket.emit("comando", "cc " + msg); clanBuffer = ""; }
-                } else if (e.key.length === 1) {
-                    e.preventDefault(); clanBuffer += e.key;
-                }
-                clanDisp.textContent = clanBuffer;
-                return;
-            }
-
-            // Ignora se outro modal sem campo de texto estiver aberto
-            if ((mc && mc.style.display === "block") || (mg && mg.style.display === "block") ||
-                (ml && ml.style.display === "block") || (mp && mp.style.display === "block") ||
-                (modalOps.style.display === "block") || (modalCfg.style.display === "block")) return;
-
-            // 3. Terminal Principal no PC
-            if (e.key === "Backspace") { e.preventDefault(); pressionarTecla("APAGAR"); }
-            else if (e.key === "Enter") {
-                e.preventDefault();
-                if (buffer.trim()) { histCmds.unshift(buffer.trim()); histIdx = -1; }
-                pressionarTecla("ENTER");
-            } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                if (histCmds.length && histIdx + 1 < histCmds.length) { histIdx++; buffer = histCmds[histIdx]; atualizarDisplay(); }
-            } else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                if (histIdx > 0) { histIdx--; buffer = histCmds[histIdx]; atualizarDisplay(); }
-                else { histIdx = -1; buffer = ""; atualizarDisplay(); }
-            } else if (e.key.length === 1) {
-                e.preventDefault();
-                buffer += e.key;
-                atualizarDisplay();
-            }
-        });
-
-        
-        socket.on("abrir_ranking", data => {
-            vibrar(15); fecharModais();
-            const mr = document.getElementById("modal-rank"), rc = document.getElementById("rank-conteudo");
-            if (!mr || !rc) return;
-            mr.style.display = "block";
-            document.getElementById("rtab-hackers").classList.toggle("active", data.aba === "hackers");
-            document.getElementById("rtab-clans").classList.toggle("active", data.aba === "clans");
-            const lista = data.lista || [];
-            if (!lista.length) { rc.innerHTML = `<div style="text-align:center;color:#777;padding:30px;">Nenhum registro encontrado ainda.</div>`; return; }
-
-            const fmtItem = (it, pos) => {
-                if (!it) return `<div class="pod-col pod-${pos}"><div class="pod-name">---</div><div class="pod-sub">-</div><div class="pod-block">#${pos}</div></div>`;
-                const crown = pos === 1 ? "👑 " : "";
-                if (data.aba === "hackers") {
-                    const tag = it.clan ? `[${it.clan}] ` : "";
-                    return `<div class="pod-col pod-${pos}">
-                        <div class="pod-name">${crown}${tag}${it.nome}</div>
-                        <div class="pod-sub">NV.${it.nivel} • ${it.totalGC} GC</div>
-                        <div class="pod-block"><span style="font-size:18px;">#${pos}</span><span style="font-size:10px;">NV.${it.nivel}</span></div>
-                    </div>`;
-                } else {
-                    return `<div class="pod-col pod-${pos}">
-                        <div class="pod-name">${crown}[${it.tag}] ${it.nome}</div>
-                        <div class="pod-sub">${it.rep} REP • NV.${it.nivel}</div>
-                        <div class="pod-block"><span style="font-size:18px;">#${pos}</span><span style="font-size:10px;">${it.membros} MEMBROS</span></div>
-                    </div>`;
-                }
-            };
-
-            const podiumHtml = `<div class="podium-stage">${fmtItem(lista[1], 2)}${fmtItem(lista[0], 1)}${fmtItem(lista[2], 3)}</div>`;
-            const restoHtml = lista.slice(3).map((it, idx) => {
-                const pos = idx + 4;
-                if (data.aba === "hackers") {
-                    return `<div class="rank-row"><div><b style="color:#8fb899">#${pos}</b> <b>${it.clan ? "["+it.clan+"] " : ""}${it.nome}</b></div><div style="color:#ffe033;font-weight:800">NV.${it.nivel} • ${it.totalGC} GC</div></div>`;
-                } else {
-                    return `<div class="rank-row"><div><b style="color:#8fb899">#${pos}</b> <b>[${it.tag}] ${it.nome}</b></div><div style="color:#29f6ff;font-weight:800">${it.rep} REP • NV.${it.nivel}</div></div>`;
-                }
-            }).join("");
-
-            rc.innerHTML = podiumHtml + (restoHtml ? `<div class="sec-title">Classificação Geral</div>` + restoHtml : "");
-        });
-
-        let _pixPollTimer = null;
-function iniciarChecagemPix(paymentId, produto) {
-    if (_pixPollTimer) clearInterval(_pixPollTimer);
-    _pixPollTimer = setInterval(async () => {
-        const mv = document.getElementById("modal-vip");
-        if (!mv || mv.style.display === "none") { clearInterval(_pixPollTimer); return; }
-        try {
-            const r = await fetch("/api/pix/status/" + paymentId);
-            const d = await r.json();
-            if (d.status === "approved") {
-                clearInterval(_pixPollTimer);
-                fecharModais();
-                cyberAlert("✅ PAGAMENTO APROVADO!", `Seu pacote (${produto}) foi creditado automaticamente na sua conta!`, "#1aff5c");
-            }
-        } catch (e) {}
-    }, 3000);
-}
-
-
-async function abrirCheckoutCartao(produto, valorReais, codigoCmd) {
-    const vc = document.getElementById("vip-conteudo");
-    const p = playerAtual;
-    if (!p || !vc) return;
-    vc.innerHTML = `<div style="text-align:center;padding:35px;color:#29f6ff;font-weight:bold;">💳 Gerando checkout seguro de Cartão...</div>`;
-    try {
-        const resp = await fetch("/api/cartao/criar", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nick: p.nome, produtoId: codigoCmd })
-        });
-        const dados = await resp.json();
-        if (!resp.ok || !dados.init_point) {
-            vc.innerHTML = `<div class="vip-banner"><div class="vip-title"><span>⚠️ AVISO DO GATEWAY</span></div><div class="vip-perks">${dados.erro || "Não foi possível abrir o pagamento por cartão."}</div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button></div>`;
-            return;
-        }
-        vc.innerHTML = `
-            <div class="vip-banner" style="text-align:center;">
-                <div class="vip-title"><span>💳 CARTÃO DE CRÉDITO / MP</span><span>${valorReais}</span></div>
-                <div class="vip-perks">Produto: <b>${produto}</b> • Conta: <b>${p.nome}</b><br>Parcele em até 12x no cartão com entrega automática após aprovação!</div>
-                <a href="${dados.init_point}" target="_blank" rel="noopener" class="btn-cmd" style="display:block;width:100%;box-sizing:border-box;text-decoration:none;background:#29f6ff22;border-color:#29f6ff;color:#29f6ff;padding:12px;margin:10px 0;font-weight:bold;">💳 ABRIR PAGAMENTO COM CARTÃO</a>
-                <button class="btn-cmd" style="width:100%;margin-bottom:6px;background:#1aff5c22;border-color:#1aff5c;color:#1aff5c;" onclick="socket.emit('comando','login ' + playerAtual.nome + ' ' + playerAtual.senha); cyberAlert('🔄 SINCRONIZANDO', 'Verificando pagamentos aprovados na sua conta...', '#1aff5c');">✅ JÁ PAGUEI NO CARTÃO (RESGATAR)</button>
-                <button class="btn-cmd" style="width:100%;" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
-            </div>
-        `;
-        window.open(dados.init_point, "_blank");
-    } catch (e) {
-        vc.innerHTML = `<div class="vip-banner"><div class="vip-perks">Erro de conexão: ${e.message}</div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button></div>`;
-    }
-}
-
-async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
-    const vc = document.getElementById("vip-conteudo");
-    const p = playerAtual;
-    if (!p) return;
-    vc.innerHTML = `<div style="text-align:center;padding:35px;color:#ffe033;font-weight:bold;">⚡ Gerando QR Code PIX seguro...</div>`;
-    try {
-        const resp = await fetch("/api/pix/criar", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nick: p.nome, produtoId: codigoCmd })
-        });
-        const dados = await resp.json();
-        if (!resp.ok || !dados.copiaCola) {
-            vc.innerHTML = `<div class="vip-banner"><div class="vip-title"><span>⚠ AVISO DO GATEWAY</span></div><div class="vip-perks">${dados.erro || "Não foi possível gerar o PIX agora."}</div></div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button>`;
-            return;
-        }
-        vc.innerHTML = `
-            <div class="vip-banner">
-                <div class="vip-title"><span>⚡ PIX AUTOMÁTICO</span><span>${valorReais}</span></div>
-                <div class="vip-perks">Produto: <b>${produto}</b> • Conta: <b>${p.nome}</b></div>
-                <button class="btn-cmd" style="width:100%;margin-bottom:8px;background:#29f6ff22;border-color:#29f6ff;color:#29f6ff;font-weight:bold;" onclick="abrirCheckoutCartao('${produto}', '${valorReais}', '${codigoCmd}')">💳 PAGAR COM CARTÃO DE CRÉDITO (ATÉ 12x)</button><div class="pix-box">
-                    <img src="data:image/png;base64,${dados.qrBase64}" style="width:155px;height:155px;border-radius:6px;background:#fff;padding:4px;margin-bottom:6px;" />
-                    <div style="font-size:10px;color:#8fb899;margin-bottom:3px;">CÓDIGO PIX COPIA E COLA:</div>
-                    <div style="font-size:10px;color:#1aff5c;background:#020804;padding:6px;border-radius:4px;word-break:break-all;max-height:48px;overflow:hidden;">${dados.copiaCola}</div>
-                </div>
-                <div style="font-size:11px;color:#d6f5de;margin-bottom:8px;">Assim que você concluir o pagamento no app do seu banco, o sistema libera seus benefícios <b>automaticamente em segundos</b>!</div>
-                <button class="btn-vip-buy" onclick="navigator.clipboard && navigator.clipboard.writeText('${dados.copiaCola}'); cyberAlert('✅ CÓDIGO COPIADO', 'Cole o código na opção PIX Copia e Cola do seu banco. A entrega é automática!', '#1aff5c');">📋 COPIAR CÓDIGO PIX</button>
-            </div>
-            <button class="btn-cmd" style="width:100%;margin-top:6px;border-color:#29f6ff;color:#29f6ff" onclick="fetch('/api/pix/status/' + '${dados.paymentId}').then(r=>r.json()).then(d=>{ if(d.status==='approved'){ fecharModais(); cyberAlert('✅ APROVADO!', 'Benefícios liberados!', '#1aff5c'); } else { cyberAlert('⏳ AGUARDANDO BANCO', 'Status atual: ' + d.status + '. Aguarde alguns segundos após pagar.', '#ffe033'); } })">🔄 JÁ PAGUEI (VERIFICAR AGORA)</button>
-            <button class="btn-cmd" style="width:100%;margin-top:6px;" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
-        `;
-        iniciarChecagemPix(dados.paymentId, produto);
-    } catch (e) {
-        vc.innerHTML = `<div style="color:#ff3b5c;text-align:center;padding:20px;">Erro de conexão com o servidor de pagamentos.</div>`;
-    }
-}
-
-function abrirLojaVip(aba) {
-    if (!playerAtual) return cyberAlert("🔒 ACESSO NEGADO", "Faça login na sua conta primeiro!", "#ff3b5c");
-    vibrar(15); fecharModais();
-    const mv = document.getElementById("modal-vip"), vc = document.getElementById("vip-conteudo");
-    mv.style.display = "block";
-    ["prime", "gc", "temas"].forEach(t => { const el = document.getElementById("vtab-" + t); if (el) el.classList.toggle("active", t === aba); });
-    const p = playerAtual;
-
-    if (aba === "prime") {
-        const statusTxt = p.isVip ? `<span style="color:#1aff5c">● ATIVO</span>` : `<span style="color:#ffe033">R$ 14,90 / 30d</span>`;
-        vc.innerHTML = `
-            <div class="vip-banner">
-                <div class="vip-title"><span>👑 ASSINATURA GHOST PRIME</span>${statusTxt}</div>
-                <div class="vip-perks">
-                    • Tag dourada <b>[VIP]</b> em destaque no servidor<br>
-                    • <b>+25% Ghost Coins</b> e <b>+25% XP</b> em minerações e invasões<br>
-                    • <b>Daily Drop:</b> +1.500 GC grátis todo dia ao logar<br>
-                    • Acesso livre a todos os <b>Temas Exclusivos</b> do Terminal
-                </div>
-                <button class="btn-vip-buy" onclick="abrirCheckoutPix('GHOST PRIME (30 Dias)', 'R$ 14,90', 'vip30')">ASSINAR GHOST PRIME (R$ 14,90)</button>
-            </div>
-        `;
-    } else if (aba === "gc") {
-        const pacs = [
-            { cod: "1k", nome: "⚡ Pacote Starter", desc: "+1.000 Ghost Coins direto na carteira.", preco: "R$ 0,99" },
-            { cod: "5k", nome: "Pacote Script Kiddie", desc: "+5.000 Ghost Coins direto na carteira.", preco: "R$ 4,90" },
-            { cod: "15k", nome: "Pacote Black Hat", desc: "+15.000 GC + Escudo Fantasma (30 min).", preco: "R$ 12,90" },
-            { cod: "25k", nome: "Pacote Fundador de Gangue", desc: "+25.000 GC (cria seu Clã!) + Overclock 2x.", preco: "R$ 19,90" },
-            { cod: "65k", nome: "Pacote Sindicato", desc: "+65.000 GC + 3 Vírus Trojan.", preco: "R$ 44,90" },
-            { cod: "150k", nome: "🔥 Pacote Império DarkNet", desc: "+150.000 GC + 5 Vírus Trojan + Overclock 2x (30m).", preco: "R$ 89,90" },
-            { cod: "300k", nome: "👑 Pacote Soberano Global", desc: "+300.000 GC + 10 Vírus Trojan + Escudo (1h).", preco: "R$ 149,90" }
-        ];
-        vc.innerHTML = pacs.map(pk => `
-            <div class="shop-item" style="border-color:rgba(255,224,51,0.4)">
-                <div class="shop-info"><div class="shop-name" style="color:#ffe033">${pk.nome}</div><div class="shop-desc">${pk.desc}</div></div>
-                <button class="btn-buy" style="background:#5c4500;border-color:#ffe033;color:#ffe033" onclick="abrirCheckoutPix('${pk.nome}', '${pk.preco}', '${pk.cod}')">${pk.preco}</button>
-            </div>
-        `).join("");
-    } else {
-        const temas = [
-            { id: "matrix", nome: "Verde Matrix (Padrão)", desc: "Visual clássico terminal hacker.", cor: "#1aff5c" },
-            { id: "blood", nome: "Vermelho Blood (VIP)", desc: "Terminal ofensivo vermelho carmesim.", cor: "#ff3b5c" },
-            { id: "cyber", nome: "Roxo Cyberpunk (VIP)", desc: "Neon violeta e ciano futurista.", cor: "#e099ff" },
-            { id: "gold", nome: "Ouro Negro (VIP)", desc: "Interface de elite dourada.", cor: "#ffe033" }
-        ];
-        vc.innerHTML = `<div style="font-size:11px;color:#99c7a6;margin-bottom:8px;">Assinantes <b>GHOST PRIME</b> desbloqueiam todos os temas automaticamente!</div>` +
-            temas.map(tm => `
-                <div class="shop-item">
-                    <div class="shop-info"><div class="shop-name" style="color:${tm.cor}">${tm.nome}</div><div class="shop-desc">${tm.desc}</div></div>
-                    <button class="btn-buy" onclick="rapido('tema ${tm.id}'); fecharModais();">APLICAR</button>
-                </div>
-            `).join("");
-    }
-}
-
-socket.on("aplicar_tema", t => {
-    document.body.classList.remove("tema-blood", "tema-cyber", "tema-gold");
-    if (t && t !== "matrix") document.body.classList.add("tema-" + t);
-});
-
-        let _mgInterval = null;
-socket.on("solicitar_minigame_pvp", alvoNick => {
-    socket.emit("pvp_iniciar_minigame", alvoNick);
-});
 
 socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo, nivel = 1 }) => {
     vibrar(35);
@@ -2092,7 +1240,7 @@ socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo, nivel = 1 }) 
     mm.style.display = "block";
     card.classList.toggle("def", tipo === "defesa");
     const nv = Number(nivel) || (playerAtual ? (playerAtual.cpu || 1) : 1);
-    const modo = nv >= 7 ? "lab5" : nv >= 5 ? "seq" : nv >= 3 ? "lab4" : "classico";
+    const modosPool = ["classico", "lab4", "seq", "lab5"]; const modo = modosPool[Math.floor(Math.random() * modosPool.length)];
     const totalAlvos = tipo === "ataque" ? 4 : 3;
     let acertos = 0, encerrado = false;
     const fim = Date.now() + (tempo * 1000);
@@ -2402,6 +1550,131 @@ socket.on("acao_progresso", d => {
       socket.on("abrir_emails", (lista) => {
         window.renderizarCardsEmail(lista);
         document.getElementById("modal-inbox-ghost").style.display = "flex";
+      });
+    }
+  }, 300);
+})();
+</script>
+
+<div id="modal-radar-ghost" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9400;align-items:center;justify-content:center;padding:12px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#0a0f18;border:1px solid #38f2ff;border-radius:10px;width:100%;max-width:440px;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 0 24px rgba(56,242,255,0.18);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #1e293b;">
+      <div>
+        <span style="color:#38f2ff;font-weight:900;font-size:14px;">📡 RADAR DE REDE</span>
+        <span id="radar-atk-badge" style="margin-left:8px;font-size:11px;color:#2dff75;font-weight:700;"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button onclick="rapido('scan')" style="background:#0d2536;border:1px solid #38f2ff;color:#38f2ff;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">🔄 ATUALIZAR</button>
+        <button onclick="document.getElementById('modal-radar-ghost').style.display='none'" style="background:none;border:none;color:#ff3b5c;font-size:18px;font-weight:bold;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <div id="radar-contrato-box" style="padding:8px 12px 0 12px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 6px 12px;">
+      <button id="rtab-bots" onclick="mudarAbaRadar('bots')" style="background:#112233;border:1px solid #38f2ff;color:#38f2ff;padding:8px;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;">🤖 SERVIDORES / BOTS</button>
+      <button id="rtab-players" onclick="mudarAbaRadar('players')" style="background:#0c131f;border:1px solid #1e293b;color:#94a3b8;padding:8px;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;">👤 HACKERS ONLINE</button>
+    </div>
+    <div id="radar-lista-cards" style="padding:8px 12px 12px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  window._dadosRadar = null;
+  window._abaRadar = "bots";
+
+  window.mudarAbaRadar = function(aba) {
+    window._abaRadar = aba;
+    const bBot = document.getElementById("rtab-bots");
+    const bPly = document.getElementById("rtab-players");
+    if (bBot && bPly) {
+      bBot.style.background = aba === "bots" ? "#112233" : "#0c131f";
+      bBot.style.borderColor = aba === "bots" ? "#38f2ff" : "#1e293b";
+      bBot.style.color = aba === "bots" ? "#38f2ff" : "#94a3b8";
+      bPly.style.background = aba === "players" ? "#261c0b" : "#0c131f";
+      bPly.style.borderColor = aba === "players" ? "#ffe033" : "#1e293b";
+      bPly.style.color = aba === "players" ? "#ffe033" : "#94a3b8";
+    }
+    window.renderizarRadarScan();
+  };
+
+  window.iniciarInvasaoRadar = function(ip, modoAuto = false) {
+    document.getElementById("modal-radar-ghost").style.display = "none";
+    if (modoAuto) rapido("suite_3em1 " + ip);
+    else rapido("hack " + ip);
+  };
+
+  window.renderizarRadarScan = function() {
+    const d = window._dadosRadar;
+    if (!d) return;
+    const badge = document.getElementById("radar-atk-badge");
+    if (badge) badge.textContent = "⚔️ Seu Ataque: Nv." + (d.meuAtk || 1);
+
+    const cBox = document.getElementById("radar-contrato-box");
+    if (cBox) {
+      cBox.innerHTML = d.contrato ? `
+        <div style="background:#1c1706;border:1px solid #ffe033;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:10px;font-weight:800;color:#ffe033;">🎯 CONTRATO PRIORITÁRIO (+${d.contrato.bonus} GC)</div>
+            <div style="font-size:12px;color:#fff;font-weight:700;">${d.contrato.nome} <span style="color:#94a3b8;font-size:11px;">(${d.contrato.ip})</span></div>
+          </div>
+          <button onclick="iniciarInvasaoRadar('${d.contrato.ip}')" style="background:#ffe033;color:#000;border:none;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer;">⚡ INVADIR</button>
+        </div>` : "";
+    }
+
+    const cont = document.getElementById("radar-lista-cards");
+    if (!cont) return;
+
+    if (window._abaRadar === "bots") {
+      const lista = d.bots || [];
+      if (!lista.length) {
+        cont.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:20px;">Nenhum servidor detectado.</div>`;
+        return;
+      }
+      cont.innerHTML = lista.map(b => {
+        const ehContrato = d.contrato && d.contrato.ip === b.ip;
+        const podeVencer = (d.meuAtk || 1) >= (b.def || 1);
+        const corDef = podeVencer ? "#2dff75" : "#ff3b5c";
+        const btnSuite = d.temSuite ? `<button onclick="iniciarInvasaoRadar('${b.ip}', true)" style="background:#1b1130;border:1px solid #a855f7;color:#d8b4fe;border-radius:6px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer;">🤖 3-EM-1</button>` : "";
+        return `
+          <div style="background:#0d1421;border:1px solid ${ehContrato ? '#ffe033' : '#1e293b'};border-left:3px solid ${corDef};border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#fff;">${b.nome} ${ehContrato ? '<span style="color:#ffe033;font-size:10px;">[CONTRATO]</span>' : ''}</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">IP: <b style="color:#38f2ff;">${b.ip}</b> • Def: <b style="color:${corDef};">Nv.${b.def}</b></div>
+              <div style="font-size:11px;color:#2dff75;margin-top:2px;">💰 ~${b.recompensa} GC</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              ${btnSuite}
+              <button onclick="iniciarInvasaoRadar('${b.ip}')" style="background:#0d2b1d;border:1px solid #2dff75;color:#2dff75;border-radius:6px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer;">⚡ INVADIR</button>
+            </div>
+          </div>`;
+      }).join("");
+    } else {
+      const lista = d.players || [];
+      if (!lista.length) {
+        cont.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:24px 0;">Nenhum outro hacker online no momento.<br>Use a aba <b>Servidores / Bots</b> para invadir!</div>`;
+        return;
+      }
+      cont.innerHTML = lista.map(pl => {
+        const tagC = pl.clan ? `<span style="color:#ffe033;">[${pl.clan}]</span> ` : "";
+        return `
+          <div style="background:#0d1421;border:1px solid #1e293b;border-left:3px solid #ffe033;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:#fff;">${tagC}${pl.nome} <span style="font-size:10px;color:#38f2ff;">Nv.${pl.nivel}</span></div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">IP: <b style="color:#38f2ff;">${pl.ip}</b> • Firewall: <b style="color:#ffe033;">Nv.${pl.def}</b></div>
+            </div>
+            ${pl.escudo ? `<span style="font-size:11px;color:#38f2ff;font-weight:800;">🛡️ ESCUDO</span>` : `<button onclick="iniciarInvasaoRadar('${pl.ip}')" style="background:#2b1219;border:1px solid #ff3b5c;color:#ff3b5c;border-radius:6px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer;">⚔️ ATACAR</button>`}
+          </div>`;
+      }).join("");
+    }
+  };
+
+  const aguardarSockRadar = setInterval(() => {
+    if (typeof socket !== "undefined" && socket) {
+      clearInterval(aguardarSockRadar);
+      socket.on("abrir_radar_scan", (dados) => {
+        window._dadosRadar = dados;
+        window.renderizarRadarScan();
+        document.getElementById("modal-radar-ghost").style.display = "flex";
       });
     }
   }, 300);
