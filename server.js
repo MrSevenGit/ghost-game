@@ -74,11 +74,60 @@ function finalizarDueloPvp(dueloId) {
         }
         const tagCrit = d.acertosAtk >= 4 ? " [CRÍTICO +30%]" : "";
         if (sAtk) { sAtk.emit("msg", { texto: `[SUCESSO${tagCrit}] Invadiu ${bot.nome}! +${ganho} GC | +${xpGanho} XP`, cor: "#1aff5c" }); sAtk.emit("bot_hackeado_ok", { ip: bot.ip, nome: bot.nome }); }
-        if (d.acertosAtk >= 4 || Math.random() < 0.7) {
-            const novoDado = { id: nextDadoId++, nome: bot.dado, vitima: bot.nome, valor: Math.floor(bot.recompensa * 0.75 * multCrit) };
-            if (!atk.inventario) atk.inventario = [];
-            atk.inventario.push(novoDado);
-            if (sAtk) sAtk.emit("msg", { texto: `[EXTRAÇÃO] Roubou "${novoDado.nome}" (ID: #${novoDado.id})!`, cor: "#ff55ff" });
+        // Pool de dados aleatorios conforme ferramentas instaladas (max 4 diferentes por alvo)
+        const poolTipos = [];
+        if ((atk.stealer || 0) > 0 || (atk.autoroot || 0) > 0) {
+            poolTipos.push(
+                { tipo: "LOGIN_SENHA", nome: `Credenciais_Root_${bot.nome}.txt`, mult: 0.55 },
+                { tipo: "DADOS_PESSOAIS", nome: `CPF_RG_Leak_${bot.nome}.csv`, mult: 0.65 },
+                { tipo: "TOKEN_2FA", nome: `Sessao_OAuth2FA_${bot.nome}.tok`, mult: 0.7 }
+            );
+        }
+        if ((atk.sniffer || 0) > 0 || (atk.autoroot || 0) > 0) {
+            poolTipos.push(
+                { tipo: "DADOS_BANCARIOS", nome: `Conta_SWIFT_PIX_${bot.nome}.bnk`, mult: 0.9 },
+                { tipo: "CHAVE_SSH", nome: `PrivateKey_RSA4096_${bot.nome}.pem`, mult: 0.85 },
+                { tipo: "CONTRATO_SIGILOSO", nome: `Dossie_Corporativo_${bot.nome}.pdf`, mult: 0.95 }
+            );
+        }
+        if ((atk.drainer || 0) > 0 || (atk.autoroot || 0) > 0) {
+            poolTipos.push({ tipo: "CARTEIRA_CRIPTO", nome: `Wallet_Seed_gBTC_${bot.nome}.wlt`, mult: 1.1 });
+        }
+        if (poolTipos.length === 0) {
+            poolTipos.push({ tipo: "LOG_BASICO", nome: bot.dado, mult: 0.45 });
+        }
+        // Embaralha e sorteia entre 1 e 4 dados unicos
+        for (let i = poolTipos.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [poolTipos[i], poolTipos[j]] = [poolTipos[j], poolTipos[i]];
+        }
+        const qtdDados = Math.min(4, poolTipos.length, (atk.autoroot > 0 ? 4 : Math.max(1, Math.min(3, Math.floor(Math.random() * 3) + (d.acertosAtk >= 4 ? 2 : 1)))));
+        const sorteados = poolTipos.slice(0, qtdDados);
+        if (!atk.inventario) atk.inventario = [];
+        sorteados.forEach(itemDado => {
+            if (itemDado.tipo === "CARTEIRA_CRIPTO") {
+                const btcGanho = Number(((0.015 + Math.random() * 0.045) * (bot.def || 1) * multCrit).toFixed(4));
+                atk.gbtc = Number(((atk.gbtc || 0) + btcGanho).toFixed(4));
+                if (!Array.isArray(atk.carteirasCripto)) atk.carteirasCripto = [];
+                atk.carteirasCripto.unshift({ alvo: bot.nome, qtd: btcGanho, hora: new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) });
+                if (atk.carteirasCripto.length > 20) atk.carteirasCripto.pop();
+                if (sAtk) sAtk.emit("msg", { texto: `[₿ CRIPTO DRENADO] +${btcGanho} gBTC de ${bot.nome}! Veja na aba Cripto do Ghost Bank.`, cor: "#ffe033" });
+            } else {
+                const novoDado = { id: nextDadoId++, nome: itemDado.nome, vitima: bot.nome, valor: Math.max(40, Math.floor(bot.recompensa * itemDado.mult * multCrit)) };
+                atk.inventario.push(novoDado);
+                if (sAtk) sAtk.emit("msg", { texto: `[EXTRAÇÃO] ${itemDado.tipo}: "${novoDado.nome}" (#${novoDado.id})`, cor: "#ff55ff" });
+            }
+        });
+        // Suite Valiosa Auto-Root 3-em-1: alem dos 4 dados, implanta botnet automaticamente e corta rastro pela metade
+        if ((atk.autoroot || 0) > 0) {
+            atk.rastreamento = Math.max(0, (atk.rastreamento || 0) - 10);
+            if ((atk.botnet || 0) > 0) {
+                if (!Array.isArray(atk.botsMinerando)) atk.botsMinerando = [];
+                if (!atk.botsMinerando.some(b => b.ip === bot.ip) && atk.botsMinerando.length < atk.botnet * 3) {
+                    atk.botsMinerando.push({ ip: bot.ip, nome: bot.nome, def: bot.def || 1, criadoEm: Date.now() });
+                    if (sAtk) sAtk.emit("msg", { texto: `[AUTO-ROOT 3-EM-1] Bot de mineração implantado automaticamente em ${bot.nome}!`, cor: "#1aff5c" });
+                }
+            }
         }
         if (atk.contratoAtual && atk.contratoAtual.ip === bot.ip) {
             ganho += atk.contratoAtual.bonus;
@@ -403,7 +452,7 @@ const EstadoSchema = new mongoose.Schema({
 }, { minimize: false });
 const Estado = mongoose.model('Estado', EstadoSchema);
 
-const CUSTO_CRIAR_CLAN = 2500;
+const CUSTO_CRIAR_CLAN = 50000;
 let bancoDados = {};
 let clans = {};
 
@@ -1111,7 +1160,11 @@ io.on('connection', (socket) => {
                 vpn: (p.vpn + 1) * 280,
                 rig: ((p.rig || 0) + 1) * 450,
                 bruteforce: ((p.bruteforce || 0) + 1) * 600,
-                botnet: ((p.botnet || 0) + 1) * 450,
+                botnet: ((p.botnet || 0) + 1) * 10000,
+                stealer: ((p.stealer || 0) + 1) * 1500,
+                sniffer: ((p.sniffer || 0) + 1) * 3000,
+                drainer: ((p.drainer || 0) + 1) * 5000,
+                autoroot: ((p.autoroot || 0) + 1) * 35000,
                 cleaner: ((p.cleaner || 0) + 1) * 450,
                 decrypt: ((p.decrypt || 0) + 1) * 550,
                 ssd: ((p.ssd || 0) + 1) * 420,
@@ -1132,6 +1185,10 @@ io.on('connection', (socket) => {
             else if (item === 'vpn') { p.vpn++; socket.emit('msg', { texto: `[HARDWARE] Placa VPN atualizada para Nv.${p.vpn}!`, cor: '#1aff5c' }); }
             else if (item === 'rig') { p.rig = (p.rig || 0) + 1; socket.emit('msg', { texto: `[HARDWARE] Mining Rig Nv.${p.rig} instalado (+${p.rig * 35} GC por mineração)!`, cor: '#ffe033' }); }
             else if (item === 'bruteforce') { p.bruteforce = (p.bruteforce || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] BruteForce.exe Nv.${p.bruteforce} (+${p.bruteforce} Poder de Ataque)!`, cor: '#29f6ff' }); }
+            else if (item === 'stealer') { p.stealer = (p.stealer || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] InfoStealer Nv.${p.stealer} instalado! Agora você extrai Logins, Senhas, Dados Pessoais e Tokens 2FA.`, cor: '#29f6ff' }); }
+            else if (item === 'sniffer') { p.sniffer = (p.sniffer || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] BankSniffer Nv.${p.sniffer} instalado! Agora você intercepta Dados Bancários, Chaves SSH e Contratos.`, cor: '#29f6ff' }); }
+            else if (item === 'drainer') { p.drainer = (p.drainer || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDrainer Nv.${p.drainer} instalado! Agora você drena Carteiras de Cripto (gBTC) dos alvos!`, cor: '#ffe033' }); }
+            else if (item === 'autoroot') { p.autoroot = (p.autoroot || 0) + 1; socket.emit('msg', { texto: `[SUITE ELITE] Ghost Auto-Root 3-em-1 Nv.${p.autoroot} instalado! Extrai 4 dados + implanta Botnet + limpa 50% do rastro automaticamente!`, cor: '#e099ff' }); }
             else if (item === 'botnet') { p.botnet = (p.botnet || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] Minerador Botnet Nv.${p.botnet} instalado! Limite: ${p.botnet * 3} bots escravos. Botão MINERAR desbloqueado!`, cor: '#1aff5c' }); }
             else if (item === 'cleaner') { p.cleaner = (p.cleaner || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] LogCleaner Pro Nv.${p.cleaner} instalado!`, cor: '#29f6ff' }); }
             else if (item === 'decrypt') { p.decrypt = (p.decrypt || 0) + 1; socket.emit('msg', { texto: `[SOFTWARE] CryptoDecryptor Nv.${p.decrypt} (+${p.decrypt * 25}% lucro revenda)!`, cor: '#29f6ff' }); }
@@ -1205,6 +1262,15 @@ io.on('connection', (socket) => {
                 p.dinheiro += ganho; salvarBanco(); atualizarHud(socket);
                 socket.emit('msg', `[+] Minerado: +${ganho} GC`);
             }, tMin);
+        } else if (acao === 'vender_cripto') {
+            const saldoBtc = Number(p.gbtc || 0);
+            if (saldoBtc <= 0) return socket.emit('msg', { texto: '[CRIPTO] Você não possui gBTC para converter.', cor: '#ff3b5c' });
+            const cotacao = Number(partes[1]) || 8500;
+            const totalGc = Math.max(10, Math.floor(saldoBtc * cotacao));
+            p.gbtc = 0;
+            p.dinheiro = (p.dinheiro || 0) + totalGc;
+            salvarBanco(); atualizarHud(socket);
+            return socket.emit('msg', { texto: `[₿ CRIPTO LIQUIDADO] Converteu ${saldoBtc} gBTC por +${totalGc} GC!`, cor: '#ffe033' });
         } else if (acao === 'limpar') {
             if (!(p.cleaner > 0)) return socket.emit('msg', { texto: '[FERRAMENTA BLOQUEADA] Compre o "LogCleaner Pro" na Loja Tech (aba Software) para limpar rastros!', cor: '#ff3b5c' });
             if (ocupados[socket.id]) return socket.emit('msg', { texto: 'Aguarde a tarefa atual!', cor: '#ff3b5c' });

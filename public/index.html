@@ -610,7 +610,7 @@ body.crt-on::after { opacity: 0.22 !important; }
             <div class="tab-row" style="grid-template-columns: repeat(3, 1fr);">
                 <button class="tab-btn" id="btab-pix" onclick="abrirBanco('pix')">💸 TRANSFERIR</button>
                 <button class="tab-btn" id="btab-cofre" onclick="abrirBanco('cofre')">🔐 COFRE</button>
-                <button class="tab-btn" id="btab-ext" onclick="abrirBanco('ext')">📜 EXTRATO</button>
+                <button class="tab-btn" id="btab-cripto" onclick="abrirBanco('cripto')">₿ CRIPTO</button><button class="tab-btn" id="btab-ext" onclick="abrirBanco('ext')">📜 EXTRATO</button>
             </div>
             <div id="banco-conteudo" style="max-height: 66dvh; overflow-y: auto;"></div>
         </div>
@@ -760,7 +760,25 @@ body.crt-on::after { opacity: 0.22 !important; }
                     } else if ([".", "_", "-"].includes(tecla)) {
                         btn.textContent = tecla;
                         btn.classList.add("key-sym");
-                    } else {
+                    } else if (aba === "cripto") {
+        const cotacao = Math.floor(8200 + Math.sin(Date.now() / 15000) * 950);
+        const saldoBtc = Number(p.gbtc || 0);
+        const valorEst = Math.floor(saldoBtc * cotacao);
+        const hist = Array.isArray(p.carteirasCripto) ? p.carteirasCripto : [];
+        const listaHtml = hist.length
+            ? hist.map(c => `<div class="ext-item"><div><b>₿ ${c.alvo}</b><div style="font-size:10px;color:#888;">${c.hora}</div></div><b style="color:#ffe033;">+${c.qtd} gBTC</b></div>`).join("")
+            : `<div style="color:#777;text-align:center;padding:16px;">Nenhuma carteira cripto drenada ainda.<br>Compre o <b>CryptoDrainer</b> na Loja Tech!</div>`;
+        bc.innerHTML = cardHtml + `
+            <div class="bank-card" style="text-align:center;">
+                <div style="font-size:12px;color:#ffe033;font-weight:800;">₿ CARTEIRA DARK-CRYPTO (gBTC)</div>
+                <div style="font-size:22px;font-weight:800;color:#fff;margin:6px 0;">${saldoBtc.toFixed(4)} gBTC</div>
+                <div style="font-size:11px;color:#2dff75;margin-bottom:10px;">Cotação Atual: <b>1 gBTC = ${cotacao} GC</b> (≈ ${valorEst} GC)</div>
+                <button class="btn-cmd" style="width:100%;background:#2b2104;border-color:#ffe033;color:#ffe033;font-weight:800;" onclick="rapido('vender_cripto ${cotacao}'); setTimeout(() => abrirBanco('cripto'), 350);">💱 CONVERTER TUDO PARA GC (+${valorEst} GC)</button>
+            </div>
+            <div class="sec-title">Carteiras Cripto Drenadas</div>
+            <div class="ext-list">${listaHtml}</div>
+        `;
+    } else {
                         btn.textContent = shiftMode > 0 ? tecla.toUpperCase() : tecla;
                     }
                     btn.addEventListener("pointerdown", (e) => { e.preventDefault(); vibrar(12); pressionarTecla(tecla); });
@@ -840,7 +858,7 @@ function abrirBanco(aba = "pix") {
         `;
         return;
     }
-    ["pix", "cofre", "ext"].forEach(t => { const el = document.getElementById("btab-" + t); if (el) el.classList.toggle("active", t === aba); });
+    ["pix", "cofre", "cripto", "ext"].forEach(t => { const el = document.getElementById("btab-" + t); if (el) el.classList.toggle("active", t === aba); });
     const p = playerAtual;
     const cabecalho = `
         <div class="bank-card">
@@ -1064,7 +1082,11 @@ function abrirLoja(aba) {
             { id: "ram", nome: `Memória RAM DDR5 (Nv.${p.ram || 0})`, desc: "Aumenta em +15% o lucro de todas as invasões.", preco: ((p.ram || 0) + 1) * 480 }
         ],
         sw: [
-            { id: "bruteforce", nome: `BruteForce.exe (Nv.${p.bruteforce || 0})`, desc: "Software de ataque: +1 de força total em invasões.", preco: ((p.bruteforce || 0) + 1) * 600 },
+            { id: "stealer", name: `🕵️ InfoStealer (Nv.${p.stealer || 0})`, desc: "Extrai Login, Senha, Dados Pessoais e Tokens 2FA dos alvos invadidos.", preco: ((p.stealer || 0) + 1) * 1500 },
+                { id: "sniffer", name: `🏦 BankSniffer (Nv.${p.sniffer || 0})`, desc: "Intercepta Dados Bancários, Chaves SSH e Contratos Sigilosos.", preco: ((p.sniffer || 0) + 1) * 3000 },
+                { id: "drainer", name: `₿ CryptoDrainer (Nv.${p.drainer || 0})`, desc: "Drena Carteiras de Cripto (gBTC) diretamente para sua Aba Cripto.", preco: ((p.drainer || 0) + 1) * 5000 },
+                { id: "autoroot", name: `⚡ Auto-Root 3-em-1 (Nv.${p.autoroot || 0})`, desc: "SUITE ELITE: Rouba até 4 dados aleatórios + implanta Botnet + limpa rastro de 1 vez!", preco: ((p.autoroot || 0) + 1) * 35000 },
+                { id: "bruteforce", nome: `BruteForce.exe (Nv.${p.bruteforce || 0})`, desc: "Software de ataque: +1 de força total em invasões.", preco: ((p.bruteforce || 0) + 1) * 600 },
             { id: "cleaner", nome: `LogCleaner Pro (Nv.${p.cleaner || 0})`, desc: "Aumenta em +15% a limpeza de rastro ao usar LIMPAR.", preco: ((p.cleaner || 0) + 1) * 450 },
             { id: "decrypt", nome: `CryptoDecryptor (Nv.${p.decrypt || 0})`, desc: "Aumenta em +25% o lucro ao comprar dados no Mercado.", preco: ((p.decrypt || 0) + 1) * 550 }
         ],
@@ -1193,6 +1215,36 @@ function renderTutorialPasso() {
     `;
     document.getElementById("tut-act-btn").onclick = p.acaoFn;
 }
+
+function abrirOps() {
+    vibrar(15); fecharModais();
+    const mo = document.getElementById("modal-ops");
+    const md = document.getElementById("menu-dinamico");
+    if (!mo) return;
+    if (md && !md.innerHTML.trim()) {
+        md.innerHTML = `
+            <div class="grid-menu">
+                <button class="btn-cmd" style="border-color:var(--neon-cyan);color:var(--neon-cyan);" onclick="abrirMeuPC()">💻 Meu PC</button>
+                <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
+                <button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033;" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
+                <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="abrirPortalBanco('pix')">🏦 Ghost Bank</button>
+                <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="abrirBanco('cripto')">₿ Carteira Cripto</button>
+                <button class="btn-cmd dark" onclick="rapido('contrato'); fecharModais();">📜 Contrato (+GC)</button>
+            </div>
+        `;
+    }
+    mo.style.display = "block";
+}
+function toggleVkb() {
+    vibrar(12);
+    const tk = document.getElementById("teclado");
+    const btn = document.getElementById("btn-vkb");
+    if (!tk) return;
+    const oculto = tk.style.display === "none";
+    tk.style.display = oculto ? "flex" : "none";
+    if (btn) btn.textContent = oculto ? "Teclado Tela (PC): ON" : "Teclado Tela (PC): OFF";
+}
+
 function abrirClan() { vibrar(15); renderMenuClan(playerAtual); modalClan.style.display = 'block'; }
         function abrirNotifs() { vibrar(15); rapido('notifs'); } function abrirCfg() { vibrar(15); modalCfg.style.display = 'block'; }
         
