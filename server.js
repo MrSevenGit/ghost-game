@@ -815,6 +815,7 @@ io.on('connection', (socket) => {
                     cofre: c.cofre || 0,
                     lider: c.lider,
                     mural: c.mural || "Bem-vindo à organização!",
+                    chatHistorico: Array.isArray(c.chatHistorico) ? c.chatHistorico : [],
                     membros: membrosDetalhe
                 },
                 listaClans
@@ -1055,6 +1056,57 @@ io.on('connection', (socket) => {
             salvarBanco();
             socket.emit('msg', { texto: `${alvo} foi expulso do clã.`, cor: '#ff3b5c' });
         } else if (acao === 'cc') {
+            if (!p.clan || !clans[p.clan]) return socket.emit('msg', { texto: 'Você não está em um clã!', cor: '#ff3b5c' });
+            const textoChat = partes.slice(1).join(" ").trim().slice(0, 140);
+            if (!textoChat) return;
+            const c = clans[p.clan];
+            if (!Array.isArray(c.chatHistorico)) c.chatHistorico = [];
+            const msgObj = {
+                autor: p.nome,
+                texto: textoChat,
+                hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            };
+            c.chatHistorico.push(msgObj);
+            if (c.chatHistorico.length > 40) c.chatHistorico.shift();
+            salvarBanco();
+            (c.membros || []).forEach(nickM => {
+                const sid = Object.keys(online).find(id => online[id] === nickM);
+                if (sid) {
+                    const sm = io.sockets.sockets.get(sid);
+                    if (sm) {
+                        sm.emit('clan_chat_nova', { tag: c.tag, msg: msgObj, chatHistorico: c.chatHistorico });
+                        if (nickM !== p.nome) {
+                            sm.emit('msg', { texto: `💬 [CHAT ${c.tag}] ${p.nome}: ${textoChat}`, cor: '#38f2ff' });
+                        }
+                    }
+                }
+            });
+            return;
+        } else if (acao === 'cofre_pagar') {
+            if (!p.clan || !clans[p.clan]) return;
+            const c = clans[p.clan];
+            if (c.lider !== p.nome && !(c.subchefes || []).includes(p.nome)) {
+                return socket.emit('msg', { texto: 'Apenas Chefe ou Subchefe podem pagar membros pelo Cofre!', cor: '#ff3b5c' });
+            }
+            const destino = partes[1];
+            const valor = Math.floor(Number(partes[2]) || 0);
+            if (!destino || valor <= 0 || !(c.membros || []).includes(destino) || !bancoDados[destino]) {
+                return socket.emit('msg', { texto: 'Membro ou valor inválido!', cor: '#ff3b5c' });
+            }
+            if ((c.cofre || 0) < valor) {
+                return socket.emit('msg', { texto: `Saldo insuficiente no Cofre da Gangue (${c.cofre || 0} GC)!`, cor: '#ff3b5c' });
+            }
+            c.cofre -= valor;
+            bancoDados[destino].dinheiro = (bancoDados[destino].dinheiro || 0) + valor;
+            salvarBanco();
+            socket.emit('msg', { texto: `[COFRE] Transferido ${valor} GC do Cofre da Gangue para ${destino}!`, cor: '#1aff5c' });
+            const sidDest = Object.keys(online).find(id => online[id] === destino);
+            if (sidDest) {
+                const sd = io.sockets.sockets.get(sidDest);
+                if (sd) { sd.emit('msg', { texto: `💰 [COFRE ${c.tag}] Você recebeu +${valor} GC do Cofre da Gangue!`, cor: '#ffe033' }); atualizarHud(sd); }
+            }
+            return;
+        } else if (acao === 'cc_antigo_ignorar') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const txt = partes.slice(1).join(' ').slice(0, 140);
             if (!txt) return;
