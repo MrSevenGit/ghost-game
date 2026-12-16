@@ -43,7 +43,7 @@
       </div>
     </div>
   `;
-  document.body.appendChild(wrap);
+  document.body.appendChild(wrap); const c=document.getElementById("instant-boot-cover"); if(c) c.remove();
 
   const savedUser = localStorage.getItem("ghost_user") || "";
   const savedPass = localStorage.getItem("ghost_pass") || "";
