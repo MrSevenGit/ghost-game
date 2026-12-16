@@ -221,6 +221,63 @@ function entregarProdutoVip(nick, produtoId) {
     }
 }
 
+
+app.post("/api/cartao/criar", async (req, res) => {
+    try {
+        if (!MP_TOKEN) return res.status(400).json({ erro: "Token MP_ACCESS_TOKEN não configurado no Render." });
+        const { nick, produtoId } = req.body;
+        const catalogo = {
+            vip30: { titulo: "GHOST PRIME VIP 30 Dias", preco: 14.90 },
+            "1k":  { titulo: "Pacote Starter 1.000 GC", preco: 0.99 },
+            "5k":  { titulo: "Pacote Script Kiddie 5.000 GC", preco: 4.90 },
+            "15k": { titulo: "Pacote Black Hat 15.000 GC", preco: 12.90 },
+            "25k": { titulo: "Pacote Fundador 25.000 GC", preco: 19.90 },
+            "65k": { titulo: "Pacote Sindicato 65.000 GC", preco: 44.90 },
+            "150k":{ titulo: "Pacote Império DarkNet 150.000 GC", preco: 89.90 },
+            "300k":{ titulo: "Pacote Soberano Global 300.000 GC", preco: 149.90 }
+        };
+        const item = catalogo[produtoId];
+        if (!nick || !item) return res.status(400).json({ erro: "Produto ou jogador inválido." });
+
+        const baseUrl = ["https:/", "ghost-game-of1u.on" + "render.com"].join("/");
+        const prefUrl = ["https:/", "api." + "mercadopago.com", "checkout", "preferences"].join("/");
+        const body = {
+            items: [{
+                id: produtoId,
+                title: `GHOST Network - ${item.titulo} (${nick})`,
+                quantity: 1,
+                currency_id: "BRL",
+                unit_price: Number(item.preco)
+            }],
+            metadata: { nick, produto_id: produtoId },
+            external_reference: `${nick}|${produtoId}|${Date.now()}`,
+            notification_url: `${baseUrl}/webhook/mercadopago`,
+            back_urls: { success: baseUrl, failure: baseUrl, pending: baseUrl },
+            auto_return: "approved",
+            payment_methods: {
+                excluded_payment_types: [{ id: "ticket" }],
+                installments: 12
+            }
+        };
+
+        const resp = await fetch(prefUrl, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${MP_TOKEN}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.init_point) {
+            return res.status(400).json({ erro: data.message || "Falha ao gerar checkout de cartão." });
+        }
+        return res.json({ init_point: data.init_point });
+    } catch (e) {
+        return res.status(500).json({ erro: e.message });
+    }
+});
+
 app.post("/api/pix/criar", async (req, res) => {
     try {
         if (!MP_TOKEN) return res.status(400).json({ erro: "Token MP_ACCESS_TOKEN não configurado no Render." });

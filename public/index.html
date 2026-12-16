@@ -1330,6 +1330,38 @@ function iniciarChecagemPix(paymentId, produto) {
     }, 3000);
 }
 
+
+async function abrirCheckoutCartao(produto, valorReais, codigoCmd) {
+    const vc = document.getElementById("vip-conteudo");
+    const p = playerAtual;
+    if (!p || !vc) return;
+    vc.innerHTML = `<div style="text-align:center;padding:35px;color:#29f6ff;font-weight:bold;">💳 Gerando checkout seguro de Cartão...</div>`;
+    try {
+        const resp = await fetch("/api/cartao/criar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nick: p.nome, produtoId: codigoCmd })
+        });
+        const dados = await resp.json();
+        if (!resp.ok || !dados.init_point) {
+            vc.innerHTML = `<div class="vip-banner"><div class="vip-title"><span>⚠️ AVISO DO GATEWAY</span></div><div class="vip-perks">${dados.erro || "Não foi possível abrir o pagamento por cartão."}</div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button></div>`;
+            return;
+        }
+        vc.innerHTML = `
+            <div class="vip-banner" style="text-align:center;">
+                <div class="vip-title"><span>💳 CARTÃO DE CRÉDITO / MP</span><span>${valorReais}</span></div>
+                <div class="vip-perks">Produto: <b>${produto}</b> • Conta: <b>${p.nome}</b><br>Parcele em até 12x no cartão com entrega automática após aprovação!</div>
+                <a href="${dados.init_point}" target="_blank" rel="noopener" class="btn-cmd" style="display:block;width:100%;box-sizing:border-box;text-decoration:none;background:#29f6ff22;border-color:#29f6ff;color:#29f6ff;padding:12px;margin:10px 0;font-weight:bold;">💳 ABRIR PAGAMENTO COM CARTÃO</a>
+                <button class="btn-cmd" style="width:100%;margin-bottom:6px;background:#1aff5c22;border-color:#1aff5c;color:#1aff5c;" onclick="socket.emit('comando','login ' + playerAtual.nome + ' ' + playerAtual.senha); cyberAlert('🔄 SINCRONIZANDO', 'Verificando pagamentos aprovados na sua conta...', '#1aff5c');">✅ JÁ PAGUEI NO CARTÃO (RESGATAR)</button>
+                <button class="btn-cmd" style="width:100%;" onclick="abrirLojaVip('prime')">← Voltar para Loja VIP</button>
+            </div>
+        `;
+        window.open(dados.init_point, "_blank");
+    } catch (e) {
+        vc.innerHTML = `<div class="vip-banner"><div class="vip-perks">Erro de conexão: ${e.message}</div><button class="btn-cmd" style="width:100%" onclick="abrirLojaVip('prime')">← Voltar</button></div>`;
+    }
+}
+
 async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
     const vc = document.getElementById("vip-conteudo");
     const p = playerAtual;
@@ -1350,7 +1382,7 @@ async function abrirCheckoutPix(produto, valorReais, codigoCmd) {
             <div class="vip-banner">
                 <div class="vip-title"><span>⚡ PIX AUTOMÁTICO</span><span>${valorReais}</span></div>
                 <div class="vip-perks">Produto: <b>${produto}</b> • Conta: <b>${p.nome}</b></div>
-                <div class="pix-box">
+                <button class="btn-cmd" style="width:100%;margin-bottom:8px;background:#29f6ff22;border-color:#29f6ff;color:#29f6ff;font-weight:bold;" onclick="abrirCheckoutCartao('${produto}', '${valorReais}', '${codigoCmd}')">💳 PAGAR COM CARTÃO DE CRÉDITO (ATÉ 12x)</button><div class="pix-box">
                     <img src="data:image/png;base64,${dados.qrBase64}" style="width:155px;height:155px;border-radius:6px;background:#fff;padding:4px;margin-bottom:6px;" />
                     <div style="font-size:10px;color:#8fb899;margin-bottom:3px;">CÓDIGO PIX COPIA E COLA:</div>
                     <div style="font-size:10px;color:#1aff5c;background:#020804;padding:6px;border-radius:4px;word-break:break-all;max-height:48px;overflow:hidden;">${dados.copiaCola}</div>
