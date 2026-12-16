@@ -992,7 +992,7 @@ function abrirMeuPC(aba = "pastas") {
                     <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
                         <td style="padding:10px 8px;"><b style="color:#ffe033;">📁 /wallet_cripto</b><div style="font-size:10px;color:#8fb899;">Carteiras gBTC extraídas</div></td>
                         <td style="padding:10px 6px;font-weight:800;color:#ffe033;">${btcSaldo.toFixed(3)}</td>
-                        <td style="padding:10px 8px;text-align:right;"><button class="btn-buy" onclick="abrirBanco('cripto')">ABRIR</button></td>
+                        <td style="padding:10px 8px;text-align:right;"><button class="btn-buy" onclick="abrirPortalBanco('cripto')">GHOST BANK</button></td>
                     </tr>
                     <tr>
                         <td style="padding:10px 8px;"><b style="color:#38f2ff;">⚙️ /sys_hardware</b><div style="font-size:10px;color:#8fb899;">CPU, Firewall, VPN, Rig, SSD</div></td>
@@ -1281,7 +1281,6 @@ function abrirOps() {
                 <button class="btn-cmd" style="border-color:var(--neon-gold);color:var(--neon-gold);" onclick="abrirLoja('hw')">🛒 Loja Tech</button>
                 <button class="btn-cmd" style="background:#2b2104;border-color:#ffe033;color:#ffe033;" onclick="abrirLojaVip('prime')">💎 Loja VIP</button>
                 <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="abrirPortalBanco('pix')">🏦 Ghost Bank</button>
-                <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="abrirBanco('cripto')">₿ Carteira Cripto</button>
                 <button class="btn-cmd dark" onclick="rapido('contrato'); fecharModais();">📜 Contrato (+GC)</button>
             </div>
         `;
