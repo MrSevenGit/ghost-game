@@ -40,38 +40,49 @@
       bC.style.color = aba === "cmds" ? "#29f6ff" : "#94a3b8";
     }
 
-        if (aba === "acoes") {
+            if (aba === "acoes") {
       const meuNick = (typeof playerAtual !== "undefined" && playerAtual && playerAtual.nome) ? playerAtual.nome : "dom";
       const meuNv = (typeof playerAtual !== "undefined" && playerAtual && playerAtual.nivel) ? playerAtual.nivel : 1;
+      const runCmd = (c) => { if (typeof socket !== "undefined") socket.emit("comando", c); };
+      window.__admRun = runCmd;
       box.innerHTML = `
         <div style="font-size:11px;font-weight:800;color:#2dff75;margin-bottom:6px;">ATALHOS PARA SUA CONTA (${meuNick} • Nv.${meuNv})</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
-          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:9px;font-size:11px;" onclick="rapido('admin_gc ${meuNick} 100000')">💰 +100.000 GC</button>
-          <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:9px;font-size:11px;" onclick="rapido('admin_nivel ${meuNick} ${meuNv + 5}');setTimeout(()=>abrirPainelDono('acoes'),350);">⬆️ Subir +5 Níveis</button>
-          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;" onclick="rapido('admin_vip ${meuNick} 30')">⭐ +30 Dias VIP</button>
-          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="rapido('admin_zerar')">🛡️ Zerar Rastro 0%</button>
-          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:9px;font-size:11px;" onclick="rapido('admin_nivel ${meuNick} 50');setTimeout(()=>abrirPainelDono('acoes'),350);">👑 Definir Nível 50</button>
-          <button class="btn-cmd" style="border-color:#b86bff;color:#b86bff;padding:9px;font-size:11px;" onclick="rapido('admin_status');document.getElementById('modal-painel-dono').style.display='none';">📊 Status Servidor</button>
+          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:9px;font-size:11px;" onclick="__admRun('admin_gc ${meuNick} 100000')">💰 +100.000 GC</button>
+          <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:9px;font-size:11px;" onclick="__admRun('admin_nivel ${meuNick} ${meuNv + 5}');setTimeout(()=>abrirPainelDono('acoes'),350);">⬆️ Subir +5 Níveis</button>
+          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:9px;font-size:11px;" onclick="__admRun('admin_hardware ${meuNick} 25')">🖥️ Hardware Nv.25</button>
+          <button class="btn-cmd" style="border-color:#a855f7;color:#d8b4fe;padding:9px;font-size:11px;" onclick="__admRun('admin_botnet ${meuNick} 20')">🤖 +20 Botnets</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;" onclick="__admRun('admin_vip ${meuNick} 30')">⭐ +30 Dias VIP</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="__admRun('admin_zerar')">🛡️ Zerar Rastro 0%</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:4px;">GERENCIAR JOGADOR (DAR GC / NÍVEL / VIP)</div>
-        <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;">Digite o nick e o valor desejado, depois toque em +GC (dinheiro), NV (nível) ou VIP (dias):</div>
-        <input id="adm-alvo" type="text" autocomplete="off" placeholder="Nick do jogador (ex: ${meuNick})" value="${meuNick}" onclick="this.focus()" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;margin-bottom:6px;">
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="adm-valor" type="number" inputmode="numeric" placeholder="Qtd (ex: 50000 ou 20)" onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="padding:0 10px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_gc '+u+' '+v);">+GC</button>
-          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 10px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)rapido('admin_nivel '+u+' '+v);">NV</button>
-          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 10px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)rapido('admin_vip '+u+' '+v);">VIP</button>
+        <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">GERENCIAR JOGADOR</div>
+        <input id="adm-alvo" type="text" autocomplete="off" placeholder="Nick do jogador" value="${meuNick}" onclick="this.focus()" style="width:100%;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px;">
+        <div style="display:flex;gap:5px;margin-bottom:6px;">
+          <input id="adm-valor" type="number" inputmode="numeric" placeholder="Qtd (GC / Nv / Dias)" onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="padding:0 9px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)__admRun('admin_gc '+u+' '+v);">+GC</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)__admRun('admin_nivel '+u+' '+v);">NV</button>
+          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||10;if(u)__admRun('admin_hardware '+u+' '+v);">HW</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)__admRun('admin_vip '+u+' '+v);">VIP</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
-          <button class="btn-cmd" style="border-color:#ff3b5c;color:#ff3b5c;padding:8px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Banir '+u+'?'))rapido('admin_ban '+u);">🚫 BANIR CONTA</button>
-          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:8px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u)rapido('admin_desban '+u);">✅ DESBANIR</button>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;">
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u){__admRun('admin_inspecionar '+u);document.getElementById('modal-painel-dono').style.display='none';}">🔍 VER CONTA</button>
+          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Resetar '+u+'?'))__admRun('admin_resetar '+u);">🔄 RESETAR</button>
+          <button class="btn-cmd" style="border-color:#ff3b5c;color:#ff3b5c;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Banir '+u+'?'))__admRun('admin_ban '+u);">🚫 BANIR</button>
         </div>
 
-        <div style="font-size:11px;font-weight:800;color:#29f6ff;margin-bottom:6px;">📢 ANÚNCIO GLOBAL NO SERVIDOR</div>
+        <div style="font-size:11px;font-weight:800;color:#b86bff;margin-bottom:5px;">🏴‍☠️ COFRE DE CLÃ / GANGUE</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input id="adm-clan-tag" maxlength="4" placeholder="TAG" onclick="this.focus()" style="width:72px;text-transform:uppercase;background:#05090d;border:1px solid #b86bff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <input id="adm-clan-val" type="number" inputmode="numeric" placeholder="GC para o cofre" onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <button class="btn-cmd" style="border-color:#b86bff;color:#d8b4fe;padding:0 10px;font-size:11px;font-weight:800;" onclick="const t=document.getElementById('adm-clan-tag').value.trim();const v=document.getElementById('adm-clan-val').value;if(t&&v)__admRun('admin_clan_gc '+t+' '+v);">+COFRE</button>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:#29f6ff;margin-bottom:5px;">📢 ANÚNCIO GLOBAL & SERVIDOR</div>
         <div style="display:flex;gap:6px;">
-          <input id="adm-msg-global" type="text" autocomplete="off" placeholder="Mensagem para todos online..." onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="padding:0 12px;font-size:11px;" onclick="const m=document.getElementById('adm-msg-global').value.trim();if(m){rapido('admin_anuncio '+m);document.getElementById('adm-msg-global').value='';}">ENVIAR</button>
+          <input id="adm-msg-global" type="text" autocomplete="off" placeholder="Mensagem para todos..." onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="padding:0 10px;font-size:11px;" onclick="const m=document.getElementById('adm-msg-global').value.trim();if(m){__admRun('admin_anuncio '+m);document.getElementById('adm-msg-global').value='';}">ENVIAR</button>
+          <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;padding:0 9px;font-size:11px;" onclick="__admRun('admin_status');document.getElementById('modal-painel-dono').style.display='none';">📊</button>
         </div>
       `;
     } else {
@@ -177,7 +188,7 @@
       bTop.innerHTML = "🏆 TOP / RANKING";
       bTop.onclick = function() {
         if (typeof fecharModais === "function") fecharModais();
-        if (typeof rapido === "function") rapido("top");
+        if (typeof socket !== "undefined") socket.emit("comando", "top");
       };
       grid.appendChild(bTop);
     }

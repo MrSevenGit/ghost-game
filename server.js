@@ -1254,6 +1254,47 @@ io.on('connection', (socket) => {
         }
         return socket.emit("msg", { texto: `[ADMIN] ${alvo.nome} foi ${alvo.banido ? 'BANIDO' : 'DESBANIDO'}.`, cor: "#ff3b5c" });
       }
+      if (acao === 'admin_hardware') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const nv = Math.max(1, parseInt(partes[2]) || 10);
+        if (!alvo) return socket.emit("msg", { texto: "Uso: admin_hardware <nick> <nivel>", cor: "#ffe033" });
+        alvo.cpu = nv; alvo.firewall = nv; alvo.vpn = nv; alvo.bruteforce = nv; alvo.ram = nv; alvo.gpu = nv;
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] Todos os hardwares de ${alvo.nome} definidos para Nv.${nv}!`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_botnet') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        const qtd = Math.max(0, parseInt(partes[2]) || 10);
+        if (!alvo) return socket.emit("msg", { texto: "Uso: admin_botnet <nick> <qtd>", cor: "#ffe033" });
+        alvo.botnet = (alvo.botnet || 0) + qtd;
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] +${qtd} Mineradores Botnet adicionados para ${alvo.nome}!`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_clan_gc') {
+        const tag = (partes[1] || "").toUpperCase();
+        const val = parseInt(partes[2]);
+        if (!clans[tag] || isNaN(val)) return socket.emit("msg", { texto: "Uso: admin_clan_gc <TAG> <valor>", cor: "#ffe033" });
+        clans[tag].cofre = Math.max(0, (clans[tag].cofre || 0) + val);
+        salvarBanco();
+        return socket.emit("msg", { texto: `[ADMIN] Cofre de [${tag}] atualizado: ${clans[tag].cofre} GC.`, cor: "#ffe033" });
+      }
+      if (acao === 'admin_inspecionar') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        if (!alvo) return socket.emit("msg", { texto: "Jogador não encontrado.", cor: "#ff3b5c" });
+        return socket.emit("msg", { texto: `[INFO ${alvo.nome}] Nv.${alvo.nivel||1} | Carteira: ${alvo.dinheiro||0} GC | Cofre: ${alvo.bancoCofre||0} GC | CPU/FW: ${alvo.cpu||1}/${alvo.firewall||1} | Clã: ${alvo.clan||'Nenhum'} | Gmail: ${alvo.gmail||'Não vinculado'}`, cor: "#29f6ff" });
+      }
+      if (acao === 'admin_resetar') {
+        const alvo = Object.values(bancoDados).find(u => u.nome.toLowerCase() === (partes[1] || "").toLowerCase());
+        if (!alvo || alvo.nome.toLowerCase() === 'dom') return socket.emit("msg", { texto: "Conta inválida.", cor: "#ff3b5c" });
+        alvo.dinheiro = 100; alvo.bancoCofre = 0; alvo.nivel = 1; alvo.xp = 0;
+        alvo.cpu = 1; alvo.firewall = 1; alvo.vpn = 0; alvo.bruteforce = 0; alvo.botnet = 0;
+        salvarBanco();
+        return socket.emit("msg", { texto: `[ADMIN] Conta ${alvo.nome} resetada para o nível inicial.`, cor: "#ff3b5c" });
+      }
       if (acao === 'admin_status') {
         const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
         return socket.emit("msg", { texto: `[SERVIDOR] Online: ${Object.keys(online).length} | Contas: ${Object.keys(bancoDados).length} | Clãs: ${Object.keys(clans).length} | RAM: ${mb}MB`, cor: "#29f6ff" });

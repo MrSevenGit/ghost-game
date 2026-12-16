@@ -5,7 +5,7 @@
       _origAbrirBanco(aba, manterCampos);
     }
     const p = (typeof playerAtual !== "undefined" && playerAtual) ? playerAtual : null;
-    if (aba === "cofre" && p) {
+    if (aba === "cofre" && p && (!p.temPinBanco || (typeof bankDesbloqueado !== "undefined" && bankDesbloqueado))) {
       bankFoco = "val";
       const bc = document.getElementById("banco-conteudo");
       if (!bc) return;
@@ -53,8 +53,8 @@
       return cyberAlert("⚠️ VALOR INVÁLIDO", "Digite ou escolha um valor acima de 0 GC!", "#ffe033");
     }
     bankVal = "";
-    if (tipo === "depositar") rapido("depositar_banco " + v);
-    else rapido("sacar_banco " + v);
+    if (tipo === "depositar") socket.emit("comando", "depositar_banco " + v);
+    else socket.emit("comando", "sacar_banco " + v);
   };
 
   const agBankHud = setInterval(() => {
