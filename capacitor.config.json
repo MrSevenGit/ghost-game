@@ -3,10 +3,9 @@
   "appName": "GHOST Network",
   "webDir": "public",
   "server": {
-    "url": "https://ghost-game-of1u.onrender.com",
-    "cleartext": false,
+    "androidScheme": "http",
     "allowNavigation": [
-      "https://ghost-game-of1u.onrender.com",
+      "https://onrender.com",
       "*.onrender.com"
     ]
   },

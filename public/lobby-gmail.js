@@ -1,0 +1,178 @@
+(function() {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `
+    <div id="ghost-lobby-screen" style="position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#0b2538 0%,#03070b 75%);z-index:12000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Segoe UI',Roboto,sans-serif;overflow-y:auto;">
+      <div style="text-align:center;max-width:410px;width:100%;">
+        <div style="font-family:monospace;font-size:34px;font-weight:900;color:#1aff5c;letter-spacing:3px;text-shadow:0 0 20px rgba(26,255,92,0.45);">GHOST<span style="color:#29f6ff;">NET</span></div>
+        <div style="font-size:11px;color:#8fb899;letter-spacing:1.5px;margin-bottom:22px;">DARKNET MULTIPLAYER OS • v8.2</div>
+
+        <!-- FASE 1: BARRA DE CARREGAMENTO -->
+        <div id="lobby-loading-box" style="background:#071019;border:1px solid #1c354d;border-radius:12px;padding:18px;">
+          <div style="width:100%;height:10px;background:#04080e;border:1px solid #29f6ff;border-radius:99px;overflow:hidden;margin-bottom:10px;">
+            <div id="lobby-bar" style="height:100%;width:18%;background:linear-gradient(90deg,#1aff5c,#29f6ff);transition:width 0.35s;"></div>
+          </div>
+          <div id="lobby-load-txt" style="font-family:monospace;font-size:12px;color:#29f6ff;">Sincronizando kernel e servidores...</div>
+        </div>
+
+        <!-- FASE 2: MENU PRINCIPAL DO JOGO -->
+        <div id="lobby-menu-box" style="display:none;background:#071019;border:1px solid #1e3b54;border-radius:14px;padding:18px;box-shadow:0 12px 35px rgba(0,0,0,0.8);">
+          <div id="lobby-salvo-badge" style="display:none;background:#0b2416;border:1px solid #1aff5c;border-radius:8px;padding:8px 10px;margin-bottom:12px;font-size:12px;color:#b8ffd0;">
+            🟢 Sessão salva: <b id="lobby-nick-salvo" style="color:#ffe033;"></b>
+          </div>
+
+          <button id="btn-lobby-jogar" onclick="lobbyAcaoJogar()" style="width:100%;background:linear-gradient(90deg,#00b837,#1aff5c);color:#021206;border:none;border-radius:10px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;margin-bottom:10px;box-shadow:0 0 20px rgba(26,255,92,0.3);">
+            ▶ JOGAR AGORA
+          </button>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <button onclick="mostrarFormLobby('criar')" style="background:#0d1f30;border:1px solid #29f6ff;color:#29f6ff;border-radius:9px;padding:11px 8px;font-size:12px;font-weight:800;cursor:pointer;">
+              🆕 CRIAR CONTA
+            </button>
+            <button onclick="mostrarFormLobby('login')" style="background:#0d1f30;border:1px solid #94a3b8;color:#e2e8f0;border-radius:9px;padding:11px 8px;font-size:12px;font-weight:800;cursor:pointer;">
+              🔑 OUTRA CONTA
+            </button>
+          </div>
+
+          <button onclick="mostrarFormLobby('gmail')" style="width:100%;background:linear-gradient(90deg,rgba(255,224,51,0.14),rgba(41,246,255,0.14));border:1px solid #ffe033;color:#ffe033;border-radius:9px;padding:11px;font-size:12.5px;font-weight:800;cursor:pointer;">
+            📧 VINCULAR GMAIL (+5.000 GC PRÊMIO)
+          </button>
+
+          <!-- FORMULÁRIOS DINÂMICOS DO LOBBY -->
+          <div id="lobby-form-area" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #1b3147;text-align:left;"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const savedUser = localStorage.getItem("ghost_user") || "";
+  const savedPass = localStorage.getItem("ghost_pass") || "";
+  if (savedUser) {
+    const b = document.getElementById("lobby-salvo-badge");
+    const n = document.getElementById("lobby-nick-salvo");
+    if (b && n) { b.style.display = "block"; n.textContent = savedUser; }
+  }
+
+  let pct = 20;
+  const bar = document.getElementById("lobby-bar");
+  const ltxt = document.getElementById("lobby-load-txt");
+  const loadAnim = setInterval(() => {
+    if (pct < 92) pct += 12;
+    if (bar) bar.style.width = Math.min(92, pct) + "%";
+  }, 350);
+
+  function finalizarCarregamentoLobby() {
+    clearInterval(loadAnim);
+    if (bar) bar.style.width = "100%";
+    if (ltxt) ltxt.textContent = "Servidor Online! Pronto para conectar.";
+    setTimeout(() => {
+      const lb = document.getElementById("lobby-loading-box");
+      const mb = document.getElementById("lobby-menu-box");
+      if (lb) lb.style.display = "none";
+      if (mb) mb.style.display = "block";
+    }, 350);
+  }
+
+  const chkSock = setInterval(() => {
+    if (typeof socket !== "undefined" && socket && socket.connected) {
+      clearInterval(chkSock);
+      finalizarCarregamentoLobby();
+    }
+  }, 250);
+  setTimeout(() => { clearInterval(chkSock); finalizarCarregamentoLobby(); }, 3500);
+
+  window.lobbyAcaoJogar = function() {
+    if (savedUser && savedPass) {
+      document.getElementById("ghost-lobby-screen").style.display = "none";
+      if (typeof rapido === "function") rapido("login " + savedUser + " " + savedPass);
+    } else {
+      window.mostrarFormLobby("login");
+    }
+  };
+
+  window.mostrarFormLobby = function(tipo) {
+    const area = document.getElementById("lobby-form-area");
+    if (!area) return;
+    area.style.display = "block";
+    if (tipo === "criar" || tipo === "login") {
+      const ehCriar = tipo === "criar";
+      area.innerHTML = `
+        <div style="font-size:12px;font-weight:800;color:${ehCriar ? '#29f6ff' : '#1aff5c'};margin-bottom:8px;">
+          ${ehCriar ? '🆕 CRIAR NOVO USUÁRIO' : '🔑 ENTRAR NA CONTA'}
+        </div>
+        <input id="lob-inp-user" maxlength="15" placeholder="Usuário (sem espaços)" style="width:100%;background:#04080e;border:1px solid #334155;color:#fff;padding:10px;border-radius:7px;margin-bottom:7px;font-size:13px;">
+        <input id="lob-inp-pass" type="password" maxlength="25" placeholder="Senha" style="width:100%;background:#04080e;border:1px solid #334155;color:#fff;padding:10px;border-radius:7px;margin-bottom:9px;font-size:13px;">
+        <button onclick="executarAuthLobby(${ehCriar})" style="width:100%;background:#1aff5c;color:#021206;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+          ${ehCriar ? '⚡ CRIAR E CONTINUAR' : '▶ ENTRAR NO TERMINAL'}
+        </button>
+        <div style="text-align:center;margin-top:8px;">
+          <a href="#" onclick="event.preventDefault();mostrarFormLobby('recuperar')" style="font-size:11px;color:#94a3b8;">Esqueci meu usuário (Recuperar por Gmail)</a>
+        </div>
+      `;
+    } else if (tipo === "gmail") {
+      area.innerHTML = `
+        <div style="font-size:12px;font-weight:800;color:#ffe033;margin-bottom:4px;">📧 VINCULAR CONTA GMAIL (+5.000 GC)</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Proteja seu progresso na nuvem e ganhe 5.000 GC na hora!</div>
+        <input id="lob-inp-guser" maxlength="15" value="${savedUser}" placeholder="Seu usuário do jogo" style="width:100%;background:#04080e;border:1px solid #334155;color:#fff;padding:9px;border-radius:7px;margin-bottom:6px;font-size:12px;">
+        <input id="lob-inp-gpass" type="password" value="${savedPass}" placeholder="Sua senha do jogo" style="width:100%;background:#04080e;border:1px solid #334155;color:#fff;padding:9px;border-radius:7px;margin-bottom:6px;font-size:12px;">
+        <input id="lob-inp-gmail" type="email" placeholder="seuemail@gmail.com" style="width:100%;background:#04080e;border:1px solid #ffe033;color:#fff;padding:9px;border-radius:7px;margin-bottom:8px;font-size:12px;">
+        <button onclick="executarVincularGmailLobby()" style="width:100%;background:#ffe033;color:#000;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+          🎁 VINCULAR E RESGATAR +5.000 GC
+        </button>
+      `;
+    } else if (tipo === "recuperar") {
+      area.innerHTML = `
+        <div style="font-size:12px;font-weight:800;color:#29f6ff;margin-bottom:6px;">🔍 RECUPERAR USUÁRIO PELO GMAIL</div>
+        <input id="lob-inp-rec" type="email" placeholder="Digite seu @gmail.com vinculado" style="width:100%;background:#04080e;border:1px solid #29f6ff;color:#fff;padding:9px;border-radius:7px;margin-bottom:8px;font-size:12px;">
+        <button onclick="const e=document.getElementById('lob-inp-rec').value.trim();if(e&&typeof rapido==='function')rapido('recuperar_gmail '+e);" style="width:100%;background:#29f6ff;color:#000;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:900;cursor:pointer;">
+          BUSCAR MINHA CONTA
+        </button>
+      `;
+    }
+  };
+
+  window.executarAuthLobby = function(ehCriar) {
+    const u = (document.getElementById("lob-inp-user").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    const p = (document.getElementById("lob-inp-pass").value || "").trim();
+    if (!u || !p) return alert("Preencha usuário e senha!");
+    localStorage.setItem("ghost_user", u);
+    localStorage.setItem("ghost_pass", p);
+    if (typeof rapido === "function") rapido("login " + u + " " + p);
+    if (ehCriar) {
+      window.mostrarFormLobby("gmail");
+      document.getElementById("lob-inp-guser").value = u;
+      document.getElementById("lob-inp-gpass").value = p;
+    } else {
+      document.getElementById("ghost-lobby-screen").style.display = "none";
+    }
+  };
+
+  window.executarVincularGmailLobby = function() {
+    const u = (document.getElementById("lob-inp-guser").value || "").trim();
+    const p = (document.getElementById("lob-inp-gpass").value || "").trim();
+    const g = (document.getElementById("lob-inp-gmail").value || "").trim().toLowerCase();
+    if (!u || !p) return alert("Informe seu usuário e senha do jogo!");
+    if (!g.endsWith("@gmail.com")) return alert("Digite um endereço @gmail.com válido!");
+    localStorage.setItem("ghost_user", u);
+    localStorage.setItem("ghost_pass", p);
+    if (typeof rapido === "function") {
+      rapido("login " + u + " " + p);
+      setTimeout(() => rapido("vincular_gmail " + g), 500);
+    }
+  };
+
+  const agG = setInterval(() => {
+    if (typeof socket !== "undefined" && socket) {
+      clearInterval(agG);
+      socket.on("gmail_vinculado_ok", (d) => {
+        document.getElementById("ghost-lobby-screen").style.display = "none";
+        if (typeof cyberAlert === "function") {
+          cyberAlert("📧 GMAIL VINCULADO!", "Conta protegida com " + d.gmail + "! Você ganhou +" + d.premio + " GC!", "#1aff5c");
+        }
+      });
+      socket.on("recuperacao_resultado", (d) => {
+        alert(d.msg);
+      });
+    }
+  }, 300);
+})();

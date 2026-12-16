@@ -1197,7 +1197,37 @@ io.on('connection', (socket) => {
             else if (c.lider === p.nome) c.lider = c.membros[0];
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `Saiu do clã [${tag}].`, cor: '#ff3b5c' });
-        } else if (acao === 'chat') {
+        } else if (acao === 'vincular_gmail') {
+      const email = (partes[1] || "").trim().toLowerCase();
+      if (!email || !/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
+        return socket.emit("msg", { texto: "[ERRO] Digite um endereço @gmail.com válido!", cor: "#ff3b5c" });
+      }
+      if (p.gmail) {
+        return socket.emit("msg", { texto: `[GMAIL] Sua conta já está vinculada a ${p.gmail}.`, cor: "#ffe033" });
+      }
+      const jaUsado = Object.values(bancoDados).some(u => u.gmail && u.gmail.toLowerCase() === email);
+      if (jaUsado) {
+        return socket.emit("msg", { texto: "[ERRO] Este Gmail já está vinculado a outra conta!", cor: "#ff3b5c" });
+      }
+      p.gmail = email;
+      let premio = 0;
+      if (!p.premioGmailRecebido) {
+        premio = 5000;
+        p.dinheiro = (p.dinheiro || 0) + premio;
+        p.premioGmailRecebido = true;
+      }
+      salvarBanco();
+      atualizarHud(socket);
+      socket.emit("gmail_vinculado_ok", { gmail: email, premio });
+      socket.emit("msg", { texto: `[SEGURANÇA] Gmail ${email} vinculado com sucesso! +${premio} GC de prêmio!`, cor: "#1aff5c" });
+    } else if (acao === 'recuperar_gmail') {
+      const email = (partes[1] || "").trim().toLowerCase();
+      const conta = Object.values(bancoDados).find(u => u.gmail && u.gmail.toLowerCase() === email);
+      if (!conta) {
+        return socket.emit("recuperacao_resultado", { ok: false, msg: "Nenhuma conta encontrada com esse Gmail." });
+      }
+      return socket.emit("recuperacao_resultado", { ok: true, usuario: conta.nome, msg: `Conta encontrada! Usuário: ${conta.nome}` });
+    } else if (acao === 'chat') {
             const txt = partes.slice(1).join(' ');
             const tag = p.clan ? `[${p.clan}] ` : '';
             if (txt) io.emit('msg', { texto: `[DARK-CHAT] ${tag}${p.nome}: ${txt}`, cor: '#ffe033' });
