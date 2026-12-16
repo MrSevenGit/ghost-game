@@ -1435,20 +1435,20 @@ function renderPainelOneState(dados) {
         <button class="btn-cmd" style="border-color:#ff4766;color:#ff4766;padding:9px;" onclick="rapido('sair_clan');fecharModais();">🚪 Abandonar</button>
       </div>
     `;
-  } else if (clanAbaAtual === "cofre") {
+    } else if (clanAbaAtual === "cofre") {
     const custoUp = c.nivel * 1500;
     const blocoLideranca = souLideranca ? `
       <div style="background:#0c131f;border:1px solid rgba(255,224,51,0.4);border-radius:8px;padding:10px;margin-top:8px;">
         <div style="font-size:11px;font-weight:800;color:#ffe033;margin-bottom:6px;">🔐 TESOURARIA (CHEFE / SUBCHEFE)</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="inp-sacar-clan" type="number" placeholder="Valor saque (GC)" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="border-color:#ffe033;color:#ffe033;padding:0 12px;" onclick="const v=document.getElementById('inp-sacar-clan').value;if(v){rapido('sacar_clan '+v);setTimeout(()=>socket.emit('comando','clan_painel'),350);}">💸 SACAR</button>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input id="inp-sacar-clan" type="number" inputmode="numeric" placeholder="Valor para sacar (GC)" style="flex:1;background:#05090d;border:1px solid #334155;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="border-color:#ffe033;color:#ffe033;padding:0 14px;font-weight:800;" onclick="executarSaqueClan()">💸 SACAR</button>
         </div>
-        <div style="font-size:10px;color:#38f2ff;font-weight:700;margin-bottom:4px;">🏦 TRANSFERIR DO COFRE PARA JOGADOR</div>
-        <div style="display:flex;gap:5px;">
-          <input id="inp-transf-nick" placeholder="Nick" style="width:42%;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
-          <input id="inp-transf-val" type="number" placeholder="Valor" style="width:33%;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
-          <button class="btn-buy" style="flex:1;border-color:#38f2ff;color:#38f2ff;padding:0 6px;font-size:11px;" onclick="const nk=document.getElementById('inp-transf-nick').value.trim();const vl=document.getElementById('inp-transf-val').value;if(nk&&vl){rapido('transferir_clan '+nk+' '+vl);setTimeout(()=>socket.emit('comando','clan_painel'),350);}">ENVIAR</button>
+        <div style="font-size:10px;color:#38f2ff;font-weight:800;margin-bottom:5px;">🏦 TRANSFERIR DO COFRE PARA JOGADOR</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <input id="inp-transf-nick" type="text" placeholder="Nick do jogador destinatário..." style="width:100%;box-sizing:border-box;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
+          <input id="inp-transf-val" type="number" inputmode="numeric" placeholder="Valor da transferência (GC)..." style="width:100%;box-sizing:border-box;background:#05090d;border:1px solid #38f2ff;color:#fff;padding:9px;border-radius:6px;font-size:12px;">
+          <button class="btn-buy" style="width:100%;border-color:#38f2ff;color:#38f2ff;padding:10px;font-weight:800;font-size:12px;" onclick="executarTransfClan()">🏦 TRANSFERIR AGORA</button>
         </div>
       </div>` : "";
     const histHtml = (c.historico && c.historico.length) ? c.historico.map(h => `<div style="font-size:11px;color:#94a3b8;padding:4px 0;border-bottom:1px solid #1e293b;">${typeof h === 'string' ? h : (h.txt || h.texto || '')}</div>`).join("") : `<div style="font-size:11px;color:#64748b;">Sem movimentações.</div>`;
@@ -1458,15 +1458,16 @@ function renderPainelOneState(dados) {
         <div style="text-align:right;"><div style="font-size:10px;color:#94a3b8;">BÔNUS</div><div style="font-size:13px;font-weight:800;color:#2dff75;">+${c.nivel * 10}%</div></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 1000');setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 1k</button>
-        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 5000');setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 5k</button>
-        <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('doar_clan 25000');setTimeout(()=>socket.emit('comando','clan_painel'),350);">+ Doar 25k</button>
-        <button class="btn-cmd" style="background:#0d2a38;border-color:#38f2ff;color:#38f2ff;" onclick="rapido('upar_clan');setTimeout(()=>socket.emit('comando','clan_painel'),350);">⬆️ Evoluir (${custoUp})</button>
+        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 1000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 1k</button>
+        <button class="btn-cmd" style="border-color:#2dff75;color:#2dff75;" onclick="rapido('doar_clan 5000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 5k</button>
+        <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;" onclick="rapido('doar_clan 25000');setTimeout(()=>socket.emit('comando','clan_painel'),400);">+ Doar 25k</button>
+        <button class="btn-cmd" style="background:#0d2a38;border-color:#38f2ff;color:#38f2ff;" onclick="rapido('upar_clan');setTimeout(()=>socket.emit('comando','clan_painel'),400);">⬆️ Evoluir (${custoUp})</button>
       </div>
       ${blocoLideranca}
       <div style="margin-top:8px;background:#080d16;border:1px solid #1e293b;border-radius:8px;padding:8px;max-height:110px;overflow-y:auto;">
         <div style="font-size:10px;font-weight:800;color:#94a3b8;margin-bottom:4px;">📜 EXTRATO DO COFRE</div>${histHtml}
       </div>`;
+
   } else {
     const cardsRank = (dados.listaClans || []).map((rc, idx) => {
       const medalha = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx+1}`));
