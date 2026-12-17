@@ -1809,6 +1809,11 @@ function pressionarTecla(t) {
         
         let histCmds = [], histIdx = -1;
         document.addEventListener("keydown", (e) => {
+                // Permite digitar normalmente nos campos de texto
+                if (e.target instanceof Element &&
+                    e.target.closest('input, textarea, select, [contenteditable]')) {
+                    return;
+                }
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             const mb = document.getElementById("modal-bank");
             const mc = document.getElementById("modal-clan");
