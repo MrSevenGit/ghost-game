@@ -1090,14 +1090,14 @@ function abrirMeuPC(aba = "pastas") {
 }
 
 function usarAtalhoMinerar() {
-    if (!playerAtual || !((playerAtual.botnet || 0) > 0 || (playerAtual.rig || 0) > 0)) {
-        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o <b>Minerador Botnet</b> na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
+    if (!playerAtual || !(playerAtual.botnet > 0)) {
+        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o 'Minerador Botnet' na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
     }
     rapido("minerar");
 }
 function usarAtalhoLimpar() {
     if (!playerAtual || !(playerAtual.cleaner > 0)) {
-        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o <b>LogCleaner Pro</b> na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
+        return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o 'LogCleaner Pro' na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
     }
     rapido("limpar");
 }
@@ -1111,7 +1111,7 @@ function atualizarBotoesFerramentas(p) {
     const bm = document.getElementById("btn-atalho-minerar");
     const bl = document.getElementById("btn-atalho-limpar");
     if (bm) {
-        if ((p.botnet || 0) > 0 || (p.rig || 0) > 0) {
+        if ((p.botnet || 0) > 0) {
             const qtd = Array.isArray(p.botsMinerando) ? p.botsMinerando.length : 0;
             const cofre = p.cofreBotnet || 0;
             bm.textContent = cofre > 0 ? `⛏️ COLETAR (+${cofre} GC)` : `⛏️ MINERAR (${qtd}/${p.botnet * 3})`;
@@ -1194,9 +1194,9 @@ function abrirGuia(aba = "inicio") {
     });
     const dados = {
         inicio: [
-            { q: "1. Por que MINERAR e LIMPAR começam bloqueados?", a: "Para manter a progressão realista, você precisa primeiro invadir alguns alvos via SCAN, juntar 450 GC e comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b> na <b>Loja Tech (aba Software)</b>." },
-            { q: "2. Como funciona a Botnet de Mineração?", a: "Após comprar o <b>Minerador Botnet</b> e hackear um Bot com sucesso, toque no botão verde <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal. Ele minera GC sozinho a cada 45s e você coleta tudo no botão <b>MINERAR / COLETAR</b>." },
-            { q: "3. O que é o RASTRO e como não perder metade do dinheiro?", a: "Cada invasão aumenta seu Rastro. Se chegar a <b>100%</b>, a polícia confisca 50% da sua carteira! Compre o <b>LogCleaner Pro</b> para desbloquear <b>LIMPAR</b> ou use <b>Proxy Tor</b> na Loja." },
+            { q: "1. Por que MINERAR e LIMPAR começam bloqueados?", a: "Para manter a progressão realista, você precisa primeiro invadir alguns alvos via SCAN, juntar 450 GC e comprar o 'Minerador Botnet' e o 'LogCleaner Pro' na <b>Loja Tech (aba Software)</b>." },
+            { q: "2. Como funciona a Botnet de Mineração?", a: "Após comprar o 'Minerador Botnet' e hackear um Bot com sucesso, toque no botão verde <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal. Ele minera GC sozinho a cada 45s e você coleta tudo no botão <b>MINERAR / COLETAR</b>." },
+            { q: "3. O que é o RASTRO e como não perder metade do dinheiro?", a: "Cada invasão aumenta seu Rastro. Se chegar a <b>100%</b>, a polícia confisca 50% da sua carteira! Compre o 'LogCleaner Pro' para desbloquear <b>LIMPAR</b> ou use <b>Proxy Tor</b> na Loja." },
             { q: "4. Como proteger meu dinheiro no Ghost Bank?", a: "No menu <b>AÇÕES -> Ghost Bank</b>, crie seu <b>PIN numérico exclusivo (4 a 6 dígitos)</b> na primeira entrada. Guarde seus GC no Cofre para protegê-los de invasores!" }
         ],
         pvp: [
@@ -1236,13 +1236,13 @@ const passosTutorial = [
     },
     {
         titulo: "🎓 TUTORIAL (3/4) — FERRAMENTAS NA LOJA",
-        texto: "Os botões <b>MINERAR</b> e <b>LIMPAR</b> começam bloqueados. Junte <b>450 GC</b> invadindo bots e abra <b>AÇÕES → Loja Tech → Software</b> para comprar o <b>Minerador Botnet</b> e o <b>LogCleaner Pro</b>.",
+        texto: "Os botões <b>MINERAR</b> e <b>LIMPAR</b> começam bloqueados. Junte <b>450 GC</b> invadindo bots e abra <b>AÇÕES → Loja Tech → Software</b> para comprar o 'Minerador Botnet' e o 'LogCleaner Pro'.",
         acaoTxt: "🛒 Abrir Loja Tech (Software)",
         acaoFn: () => { abrirLoja("sw"); avancarTutorial(4); }
     },
     {
         titulo: "🎓 TUTORIAL (4/4) — BOTNET & RASTRO",
-        texto: "Com o <b>Minerador Botnet</b> comprado, invada um bot e toque em <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal! Ele vai minerar GC sozinho e você coleta no botão <b>MINERAR</b>. Use <b>LIMPAR</b> sempre que o Rastro subir!",
+        texto: "Com o 'Minerador Botnet' comprado, invada um bot e toque em <b>IMPLANTAR BOT DE MINERAÇÃO</b> no terminal! Ele vai minerar GC sozinho e você coleta no botão <b>MINERAR</b>. Use <b>LIMPAR</b> sempre que o Rastro subir!",
         acaoTxt: "✅ Concluir Tutorial",
         acaoFn: () => pularTutorial(true)
     }

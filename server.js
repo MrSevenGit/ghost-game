@@ -1335,7 +1335,7 @@ io.on('connection', (socket) => {
         p.stealer = Math.max(p.stealer || 0, 20); p.sniffer = Math.max(p.sniffer || 0, 20);
         p.drainer = Math.max(p.drainer || 0, 20); p.autoroot = Math.max(p.autoroot || 0, 20);
         p.bruteforce = Math.max(p.bruteforce || 0, 20); p.cleaner = Math.max(p.cleaner || 0, 20);
-        p.decrypt = Math.max(p.decrypt || 0, 20);
+        p.decrypt = Math.max(p.decrypt || 0, 20); p.botnet = Math.max(p.botnet || 0, 10); p.rig = Math.max(p.rig || 0, 10);
         salvarBanco(); atualizarHud(socket);
         return socket.emit("msg", { texto: "⚡ [GODMODE ATIVO] Escudo 30d + Rastro 0% + Todos Softwares Nv.20+!", cor: "#ffe033" });
       }
