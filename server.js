@@ -977,7 +977,7 @@ io.on('connection', (socket) => {
         } else if (acao === 'sacar_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            const isLider = c.lider === p.nome, isGer = (c.gerentes || []).includes(p.nome);
+            const isLider = ["chefe", "subchefe"].includes(getCargoClan(c, p.nome)), isGer = getCargoClan(c, p.nome) === "gerente";
             if (!isLider && !isGer) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode sacar do cofre.', cor: '#ff3b5c' });
             const val = parseInt(partes[1]);
             if (isNaN(val) || val <= 0) return socket.emit('msg', { texto: `Use: sacar_clan [GC] (Cofre: ${c.cofre} GC | Limite Gerente: 5.000 GC/dia)`, cor: '#ffe033' });
