@@ -53,7 +53,7 @@
           <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:9px;font-size:11px;" onclick="__admRun('admin_hardware ${meuNick} 25')">🖥️ Hardware Nv.25</button>
           <button class="btn-cmd" style="border-color:#a855f7;color:#d8b4fe;padding:9px;font-size:11px;" onclick="__admRun('admin_botnet ${meuNick} 20')">🤖 +20 Botnets</button>
           <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;" onclick="__admRun('admin_vip ${meuNick} 30')">⭐ +30 Dias VIP</button>
-          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:9px;font-size:11px;" onclick="__admRun('admin_zerar')">🛡️ Zerar Rastro 0%</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:9px;font-size:11px;font-weight:900;" onclick="__admRun('admin_godmode')">⚡ GODMODE (30d)</button>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:11px;font-weight:800;color:#ffe033;">GERENCIAR JOGADOR (POR ID OU NICK)</span><button class="btn-cmd" style="padding:3px 7px;font-size:10px;border-color:#ffe033;color:#ffe033;" onclick="__admRun('admin_listar_ids');document.getElementById('modal-painel-dono').style.display='none';">📋 VER IDs</button></div>
@@ -65,7 +65,14 @@
           <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||10;if(u)__admRun('admin_hardware '+u+' '+v);">HW</button>
           <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)__admRun('admin_vip '+u+' '+v);">VIP</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;">
+          <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:6px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||15;if(u)__admRun('admin_softwares '+u+' '+v);">💾 SOFT</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:6px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||10;if(u)__admRun('admin_cripto '+u+' '+v);">₿ CRIPTO</button>
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:6px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||24;if(u)__admRun('admin_escudo '+u+' '+v);">🛡️ ESCUDO</button>
+          <button class="btn-cmd" style="border-color:#1aff5c;color:#1aff5c;padding:6px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||500;if(u)__admRun('admin_xp '+u+' '+v);">✨ +XP</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px;">
+          <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:7px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u){__admRun('admin_teleport_ip '+u);document.getElementById('modal-painel-dono').style.display='none';}">🎯 VER IP</button>
           <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u){__admRun('admin_inspecionar '+u);document.getElementById('modal-painel-dono').style.display='none';}">🔍 VER CONTA</button>
           <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Resetar '+u+'?'))__admRun('admin_resetar '+u);">🔄 RESETAR</button>
           <button class="btn-cmd" style="border-color:#ff3b5c;color:#ff3b5c;padding:7px 4px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Banir '+u+'?'))__admRun('admin_ban '+u);">🚫 BANIR</button>

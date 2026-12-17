@@ -1320,6 +1320,74 @@ io.on('connection', (socket) => {
           .join(" | ");
         return socket.emit("msg", { texto: `[CONTAS POR ID]: ${lista || 'Nenhuma'}`, cor: "#ffe033" });
       }
+      if (acao === 'admin_godmode') {
+        p.rastreamento = 0; p.pvpCooldownAte = 0;
+        p.escudoAte = Date.now() + (30 * 86400000);
+        p.stealer = Math.max(p.stealer || 0, 20); p.sniffer = Math.max(p.sniffer || 0, 20);
+        p.drainer = Math.max(p.drainer || 0, 20); p.autoroot = Math.max(p.autoroot || 0, 20);
+        p.bruteforce = Math.max(p.bruteforce || 0, 20); p.cleaner = Math.max(p.cleaner || 0, 20);
+        p.decrypt = Math.max(p.decrypt || 0, 20);
+        salvarBanco(); atualizarHud(socket);
+        return socket.emit("msg", { texto: "⚡ [GODMODE ATIVO] Escudo 30d + Rastro 0% + Todos Softwares Nv.20+!", cor: "#ffe033" });
+      }
+      if (acao === 'admin_cripto') {
+        const alvo = buscarJogador(partes[1]);
+        const qtd = parseFloat(partes[2]);
+        if (!alvo || isNaN(qtd)) return socket.emit("msg", { texto: "Uso: admin_cripto <ID ou nick> <qtd>", cor: "#ffe033" });
+        alvo.cripto = Math.max(0, Number(((alvo.cripto || 0) + qtd).toFixed(4)));
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `₿ [ADMIN] Carteira Cripto de #${alvo.id} ${alvo.nome}: ${alvo.cripto} BTCG.`, cor: "#ffe033" });
+      }
+      if (acao === 'admin_softwares') {
+        const alvo = buscarJogador(partes[1]);
+        const nv = Math.max(1, parseInt(partes[2]) || 15);
+        if (!alvo) return socket.emit("msg", { texto: "Uso: admin_softwares <ID ou nick> <nivel>", cor: "#ffe033" });
+        alvo.stealer = nv; alvo.sniffer = nv; alvo.drainer = nv; alvo.autoroot = nv;
+        alvo.bruteforce = nv; alvo.cleaner = nv; alvo.decrypt = nv;
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] Todos os softwares de #${alvo.id} ${alvo.nome} definidos para Nv.${nv}!`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_escudo') {
+        const alvo = buscarJogador(partes[1]);
+        const hrs = parseInt(partes[2]);
+        if (!alvo || isNaN(hrs)) return socket.emit("msg", { texto: "Uso: admin_escudo <ID ou nick> <horas (0=remover)>", cor: "#ffe033" });
+        alvo.escudoAte = hrs <= 0 ? 0 : Math.max(Date.now(), alvo.escudoAte || 0) + (hrs * 3600000);
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: hrs <= 0 ? `[ADMIN] Escudo removido de #${alvo.id} ${alvo.nome}.` : `[ADMIN] +${hrs}h de Escudo ativados para #${alvo.id} ${alvo.nome}!`, cor: "#29f6ff" });
+      }
+      if (acao === 'admin_xp') {
+        const alvo = buscarJogador(partes[1]);
+        const xpAdd = parseInt(partes[2]);
+        if (!alvo || isNaN(xpAdd) || xpAdd <= 0) return socket.emit("msg", { texto: "Uso: admin_xp <ID ou nick> <xp>", cor: "#ffe033" });
+        alvo.xp = (alvo.xp || 0) + xpAdd;
+        while (alvo.xp >= (alvo.nivel || 1) * 100) {
+          alvo.xp -= (alvo.nivel || 1) * 100;
+          alvo.nivel = (alvo.nivel || 1) + 1;
+        }
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
+        return socket.emit("msg", { texto: `[ADMIN] +${xpAdd} XP aplicados em #${alvo.id} ${alvo.nome} (Agora Nv.${alvo.nivel}).`, cor: "#1aff5c" });
+      }
+      if (acao === 'admin_deletar_cla') {
+        const tag = (partes[1] || "").toUpperCase();
+        if (!clans[tag]) return socket.emit("msg", { texto: "Clã não encontrado.", cor: "#ff3b5c" });
+        Object.values(bancoDados).forEach(u => { if (u.clan === tag) { u.clan = null; u.cargoClan = null; } });
+        delete clans[tag];
+        salvarBanco();
+        return socket.emit("msg", { texto: `[ADMIN] Clã [${tag}] dissolvido e membros liberados.`, cor: "#ff3b5c" });
+      }
+      if (acao === 'admin_teleport_ip') {
+        const alvo = buscarJogador(partes[1]);
+        if (!alvo) return socket.emit("msg", { texto: "Jogador não encontrado.", cor: "#ff3b5c" });
+        return socket.emit("msg", { texto: `[RASTREIO ADMIN] #${alvo.id} ${alvo.nome} | IP Atual: ${alvo.ip || 'Desconhecido'} | FW: Nv.${alvo.firewall || 1} | Carteira: ${alvo.dinheiro || 0} GC`, cor: "#29f6ff" });
+      }
       if (acao === 'admin_status') {
         const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
         return socket.emit("msg", { texto: `[SERVIDOR] Online: ${Object.keys(online).length} | Contas: ${Object.keys(bancoDados).length} | Clãs: ${Object.keys(clans).length} | RAM: ${mb}MB`, cor: "#29f6ff" });
