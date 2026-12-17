@@ -447,7 +447,11 @@ app.post("/webhook/mercadopago", async (req, res) => {
     } catch (e) {}
 });
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://tonylimaoliver553_db_user:nwK7Bh6N3XlHWNus@cluster0.z8pwk5y.mongodb.net/ghostgame?retryWrites=true&w=majority';
+const MONGO_URI = process.env.MONGO_URI;
+
+if (!MONGO_URI) {
+    throw new Error("MONGO_URI não configurada!");
+}
 mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
 
 const EstadoSchema = new mongoose.Schema({
@@ -973,7 +977,7 @@ io.on('connection', (socket) => {
         } else if (acao === 'sacar_clan') {
             if (!p.clan) return socket.emit('msg', { texto: 'Você não tem clã.', cor: '#ff3b5c' });
             const c = clans[p.clan];
-            const isLider = c.lider === p.nome, isGer = (c.gerentes || []).includes(p.nome);
+            const isLider = ["chefe", "subchefe"].includes(getCargoClan(c, p.nome)), isGer = getCargoClan(c, p.nome) === "gerente";
             if (!isLider && !isGer) return socket.emit('msg', { texto: 'Apenas Líder ou Gerente pode sacar do cofre.', cor: '#ff3b5c' });
             const val = parseInt(partes[1]);
             if (isNaN(val) || val <= 0) return socket.emit('msg', { texto: `Use: sacar_clan [GC] (Cofre: ${c.cofre} GC | Limite Gerente: 5.000 GC/dia)`, cor: '#ffe033' });
