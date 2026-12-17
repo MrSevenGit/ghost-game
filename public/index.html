@@ -2127,7 +2127,8 @@ socket.on("solicitar_minigame_pvp", alvoNick => {
 
 socket.on("abrir_minigame_pvp", ({ tipo, dueloId, oponente, tempo, nivel = 1 }) => {
     vibrar(35);
-    const mm = document.getElementById("modal-mg");
+    if (typeof fecharModais === "function") fecharModais();
+  const mm = document.getElementById("modal-mg");
     const card = document.getElementById("mg-card");
     const title = document.getElementById("mg-title");
     const sub = document.getElementById("mg-sub");
