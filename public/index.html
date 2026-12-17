@@ -1181,7 +1181,7 @@ function abrirLoja(aba) {
         ]
     };
     lc.innerHTML = `<div style="font-size:12px;color:#ffe033;margin-bottom:8px;font-weight:bold;">Seu Saldo: ${p.dinheiro} GC</div>` +
-        itens[aba].map(it => `<div class="shop-item"><div class="shop-info"><div class="shop-name">${it.nome}</div><div class="shop-desc">${it.desc}</div></div><button class="btn-buy" onclick="rapido('comprar ${it.id}'); setTimeout(() => abrirLoja('${aba}'), 250);">${it.preco} GC</button></div>`).join("");
+        itens[aba].map(it => `<div class="shop-item"><div class="shop-info"><div class="shop-name">${it.nome}</div><div class="shop-desc">${it.desc}</div></div><button class="btn-buy" onclick="if((playerAtual.dinheiro||0)< ${it.preco}) return cyberAlert('⚠️ SALDO INSUFICIENTE','Você precisa de ${it.preco} GC (Saldo: '+(playerAtual.dinheiro||0)+' GC)!','#ff3b5c'); socket.emit('comando','comprar ${it.id}'); setTimeout(()=>abrirLoja('${aba}'),350);">${it.preco} GC</button></div>`).join("");
 }
 function abrirGuia(aba = "inicio") {
     vibrar(15); fecharModais();
