@@ -1090,7 +1090,7 @@ function abrirMeuPC(aba = "pastas") {
 }
 
 function usarAtalhoMinerar() {
-    if (!playerAtual || !(playerAtual.botnet > 0)) {
+    if (!playerAtual || !((playerAtual.botnet || 0) > 0 || (playerAtual.rig || 0) > 0)) {
         return cyberAlert("🔒 FERRAMENTA BLOQUEADA", "Compre o <b>Minerador Botnet</b> na Loja Tech (aba Software) para desbloquear!", "#ff3b5c");
     }
     rapido("minerar");
@@ -1111,7 +1111,7 @@ function atualizarBotoesFerramentas(p) {
     const bm = document.getElementById("btn-atalho-minerar");
     const bl = document.getElementById("btn-atalho-limpar");
     if (bm) {
-        if (p.botnet > 0) {
+        if ((p.botnet || 0) > 0 || (p.rig || 0) > 0) {
             const qtd = Array.isArray(p.botsMinerando) ? p.botsMinerando.length : 0;
             const cofre = p.cofreBotnet || 0;
             bm.textContent = cofre > 0 ? `⛏️ COLETAR (+${cofre} GC)` : `⛏️ MINERAR (${qtd}/${p.botnet * 3})`;
