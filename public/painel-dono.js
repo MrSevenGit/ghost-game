@@ -85,6 +85,11 @@
           <button class="btn-cmd" style="border-color:#b86bff;color:#d8b4fe;padding:0 10px;font-size:11px;font-weight:800;" onclick="const t=document.getElementById('adm-clan-tag').value.trim();const v=document.getElementById('adm-clan-val').value;if(t&&v)__admRun('admin_clan_gc '+t+' '+v);">+COFRE</button>
         </div>
 
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;">
+          <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:7px 4px;font-size:10px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const m=document.getElementById('adm-valor').value||10;if(u)__admRun('admin_mute '+u+' '+m);">🔇 MUTAR CHAT</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:7px 4px;font-size:10px;font-weight:800;" onclick="__admRun('admin_manutencao')">🚧 MANUTENÇÃO ON/OFF</button>
+        </div>
+
         <div style="font-size:11px;font-weight:800;color:#29f6ff;margin-bottom:5px;">📢 ANÚNCIO GLOBAL & SERVIDOR</div>
         <div style="display:flex;gap:6px;">
           <input id="adm-msg-global" type="text" autocomplete="off" placeholder="Mensagem para todos..." onclick="this.focus()" style="flex:1;background:#05090d;border:1px solid #29f6ff;color:#fff;padding:8px;border-radius:6px;font-size:12px;">
@@ -101,6 +106,8 @@
         { cmd: "admin_anuncio <mensagem>", desc: "Envia alerta global destacado para todos online." },
         { cmd: "admin_ban <nick>", desc: "Suspende a conta e desconecta o jogador na hora." },
         { cmd: "admin_desban <nick>", desc: "Remove o banimento de uma conta." },
+        { cmd: "admin_mute <id> <min>", desc: "Silencia um jogador no chat por X minutos (0 = desmutar)." },
+        { cmd: "admin_manutencao <on|off>", desc: "Bloqueia novos logins durante testes de atualização." },
         { cmd: "admin_status", desc: "Mostra jogadores online, total de contas, clãs e RAM." }
       ];
       box.innerHTML = listaCmds.map(c => `

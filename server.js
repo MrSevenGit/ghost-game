@@ -462,6 +462,7 @@ const EstadoSchema = new mongoose.Schema({
 const Estado = mongoose.model('Estado', EstadoSchema);
 
 const CUSTO_CRIAR_CLAN = 50000;
+let modoManutencao = false;
 let bancoDados = {};
 let clans = {};
 
@@ -705,6 +706,10 @@ io.on('connection', (socket) => {
         const nick = online[socket.id];
 
         if (acao === 'login') {
+      const nickTentativa = (partes[1] || "").trim().toLowerCase();
+      if (modoManutencao && nickTentativa !== 'dom') {
+        return socket.emit("msg", { texto: "🚧 [MANUTENÇÃO] O servidor está em manutenção pela Administração. Tente novamente em instantes!", cor: "#ffe033" });
+      }
             const nome = (partes[1] || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 15);
             const senha = (partes[2] || '').trim();
             if (!nome || !senha) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
@@ -1392,6 +1397,26 @@ io.on('connection', (socket) => {
         if (!alvo) return socket.emit("msg", { texto: "Jogador não encontrado.", cor: "#ff3b5c" });
         return socket.emit("msg", { texto: `[RASTREIO ADMIN] #${alvo.id} ${alvo.nome} | IP Atual: ${alvo.ip || 'Desconhecido'} | FW: Nv.${alvo.firewall || 1} | Carteira: ${alvo.dinheiro || 0} GC`, cor: "#29f6ff" });
       }
+      if (acao === 'admin_mute') {
+        const alvo = buscarJogador(partes[1]);
+        const mins = parseInt(partes[2]);
+        if (!alvo || isNaN(mins)) return socket.emit("msg", { texto: "Uso: admin_mute <ID ou nick> <minutos (0=desmutar)>", cor: "#ffe033" });
+        alvo.mutadoAte = mins <= 0 ? 0 : Date.now() + (mins * 60000);
+        salvarBanco();
+        const sid = Object.keys(online).find(id => online[id] === alvo.nome);
+        if (sid && io.sockets.sockets.get(sid)) {
+          io.sockets.sockets.get(sid).emit("msg", { texto: mins <= 0 ? "🔊 [ADMIN] Seu chat foi desbloqueado!" : `🔇 [ADMIN] Você foi silenciado no chat por ${mins} minutos.`, cor: "#ff3b5c" });
+        }
+        return socket.emit("msg", { texto: mins <= 0 ? `🔊 [ADMIN] #${alvo.id} ${alvo.nome} desmutado.` : `🔇 [ADMIN] #${alvo.id} ${alvo.nome} mutado por ${mins} min.`, cor: "#ffe033" });
+      }
+      if (acao === 'admin_manutencao') {
+        const estado = (partes[1] || "").toLowerCase();
+        if (estado === "on") modoManutencao = true;
+        else if (estado === "off") modoManutencao = false;
+        else modoManutencao = !modoManutencao;
+        io.emit("msg", { texto: modoManutencao ? "🚧 [MANUTENÇÃO ATIVADA] Novos logins bloqueados pelo Administrador." : "✅ [MANUTENÇÃO ENCERRADA] Servidor liberado para todos!", cor: "#ffe033" });
+        return;
+      }
       if (acao === 'admin_status') {
         const mb = Math.round(process.memoryUsage().rss / 1024 / 1024);
         return socket.emit("msg", { texto: `[SERVIDOR] Online: ${Object.keys(online).length} | Contas: ${Object.keys(bancoDados).length} | Clãs: ${Object.keys(clans).length} | RAM: ${mb}MB`, cor: "#29f6ff" });
@@ -1427,6 +1452,10 @@ io.on('connection', (socket) => {
       }
       return socket.emit("recuperacao_resultado", { ok: true, usuario: conta.nome, msg: `Conta encontrada! Usuário: ${conta.nome}` });
     } else if (acao === 'chat') {
+      if (p.mutadoAte && p.mutadoAte > Date.now()) {
+        const minRest = Math.ceil((p.mutadoAte - Date.now()) / 60000);
+        return socket.emit("msg", { texto: `🔇 [SILENCIADO] Você está mutado no chat por mais ${minRest} min.`, cor: "#ff3b5c" });
+      }
             const txt = partes.slice(1).join(' ');
             const tag = p.clan ? `[${p.clan}] ` : '';
             if (txt) io.emit('msg', { texto: `[DARK-CHAT] ${tag}${p.nome}: ${txt}`, cor: '#ffe033' });
