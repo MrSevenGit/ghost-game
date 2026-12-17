@@ -447,7 +447,11 @@ app.post("/webhook/mercadopago", async (req, res) => {
     } catch (e) {}
 });
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://tonylimaoliver553_db_user:nwK7Bh6N3XlHWNus@cluster0.z8pwk5y.mongodb.net/ghostgame?retryWrites=true&w=majority';
+const MONGO_URI = process.env.MONGO_URI;
+
+if (!MONGO_URI) {
+    throw new Error("MONGO_URI não configurada!");
+}
 mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
 
 const EstadoSchema = new mongoose.Schema({
