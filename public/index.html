@@ -1778,6 +1778,47 @@ function setCmd(t) { vibrar(15); buffer = t; atualizarDisplay(); }
 function limparTela() { log.innerHTML = `<div class="log-banner">=== TERMINAL LIMPO ===</div>`; }
 function addLog(t, c = "#1aff5c") { const d = document.createElement("div"); d.className = "log-line"; d.style.color = c; d.innerHTML = formatarClicavel(t); log.appendChild(d); log.scrollTop = log.scrollHeight; }
 function rapido(c) { vibrar(15); addLog(`$ ${c}`, "#7ca386"); if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); } socket.emit("comando", c); }
+// SACAR GHOSTCOINS DO COFRE DO CLÃ
+function executarSaqueClan() {
+    const campo = document.getElementById('inp-sacar-clan');
+    if (!campo) return;
+
+    const valor = Number(campo.value);
+
+    if (!Number.isSafeInteger(valor) || valor <= 0) {
+        alert('Digite um valor válido para sacar.');
+        return;
+    }
+
+    rapido('sacar_clan ' + valor);
+    campo.value = '';
+}
+
+// TRANSFERIR GHOSTCOINS DO COFRE PARA JOGADOR
+function executarTransfClan() {
+    const campoNick = document.getElementById('inp-transf-nick');
+    const campoValor = document.getElementById('inp-transf-val');
+
+    if (!campoNick || !campoValor) return;
+
+    const nick = campoNick.value.trim();
+    const valor = Number(campoValor.value);
+
+    if (!nick || /\s/.test(nick)) {
+        alert('Informe um nick válido, sem espaços.');
+        return;
+    }
+
+    if (!Number.isSafeInteger(valor) || valor <= 0) {
+        alert('Digite um valor válido para transferir.');
+        return;
+    }
+
+    rapido('transferir_clan ' + nick + ' ' + valor);
+
+    campoNick.value = '';
+    campoValor.value = '';
+}
 function pressionarTecla(t) {
             if (t === "SHIFT") {
                 shiftMode = (shiftMode + 1) % 3;
