@@ -93,7 +93,11 @@ function finalizarDueloPvp(dueloId) {
         if ((atk.drainer || 0) > 0 || (atk.autoroot || 0) > 0) {
             poolTipos.push({ tipo: "CARTEIRA_CRIPTO", nome: `Wallet_Seed_gBTC_${bot.nome}.wlt`, mult: 1.1 });
         }
-        if (poolTipos.length === 0) {
+        if (poolTipos.length < 2) {
+      poolTipos.push({ tipo: "DADOS PESSOAIS", nome: `Dump_Users_${bot.nome}.csv`, mult: 0.65 });
+      poolTipos.push({ tipo: "LOGIN & SENHA", nome: `Credenciais_${bot.nome}.txt`, mult: 0.55 });
+    }
+    if (poolTipos.length === 0) {
             poolTipos.push({ tipo: "LOG_BASICO", nome: bot.dado, mult: 0.45 });
         }
         // Embaralha e sorteia entre 1 e 4 dados unicos
@@ -164,11 +168,7 @@ function finalizarDueloPvp(dueloId) {
     const pctRoubo = Math.min(0.45, 0.25 * multCrit);
     const roubo = Math.max(10, Math.floor((def.dinheiro || 0) * pctRoubo));
     def.dinheiro = Math.max(0, (def.dinheiro || 0) - roubo);
-    atk.inventario = atk.inventario || [];
-    const arqsPvp = ["Dados_PIX_" + def.nome + ".dat", "Chave_Carteira_" + def.nome + ".key", "Logs_Sessao_" + def.nome + ".db"];
-    const arqPvp = arqsPvp[Math.floor(Math.random() * arqsPvp.length)];
-    const valPvp = Math.max(75, Math.floor(roubo * 0.5) + 50);
-    atk.inventario.push({ id: (Date.now() + 7) % 100000, nome: arqPvp, vitima: def.nome, valor: valPvp });
+    
     atk.dinheiro = (atk.dinheiro || 0) + roubo;
     atk.xp = (atk.xp || 0) + (d.acertosAtk >= 4 ? 35 : 20);
     atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 15);
