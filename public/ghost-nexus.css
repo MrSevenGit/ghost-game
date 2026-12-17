@@ -1,0 +1,316 @@
+
+/* GHOST NETWORK V9 - NEXUS EDITION */
+/* Base visual responsiva */
+
+:root {
+    --nexus-green: #25ff75;
+    --nexus-blue: #39eaff;
+    --nexus-purple: #ce65ff;
+    --nexus-dark: #070e12;
+}
+
+html, body {
+    background: #050a0e;
+}
+
+#app {
+    background: radial-gradient(
+        ellipse at center,
+        #101f23 0%,
+        #050a0e 85%
+    );
+}
+
+#hud {
+    background: rgba(8, 19, 23, 0.96);
+    border: 1px solid rgba(37,255,117,.55);
+    border-radius: 12px;
+    box-shadow: 0 0 18px rgba(37,255,117,.12);
+}
+
+#log {
+    background: #070f12;
+    color: #e5fff0;
+    font-size: 15px;
+    line-height: 1.55;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    text-shadow: none;
+    border: 1px solid rgba(37,255,117,.4);
+    border-radius: 10px;
+}
+
+.log-line {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-shadow: none;
+}
+
+#input-line {
+    background: #071410;
+    border: 1px solid var(--nexus-green);
+    border-radius: 9px;
+    min-height: 42px;
+}
+
+.btn-nav, .btn-cmd {
+    border-radius: 9px;
+    transition: background-color .2s, border-color .2s;
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+    #hud {
+        padding: 5px 10px;
+        gap: 4px;
+    }
+
+    #log {
+        font-size: clamp(14px, 1.35vw, 18px);
+        line-height: 1.5;
+    }
+
+    #input-line {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-nav, .btn-cmd {
+        transition: none;
+    }
+}
+
+/* GHOST NETWORK - NEXUS LANDSCAPE CONSOLIDADO */
+/* NEXUS LANDSCAPE V4 */
+@media screen and (orientation: landscape) and (min-width: 700px) {
+
+#app {
+        padding: 5px;
+        gap: 6px;
+    }
+
+    /* Perfil mais acima e compacto */
+    #hud {
+        padding: 5px 10px;
+        gap: 3px;
+        flex-shrink: 0;
+    }
+
+    .hud-row-1,
+    .hud-row-2 {
+        gap: 5px;
+    }
+
+    /* Terminal principal */
+    #log {
+        margin-left: clamp(135px, 18vw, 185px);
+        min-width: 0;
+        min-height: 0;
+        font-size: clamp(14px, 1.5vw, 18px);
+        line-height: 1.6;
+        padding: 12px 15px;
+        border-radius: 12px;
+    }
+
+    /* Campo de comandos */
+    #input-line {
+        margin-left: clamp(135px, 18vw, 185px);
+        min-height: 45px;
+    }
+
+    /* Painel lateral apenas durante o jogo */
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos {
+        position: absolute;
+        left: 8px;
+        top: clamp(112px, 27vh, 160px);
+        width: clamp(125px, 17vw, 175px);
+        display: flex !important;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 5;
+    }
+
+    /* Somente os dois botoes principais */
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos > button {
+        display: none;
+    }
+
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos > button:first-child,
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos > button:nth-child(4) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 6px;
+        font-size: 13px;
+        font-weight: 900;
+        border-radius: 12px;
+    }
+
+    /* SCAN */
+    #atalhos > button:first-child {
+        background: #08281a;
+        border: 1px solid #25ff75;
+        color: #25ff75;
+    }
+
+    /* CHAT DARK */
+    #atalhos > button:nth-child(4) {
+        background: #1c102e;
+        border: 1px solid #ce65ff;
+        color: #e5b5ff;
+    }
+
+    /* Teclado recolhido */
+    #teclado {
+        display: none !important;
+    }
+
+    body.force-kb #teclado {
+        display: flex !important;
+    }
+
+#app {
+        display: grid !important;
+        grid-template-columns: 155px minmax(0, 1fr) !important;
+        grid-template-rows: auto minmax(0, 1fr) 46px !important;
+        grid-template-areas:
+            "hud hud"
+            "side log"
+            "side cmd" !important;
+
+        height: calc(100dvh - 12px) !important;
+        width: 100% !important;
+        gap: 6px !important;
+        padding: 5px !important;
+        box-sizing: border-box !important;
+    }
+
+    #hud {
+        grid-area: hud !important;
+        padding: 4px 8px !important;
+        margin: 0 !important;
+        gap: 2px !important;
+        min-height: 0 !important;
+    }
+
+    .hud-nav {
+        gap: 4px !important;
+        padding-top: 3px !important;
+    }
+
+    .hud-nav button {
+        padding: 5px 3px !important;
+        min-height: 34px !important;
+    }
+
+    #log {
+        grid-area: log !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding: 10px 14px !important;
+        box-sizing: border-box !important;
+    }
+
+    #input-line {
+        grid-area: cmd !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        box-sizing: border-box !important;
+    }
+
+    #controles {
+        grid-area: side !important;
+        position: relative !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 5px !important;
+        box-sizing: border-box !important;
+        overflow-y: auto !important;
+    }
+
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos {
+        position: static !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos > button:first-child,
+    #app:has(#atalhos > button[onclick*="scan"]) #atalhos > button:nth-child(4) {
+        width: 100% !important;
+        min-height: 48px !important;
+        padding: 10px 5px !important;
+    }
+
+#app {
+        height: 100dvh !important;
+        grid-template-rows: auto minmax(0, 1fr) 46px !important;
+        gap: 3px !important;
+    }
+
+    #hud {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-rows: auto auto !important;
+        align-items: center !important;
+        padding: 2px 6px !important;
+        gap: 1px 6px !important;
+    }
+
+    #hud .hud-row-1 {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        min-width: 0 !important;
+    }
+
+    #hud .hud-row-2 {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        min-width: 0 !important;
+    }
+
+    #hud .hud-nav {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #hud .hud-nav .btn-nav {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 44px !important;
+        padding: 4px 2px !important;
+        font-size: 11px !important;
+    }
+
+    #log {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        font-size: clamp(14px, 1.25vw, 18px) !important;
+        line-height: 1.5 !important;
+    }
+
+    #input-line {
+        min-height: 46px !important;
+        height: 46px !important;
+    }
+
+    #controles {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+    }
+}
