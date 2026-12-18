@@ -259,7 +259,12 @@
                     autorizadoAte = Date.now() + 60 * 60 * 1000;
 
                     fechar();
-                    abrirOriginal("acoes");
+
+                    if (window.GhostSupremoDashboard) {
+                        window.GhostSupremoDashboard.abrir();
+                    } else {
+                        abrirOriginal("acoes");
+                    }
                 }
             );
         });
@@ -269,12 +274,21 @@
             desbloqueado = false;
             autorizadoAte = 0;
             fechar();
+
+            if (window.GhostSupremoDashboard) {
+                window.GhostSupremoDashboard.fechar();
+            }
         });
 
         socket.on("admin_v10_sessao", function (dados) {
             if (!dados || !dados.ok) {
                 desbloqueado = false;
                 autorizadoAte = 0;
+                fechar();
+
+                if (window.GhostSupremoDashboard) {
+                    window.GhostSupremoDashboard.fechar();
+                }
             }
         });
     }
