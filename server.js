@@ -2,6 +2,11 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const mongoose = require('mongoose');
+const { criarControladorAdmin } = require('./admin-controller-v10');
+
+const adminV10 = criarControladorAdmin(
+    process.env.ADMIN_V10_HASH || ""
+);
 
 const app = express();
 const server = http.createServer(app);
@@ -621,6 +626,30 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
+
+    // PAINEL SUPREMO V10 - AUTENTICACAO ADMINISTRATIVA
+    socket.on('admin_v10_login', async (senha, resposta) => {
+        let resultado;
+
+        try {
+            resultado = await adminV10.autenticar(
+                socket, online, bancoDados, senha
+            );
+        } catch (erro) {
+            console.error('[ADMIN V10] Falha na autenticacao');
+            resultado = { ok: false, erro: 'ERRO_INTERNO' };
+        }
+
+        if (typeof resposta === 'function') {
+            resposta(resultado);
+        }
+    });
+
+    socket.on('admin_v10_logout', () => {
+        adminV10.sair(socket);
+        socket.emit('admin_v10_sessao', { ok: false });
+    });
+
     socket.emit('versao', 'v5.3'); 
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
@@ -1229,6 +1258,12 @@ io.on('connection', (socket) => {
             salvarBanco(); atualizarHud(socket);
             socket.emit('msg', { texto: `Saiu do clã [${tag}].`, cor: '#ff3b5c' });
         } else if (acao.startsWith('admin_')) {
+      if (!adminV10.autorizado(socket, online, bancoDados)) {
+          return socket.emit('msg', {
+              texto: '[ADMIN V10] Desbloqueie o Painel Supremo para continuar.',
+              cor: '#ff3b5c'
+          });
+      }
       const ehDono = (p.nome && p.nome.toLowerCase() === 'dom') || p.id === 1;
       if (!ehDono) return socket.emit("msg", { texto: "[ACESSO NEGADO] Comando exclusivo do Administrador.", cor: "#ff3b5c" });
 
