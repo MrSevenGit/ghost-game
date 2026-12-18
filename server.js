@@ -1855,6 +1855,8 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
+        // Encerra a sessao administrativa na desconexao.
+        adminV10.sair(socket);
         const nick = online[socket.id];
         delete ocupados[socket.id];
         if (nick) {
