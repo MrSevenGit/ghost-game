@@ -324,7 +324,7 @@ html, body {
             auto
             minmax(0, 1fr)
             46px
-            minmax(0, 34dvh) !important;
+            minmax(0, 50dvh) !important;
 
         grid-template-areas:
             "hud hud"

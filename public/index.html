@@ -763,18 +763,31 @@ body.crt-on::after { opacity: 0.22 !important; }
             ['q','w','e','r','t','y','u','i','o','p'],
             ['a','s','d','f','g','h','j','k','l'],
             ['SHIFT','z','x','c','v','b','n','m','APAGAR'],
-            ['.', 'ESPAÇO', '_', '-', 'ENTER']
+            ['?123', 'ESPAÇO', '_', '-', 'ENTER']
+        ];
+
+        let modoSimbolos = false;
+
+        const linhasSimbolos = [
+            ['1','2','3','4','5','6','7','8','9','0'],
+            ['@','#','$','%','&','*','+','=','/','?'],
+            ['!','(',')',':',';',',','_','-','[',']'],
+            ['{','}','<','>','~','^','*','+','APAGAR'],
+            ['ABC','ESPAÇO','.',',','ENTER']
         ];
 
         function desenharTeclado() {
             teclado.innerHTML = "";
-            linhasTeclado.forEach(linha => {
+            (modoSimbolos ? linhasSimbolos : linhasTeclado).forEach(linha => {
                 const rowDiv = document.createElement("div");
                 rowDiv.className = "kb-row";
                 linha.forEach(tecla => {
                     const btn = document.createElement("div");
                     btn.className = "key";
-                    if (tecla === "SHIFT") {
+                    if (tecla === "?123" || tecla === "ABC") {
+                        btn.textContent = tecla;
+                        btn.classList.add("key-sym");
+                    } else if (tecla === "SHIFT") {
                         btn.textContent = shiftMode === 2 ? "⇪" : "⇧";
                         btn.classList.add("key-shift");
                         if (shiftMode > 0) btn.classList.add("ativo");
@@ -1776,11 +1789,36 @@ function formatarClicavel(txt) {
     s = s.replace(/\[CLÃ-TAG:([A-Z0-9]+)\]/g, `<span class="cli-link" onclick="rapido('entrar_clan $1')">[ENTRAR $1]</span>`);
     return s;
 }
-function atualizarDisplay() { textoCmd.textContent = buffer; }
+function atualizarDisplay() {
+    const login = buffer.match(/^(\s*login\s+\S+\s+)(.*)$/i);
+
+    textoCmd.textContent = login
+        ? login[1] + "*".repeat(login[2].length)
+        : buffer;
+}
 function setCmd(t) { vibrar(15); buffer = t; atualizarDisplay(); }
 function limparTela() { log.innerHTML = `<div class="log-banner">=== TERMINAL LIMPO ===</div>`; }
 function addLog(t, c = "#1aff5c") { const d = document.createElement("div"); d.className = "log-line"; d.style.color = c; d.innerHTML = formatarClicavel(t); log.appendChild(d); log.scrollTop = log.scrollHeight; }
-function rapido(c) { vibrar(15); addLog(`$ ${c}`, "#7ca386"); if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); } socket.emit("comando", c); }
+function rapido(c) {
+    vibrar(15);
+
+    const login = /^\s*login(?:\s|$)/i.test(c);
+
+    if (login) {
+        addLog("$ login [dados ocultos]", "#7ca386");
+    } else {
+        addLog(`$ ${c}`, "#7ca386");
+    }
+
+    if (c.toLowerCase().startsWith("login ")) {
+        const pts = c.trim().split(" ");
+        if (pts[1] && pts[2]) {
+            localStorage.setItem("ghost_auth", pts[1] + " " + pts[2]);
+        }
+    }
+
+    socket.emit("comando", c);
+}
 // SACAR GHOSTCOINS DO COFRE DO CLÃ
 function executarSaqueClan() {
     const campo = document.getElementById('inp-sacar-clan');
@@ -1823,6 +1861,11 @@ function executarTransfClan() {
     campoValor.value = '';
 }
 function pressionarTecla(t) {
+            if (t === "?123" || t === "ABC") {
+                modoSimbolos = !modoSimbolos;
+                desenharTeclado();
+                return;
+            }
             if (t === "SHIFT") {
                 shiftMode = (shiftMode + 1) % 3;
                 desenharTeclado();
@@ -1837,7 +1880,10 @@ function pressionarTecla(t) {
                     if (c.toLowerCase() === "cls" || c.toLowerCase() === "clear") limparTela();
                     else {
                         if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); }
-                        addLog(`$ ${c}`, "#7ca386");
+                        const comandoVisivel = /^login(?:\s|$)/i.test(c)
+    ? "$ login [dados ocultos]"
+    : `$ ${c}`;
+                        addLog(comandoVisivel, "#7ca386");
                         socket.emit("comando", c);
                     }
                     buffer = "";
@@ -1917,7 +1963,10 @@ function pressionarTecla(t) {
             if (e.key === "Backspace") { e.preventDefault(); pressionarTecla("APAGAR"); }
             else if (e.key === "Enter") {
                 e.preventDefault();
-                if (buffer.trim()) { histCmds.unshift(buffer.trim()); histIdx = -1; }
+                if (buffer.trim() && !/^\s*login(?:\s|$)/i.test(buffer)) {
+                    histCmds.unshift(buffer.trim());
+                    histIdx = -1;
+                }
                 pressionarTecla("ENTER");
             } else if (e.key === "ArrowUp") {
                 e.preventDefault();
