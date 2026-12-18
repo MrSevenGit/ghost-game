@@ -1328,6 +1328,7 @@ function abrirOps() {
     }
     const pref = localStorage.getItem("ghost_web_vkb") || "ON";
     if (tk) tk.style.display = pref === "OFF" ? "none" : "flex";
+    document.body.classList.toggle("force-kb", pref !== "OFF");
     if (btnVkb) btnVkb.textContent = "⌨️ Teclado Virtual: " + pref;
 })();
 function toggleVkb() {
@@ -1338,6 +1339,7 @@ function toggleVkb() {
     const atual = (tk.style.display === "none") ? "OFF" : "ON";
     const novo = atual === "ON" ? "OFF" : "ON";
     tk.style.display = novo === "ON" ? "flex" : "none";
+    document.body.classList.toggle("force-kb", novo === "ON");
     localStorage.setItem("ghost_web_vkb", novo);
     if (btn) btn.textContent = "⌨️ Teclado Virtual: " + novo;
 }
@@ -1546,7 +1548,7 @@ function abrirPortalBanco(aba = "pix") {
 
 function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
 
-        function toggleVkb() { document.body.classList.toggle("force-kb"); }
+
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
 function ciclarFonte() { fontIdx = (fontIdx + 1) % 3; log.style.fontSize = fontes[fontIdx].s; document.getElementById("btn-font").textContent = `Fonte: ${fontes[fontIdx].n}`; }
 function sairConta() { localStorage.removeItem("ghost_auth"); location.reload(); }

@@ -368,3 +368,10 @@ html, body {
         overflow-y: auto !important;
     }
 }
+
+/* NEXUS QUICK PANEL FIX */
+@media screen and (orientation: landscape) and (min-width: 700px) {
+    body.force-kb #pc-quick-panel {
+        display: none !important;
+    }
+}
