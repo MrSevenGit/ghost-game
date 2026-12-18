@@ -1,6 +1,6 @@
 "use strict";
 
-const TEMPO_SESSAO = 15 * 60 * 1000;
+const TEMPO_SESSAO = 60 * 60 * 1000;
 
 function ehProprietario(socket, online, bancoDados) {
     if (!socket || !online || !bancoDados) return false;
