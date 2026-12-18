@@ -706,6 +706,11 @@ io.on('connection', (socket) => {
         const nick = online[socket.id];
 
         if (acao === 'login') {
+            // Invalida a autorizacao administrativa anterior.
+            if (socket.data) {
+                delete socket.data.adminAutorizadoAte;
+            }
+
       const nickTentativa = (partes[1] || "").trim().toLowerCase();
       if (modoManutencao && nickTentativa !== 'dom') {
         return socket.emit("msg", { texto: "🚧 [MANUTENÇÃO] O servidor está em manutenção pela Administração. Tente novamente em instantes!", cor: "#ffe033" });
