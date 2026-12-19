@@ -220,6 +220,156 @@ css.textContent = `
  line-height:1.6;
 }
 
+
+#ghost-supremo-v10 #gs-jogadores-modal {
+  position:absolute;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,5,15,.88);
+  padding:16px;
+}
+#ghost-supremo-v10 .gs-jogadores-box {
+  width:min(760px,96%);
+  max-height:85%;
+  background:#071527;
+  border:1px solid #00cfff;
+  border-radius:12px;
+  box-shadow:0 0 35px #00cfff33;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+#ghost-supremo-v10 .gs-jogadores-topo {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  color:#00eaff;
+  font-size:16px;
+}
+#ghost-supremo-v10 #gs-jogadores-fechar {
+  background:#10243b;
+  color:#fff;
+  border:1px solid #00cfff;
+  padding:8px 12px;
+  cursor:pointer;
+}
+#ghost-supremo-v10 #gs-jogadores-busca {
+  background:#020817;
+  border:1px solid #1c6789;
+  color:#fff;
+  padding:12px;
+  border-radius:6px;
+  width:100%;
+}
+#ghost-supremo-v10 .gs-jogadores-lista {
+  overflow-y:auto;
+  min-height:70px;
+}
+#ghost-supremo-v10 .gs-jogador-linha {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:12px;
+  border-bottom:1px solid #17334d;
+}
+
+#ghost-supremo-v10 .gs-jogador-acoes {
+ display:flex;
+ gap:8px;
+}
+#ghost-supremo-v10 .gs-kick-btn {
+ background:#501423;
+ color:#ffb3c0;
+ border:1px solid #ff405b;
+ border-radius:5px;
+ padding:6px 12px;
+ cursor:pointer;
+}
+#ghost-supremo-v10 .gs-kick-btn:disabled {
+ opacity:.35;
+ cursor:not-allowed;
+}
+#ghost-supremo-v10 .gs-kick-confirmar {
+ position:absolute;
+ inset:0;
+ z-index:60;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:rgba(0,0,0,.85);
+}
+#ghost-supremo-v10 .gs-kick-box {
+ width:min(420px,92%);
+ padding:24px;
+ background:#091526;
+ border:1px solid #ff405b;
+ border-radius:12px;
+ text-align:center;
+ box-shadow:0 0 30px #ff405b33;
+}
+#ghost-supremo-v10 .gs-kick-box h3 {
+ color:#ff6075;
+}
+#ghost-supremo-v10 .gs-kick-botoes {
+ display:flex;
+ gap:10px;
+ justify-content:center;
+ margin-top:20px;
+}
+#ghost-supremo-v10 .gs-kick-botoes button {
+ padding:10px;
+ border-radius:6px;
+ cursor:pointer;
+}
+#ghost-supremo-v10 .gs-kick-cancelar {
+ background:#13253b;
+ color:white;
+ border:1px solid #3977a5;
+}
+#ghost-supremo-v10 .gs-kick-executar {
+ background:#751b2d;
+ color:white;
+ border:1px solid #ff405b;
+}
+#ghost-supremo-v10 .gs-kick-resultado {
+ color:#2dff8b;
+}
+
+#ghost-supremo-v10 .gs-ban-btn {
+  background:#651728;
+  color:#ffd6de;
+  border:1px solid #ff405b;
+  border-radius:5px;
+  padding:6px 10px;
+  cursor:pointer;
+}
+#ghost-supremo-v10 .gs-desban-btn {
+  background:#103d30;
+  color:#55ffae;
+  border-color:#21d88b;
+}
+#ghost-supremo-v10 .gs-ban-btn:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+#ghost-supremo-v10 .gs-ban-executar {
+  background:#751b2d;
+  color:white;
+  border:1px solid #ff405b;
+}
+#ghost-supremo-v10 .gs-ban-executar:disabled {
+  opacity:.5;
+  cursor:wait;
+}
+#ghost-supremo-v10 .gs-jogador-acoes {
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
 #ghost-supremo-v10 .gs-footer {
  display:flex;
  justify-content:space-between;
@@ -367,6 +517,290 @@ secoes.forEach(([icone,titulo,cor,acoes]) => {
    botao.type = "button";
    botao.textContent = acao;
    botao.addEventListener("click", () => {
+     if (acao === "Ver Jogadores") {
+       if (typeof socket === "undefined" || !socket.connected) {
+         feedback.textContent = "Servidor desconectado.";
+         return;
+       }
+
+       feedback.textContent = "Consultando jogadores...";
+
+       socket.timeout(8000).emit(
+         "admin_v10_jogadores",
+         (erro, resposta) => {
+           if (erro || !resposta || !resposta.ok) {
+             feedback.textContent =
+               "Erro ao consultar jogadores: " +
+               (resposta?.erro || "sem resposta");
+             return;
+           }
+
+           const jogadores = Array.isArray(resposta.jogadores)
+             ? resposta.jogadores : [];
+
+           let janela = root.querySelector("#gs-jogadores-modal");
+
+           if (!janela) {
+             janela = document.createElement("div");
+             janela.id = "gs-jogadores-modal";
+             janela.setAttribute("role", "dialog");
+             janela.setAttribute("aria-modal", "true");
+             janela.setAttribute("aria-label", "Gerenciamento de jogadores");
+
+             janela.innerHTML = `
+               <div class="gs-jogadores-box">
+                 <div class="gs-jogadores-topo">
+                   <strong>👥 GERENCIAMENTO DE JOGADORES</strong>
+                   <button type="button" id="gs-jogadores-fechar">✕</button>
+                 </div>
+                 <div class="gs-jogadores-info"></div>
+                 <input id="gs-jogadores-busca"
+                   aria-label="Pesquisar jogador"
+                   placeholder="Pesquisar jogador..."
+                   autocomplete="off">
+                 <div class="gs-jogadores-lista"></div>
+               </div>
+             `;
+
+             root.appendChild(janela);
+
+             janela.querySelector("#gs-jogadores-fechar")
+               .addEventListener("click", () => {
+                 janela.style.display = "none";
+               });
+
+             janela.addEventListener("click", event => {
+               if (event.target === janela) {
+                 janela.style.display = "none";
+               }
+             });
+           }
+
+           janela.querySelector(".gs-jogadores-info").textContent =
+             "Total de contas: " + resposta.total;
+
+           const lista = janela.querySelector(".gs-jogadores-lista");
+           const busca = janela.querySelector("#gs-jogadores-busca");
+
+           function renderizar(filtro = "") {
+             lista.replaceChildren();
+
+             const filtrados = jogadores.filter(j =>
+               String(j.nome || "").toLowerCase()
+                 .includes(filtro.toLowerCase())
+             );
+
+             filtrados.forEach(j => {
+               const linha = document.createElement("div");
+               linha.className = "gs-jogador-linha";
+
+               const nome = document.createElement("span");
+               nome.textContent = "#" + (j.id ?? "?") + "  " + j.nome;
+
+               const estado = document.createElement("span");
+               estado.textContent = j.online ? "● ONLINE" : "● OFFLINE";
+               estado.style.color = j.online ? "#2dff8b" : "#94a3b8";
+
+               const acoes = document.createElement("div");
+               acoes.className = "gs-jogador-acoes";
+
+               const kick = document.createElement("button");
+               kick.type = "button";
+               kick.textContent = "KICK";
+               kick.className = "gs-kick-btn";
+
+               const protegido =
+                 String(j.nome).toLowerCase() === "dom" ||
+                 j.id === 1;
+
+               kick.disabled = protegido || !j.online;
+
+               kick.addEventListener("click", () => {
+                 const confirmar = document.createElement("div");
+                 confirmar.className = "gs-kick-confirmar";
+
+                 confirmar.innerHTML = `
+                   <div class="gs-kick-box">
+                     <h3>⚠️ CONFIRMAR KICK</h3>
+                     <p>Desconectar o jogador selecionado?</p>
+                     <strong class="gs-kick-alvo"></strong>
+                     <div class="gs-kick-botoes">
+                       <button type="button" class="gs-kick-cancelar">CANCELAR</button>
+                       <button type="button" class="gs-kick-executar">CONFIRMAR KICK</button>
+                     </div>
+                     <p class="gs-kick-resultado"></p>
+                   </div>
+                 `;
+
+                 confirmar.querySelector(".gs-kick-alvo").textContent =
+                   "#" + j.id + " " + j.nome;
+
+                 janela.appendChild(confirmar);
+
+                 confirmar.querySelector(".gs-kick-cancelar")
+                   .addEventListener("click", () => confirmar.remove());
+
+                 confirmar.querySelector(".gs-kick-executar")
+                   .addEventListener("click", () => {
+                     const executar = confirmar.querySelector(".gs-kick-executar");
+                     executar.disabled = true;
+
+                     socket.timeout(8000).emit(
+                       "admin_v10_kick",
+                       j.nome,
+                       (erro, resposta) => {
+                         const resultado = confirmar.querySelector(".gs-kick-resultado");
+
+                         if (erro || !resposta || !resposta.ok) {
+                           resultado.textContent =
+                             "ERRO: " + (resposta?.erro || "Sem resposta");
+                           executar.disabled = false;
+                           return;
+                         }
+
+                         resultado.textContent =
+                           "Jogador desconectado com sucesso.";
+
+                         kick.disabled = true;
+                         estado.textContent = "● OFFLINE";
+                         estado.style.color = "#94a3b8";
+
+                         setTimeout(() => confirmar.remove(), 1500);
+                       }
+                     );
+                   });
+               });
+
+               const banir = document.createElement("button");
+               banir.type = "button";
+               banir.className = "gs-ban-btn";
+
+               function atualizarBotoes() {
+                 banir.textContent = j.banido ? "DESBANIR" : "BANIR";
+                 banir.classList.toggle("gs-desban-btn", !!j.banido);
+                 banir.disabled = protegido;
+                 kick.disabled = protegido || !j.online || !!j.banido;
+               }
+
+               banir.addEventListener("click", () => {
+                 if (protegido) return;
+
+                 const desbanindo = !!j.banido;
+                 const acao = desbanindo ? "DESBANIR" : "BANIR";
+                 const evento = desbanindo
+                   ? "admin_v10_desbanir"
+                   : "admin_v10_banir";
+
+                 const confirmar = document.createElement("div");
+                 confirmar.className = "gs-kick-confirmar";
+
+                 confirmar.innerHTML = `
+                   <div class="gs-kick-box">
+                     <h3 class="gs-ban-titulo"></h3>
+                     <p class="gs-ban-descricao"></p>
+                     <strong class="gs-ban-alvo"></strong>
+
+                     <div class="gs-kick-botoes">
+                       <button type="button" class="gs-kick-cancelar">
+                         CANCELAR
+                       </button>
+                       <button type="button" class="gs-ban-executar"></button>
+                     </div>
+
+                     <p class="gs-kick-resultado" role="status"></p>
+                   </div>
+                 `;
+
+                 confirmar.querySelector(".gs-ban-titulo").textContent =
+                   "CONFIRMAR " + acao;
+
+                 confirmar.querySelector(".gs-ban-descricao").textContent =
+                   desbanindo
+                     ? "Restaurar o acesso desta conta?"
+                     : "Bloquear o acesso desta conta?";
+
+                 confirmar.querySelector(".gs-ban-alvo").textContent =
+                   "#" + j.id + " " + j.nome;
+
+                 const executar = confirmar.querySelector(".gs-ban-executar");
+                 executar.textContent = "CONFIRMAR " + acao;
+
+                 confirmar.querySelector(".gs-kick-cancelar")
+                   .addEventListener("click", () => confirmar.remove());
+
+                 executar.addEventListener("click", () => {
+                   executar.disabled = true;
+
+                   const resultado = confirmar.querySelector(".gs-kick-resultado");
+                   resultado.textContent = "Processando...";
+
+                   if (typeof socket === "undefined" || !socket.connected) {
+                     resultado.textContent = "Servidor desconectado.";
+                     executar.disabled = false;
+                     return;
+                   }
+
+                   socket.timeout(10000).emit(
+                     evento,
+                     j.nome,
+                     (erro, resposta) => {
+                       if (erro || !resposta || !resposta.ok) {
+                         resultado.textContent =
+                           "ERRO: " + (resposta?.erro || "Sem resposta");
+                         executar.disabled = false;
+                         return;
+                       }
+
+                       j.banido = !!resposta.banido;
+
+                       if (j.banido) {
+                         j.online = false;
+                       }
+
+                       atualizarBotoes();
+
+                       resultado.textContent = j.banido
+                         ? "Conta banida com sucesso."
+                         : "Conta desbanida com sucesso.";
+
+                       feedback.textContent = resultado.textContent;
+
+                       setTimeout(() => {
+                         confirmar.remove();
+                         renderizar(busca.value);
+                       }, 1200);
+                     }
+                   );
+                 });
+
+                 janela.appendChild(confirmar);
+               });
+
+               acoes.appendChild(kick);
+               acoes.appendChild(banir);
+               atualizarBotoes();
+               linha.append(nome, estado, acoes);
+               lista.appendChild(linha);
+             });
+
+             if (!filtrados.length) {
+               lista.textContent = "Nenhum jogador encontrado.";
+             }
+           }
+
+           busca.value = "";
+           busca.oninput = () => renderizar(busca.value);
+           renderizar();
+           janela.style.display = "flex";
+           busca.focus();
+
+           feedback.textContent =
+             "Lista de jogadores carregada: " + resposta.total;
+         }
+       );
+       return;
+     }
+
      feedback.textContent = `${acao}: disponível após integração`;
    });
    area.appendChild(botao);
@@ -424,9 +858,9 @@ function carregarEstatisticasV10() {
 
      mostrar(
        "Jogadores Online: " + numero(d.online) +
-       "\\nContas: " + numero(d.contas) +
-       "\\nClas: " + numero(d.clas) +
-       "\\nRAM: " + numero(d.ramMB) + " MB"
+       "\nContas: " + numero(d.contas) +
+       "\nClas: " + numero(d.clas) +
+       "\nRAM: " + numero(d.ramMB) + " MB"
      );
    }
  );

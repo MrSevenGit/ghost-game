@@ -645,6 +645,186 @@ io.on('connection', (socket) => {
         }
     });
 
+    // PAINEL SUPREMO V10 - LISTA DE JOGADORES (SOMENTE LEITURA)
+    socket.on('admin_v10_jogadores', (resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        const conectados = new Set(Object.values(online));
+
+        const jogadores = Object.values(bancoDados)
+            .filter(p => p && typeof p.nome === 'string')
+            .map(p => ({
+                nome: p.nome,
+                id: p.id ?? null,
+                online: conectados.has(p.nome),
+                banido: p.banido === true
+            }))
+            .sort((a, b) => a.nome.localeCompare(b.nome));
+
+        resposta({
+            ok: true,
+            total: jogadores.length,
+            jogadores
+        });
+    });
+
+    // PAINEL SUPREMO V10 - KICK ADMINISTRATIVO
+    socket.on('admin_v10_kick', (nomeAlvo, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        if (typeof nomeAlvo !== 'string') {
+            return resposta({ ok: false, erro: 'ALVO_INVALIDO' });
+        }
+
+        const nome = nomeAlvo.trim();
+
+        if (!nome || nome.toLowerCase() === 'dom') {
+            return resposta({ ok: false, erro: 'ALVO_PROTEGIDO' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({ ok: false, erro: 'JOGADOR_NAO_ENCONTRADO' });
+        }
+
+        const sid = Object.keys(online)
+            .find(id => online[id] === nome);
+
+        if (!sid) {
+            return resposta({ ok: false, erro: 'JOGADOR_OFFLINE' });
+        }
+
+        const conexao = io.sockets.sockets.get(sid);
+
+        if (!conexao) {
+            return resposta({ ok: false, erro: 'CONEXAO_NAO_ENCONTRADA' });
+        }
+
+        resposta({ ok: true, jogador: nome });
+
+        conexao.emit('msg', {
+            texto: '[ADMIN] Voce foi desconectado pela administracao.',
+            cor: '#ff3b5c'
+        });
+
+        conexao.disconnect(true);
+    });
+
+    // Persistencia especifica do estado de banimento.
+    async function salvarBanimentoAdminV10(nome, banido) {
+        const campo = 'bancoDados.' + nome + '.banido';
+
+        const resultado = await Estado.updateOne(
+            { _id: 'global' },
+            { $set: { [campo]: banido } }
+        );
+
+        if (resultado.matchedCount !== 1 ||
+            resultado.acknowledged !== true) {
+            throw new Error('GRAVACAO_NAO_CONFIRMADA');
+        }
+    }
+
+    // PAINEL SUPREMO V10 - BANIR E DESBANIR
+    socket.on('admin_v10_banir', async (nomeAlvo, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        if (typeof nomeAlvo !== 'string') {
+            return resposta({ ok: false, erro: 'ALVO_INVALIDO' });
+        }
+
+        const nome = nomeAlvo.trim();
+
+        if (!nome || nome.toLowerCase() === 'dom') {
+            return resposta({ ok: false, erro: 'ALVO_PROTEGIDO' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({ ok: false, erro: 'JOGADOR_NAO_ENCONTRADO' });
+        }
+
+        if (alvo.banido === true) {
+            return resposta({ ok: false, erro: 'JA_BANIDO' });
+        }
+
+        try {
+            await salvarBanimentoAdminV10(nome, true);
+            alvo.banido = true;
+        } catch (erro) {
+            console.error('[ADMIN V10] Erro ao salvar banimento:', erro);
+            return resposta({ ok: false, erro: 'ERRO_AO_SALVAR' });
+        }
+
+        const sid = Object.keys(online)
+            .find(id => online[id] === nome);
+
+        resposta({ ok: true, jogador: nome, banido: true });
+
+        if (sid) {
+            const conexao = io.sockets.sockets.get(sid);
+            if (conexao) {
+                conexao.emit('msg', {
+                    texto: '[BANIDO] Sua conta foi bloqueada pela Administracao.',
+                    cor: '#ff3b5c'
+                });
+                conexao.disconnect(true);
+            }
+        }
+    });
+
+    socket.on('admin_v10_desbanir', async (nomeAlvo, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        if (typeof nomeAlvo !== 'string') {
+            return resposta({ ok: false, erro: 'ALVO_INVALIDO' });
+        }
+
+        const nome = nomeAlvo.trim();
+
+        if (!nome || nome.toLowerCase() === 'dom') {
+            return resposta({ ok: false, erro: 'ALVO_PROTEGIDO' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({ ok: false, erro: 'JOGADOR_NAO_ENCONTRADO' });
+        }
+
+        if (alvo.banido !== true) {
+            return resposta({ ok: false, erro: 'NAO_ESTA_BANIDO' });
+        }
+
+        try {
+            await salvarBanimentoAdminV10(nome, false);
+            alvo.banido = false;
+        } catch (erro) {
+            console.error('[ADMIN V10] Erro ao salvar banimento:', erro);
+            return resposta({ ok: false, erro: 'ERRO_AO_SALVAR' });
+        }
+
+        resposta({ ok: true, jogador: nome, banido: false });
+    });
+
     socket.on('admin_v10_logout', () => {
         adminV10.sair(socket);
         socket.emit('admin_v10_sessao', { ok: false });
@@ -771,6 +951,14 @@ io.on('connection', (socket) => {
             const nome = (partes[1] || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 15);
             const senha = (partes[2] || '').trim();
             if (!nome || !senha) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
+
+            // PAINEL SUPREMO V10 - BLOQUEIO DE CONTAS BANIDAS
+            if (bancoDados[nome] && bancoDados[nome].banido === true) {
+                return socket.emit('msg', {
+                    texto: '[ACESSO BLOQUEADO] Conta banida pela Administracao.',
+                    cor: '#ff3b5c'
+                });
+            }
 
             if (!bancoDados[nome]) {
                 bancoDados[nome] = {
