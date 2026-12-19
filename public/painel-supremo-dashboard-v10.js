@@ -370,6 +370,38 @@ css.textContent = `
   flex-wrap:wrap;
   justify-content:flex-end;
 }
+
+#ghost-supremo-v10 .gs-suspender-btn {
+  background:#554016;
+  color:#ffe4a0;
+  border:1px solid #ffbf35;
+  border-radius:5px;
+  padding:6px 10px;
+  cursor:pointer;
+}
+#ghost-supremo-v10 .gs-suspender-btn:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+#ghost-supremo-v10 .gs-suspender-duracao {
+  display:block;
+  width:100%;
+  margin-top:16px;
+  padding:11px;
+  background:#020817;
+  color:white;
+  border:1px solid #ffbf35;
+  border-radius:6px;
+}
+#ghost-supremo-v10 .gs-suspender-executar {
+  background:#715015;
+  color:white;
+  border:1px solid #ffbf35;
+}
+#ghost-supremo-v10 .gs-suspender-executar:disabled {
+  opacity:.5;
+  cursor:wait;
+}
 #ghost-supremo-v10 .gs-footer {
  display:flex;
  justify-content:space-between;
@@ -777,7 +809,104 @@ secoes.forEach(([icone,titulo,cor,acoes]) => {
                });
 
                acoes.appendChild(kick);
+               const suspender = document.createElement("button");
+               suspender.type = "button";
+               suspender.textContent = "SUSPENDER";
+               suspender.className = "gs-suspender-btn";
+               suspender.disabled = protegido || !!j.banido;
+
+               suspender.addEventListener("click", () => {
+                 if (protegido || j.banido) return;
+
+                 const confirmar = document.createElement("div");
+                 confirmar.className = "gs-kick-confirmar";
+
+                 confirmar.innerHTML = `
+                   <div class="gs-kick-box">
+                     <h3>⏱️ SUSPENSÃO TEMPORÁRIA</h3>
+                     <p>Suspender o acesso deste jogador?</p>
+                     <strong class="gs-suspender-alvo"></strong>
+
+                     <select class="gs-suspender-duracao">
+                       <option value="10">10 minutos</option>
+                       <option value="60">1 hora</option>
+                       <option value="1440">24 horas</option>
+                       <option value="10080">7 dias</option>
+                     </select>
+
+                     <div class="gs-kick-botoes">
+                       <button type="button" class="gs-kick-cancelar">
+                         CANCELAR
+                       </button>
+                       <button type="button" class="gs-suspender-executar">
+                         CONFIRMAR SUSPENSÃO
+                       </button>
+                     </div>
+
+                     <p class="gs-kick-resultado" role="status"></p>
+                   </div>
+                 `;
+
+                 confirmar.querySelector(".gs-suspender-alvo").textContent =
+                   "#" + j.id + " " + j.nome;
+
+                 confirmar.querySelector(".gs-kick-cancelar")
+                   .addEventListener("click", () => confirmar.remove());
+
+                 confirmar.querySelector(".gs-suspender-executar")
+                   .addEventListener("click", () => {
+                     const executar = confirmar.querySelector(".gs-suspender-executar");
+                     const duracao = confirmar.querySelector(".gs-suspender-duracao");
+                     const minutos = Number(duracao.value);
+                     const resultado = confirmar.querySelector(".gs-kick-resultado");
+
+                     if (![10, 60, 1440, 10080].includes(minutos)) {
+                       resultado.textContent = "Duração inválida.";
+                       return;
+                     }
+
+                     if (typeof socket === "undefined" || !socket.connected) {
+                       resultado.textContent = "Servidor desconectado.";
+                       return;
+                     }
+
+                     executar.disabled = true;
+                     resultado.textContent = "Processando suspensão...";
+
+                     socket.timeout(10000).emit(
+                       "admin_v10_suspender",
+                       { nome: j.nome, minutos },
+                       (erro, resposta) => {
+                         if (erro || !resposta || !resposta.ok) {
+                           resultado.textContent =
+                             "ERRO: " + (resposta?.erro || "Sem resposta");
+                           executar.disabled = false;
+                           return;
+                         }
+
+                         j.online = false;
+                         estado.textContent = "● OFFLINE";
+                         estado.style.color = "#94a3b8";
+                         kick.disabled = true;
+
+                         resultado.textContent =
+                           "Conta suspensa temporariamente.";
+
+                         feedback.textContent = resultado.textContent;
+
+                         setTimeout(() => {
+                           confirmar.remove();
+                           renderizar(busca.value);
+                         }, 1200);
+                       }
+                     );
+                   });
+
+                 janela.appendChild(confirmar);
+               });
+
                acoes.appendChild(banir);
+               acoes.appendChild(suspender);
                atualizarBotoes();
                linha.append(nome, estado, acoes);
                lista.appendChild(linha);

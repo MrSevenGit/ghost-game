@@ -825,6 +825,78 @@ io.on('connection', (socket) => {
         resposta({ ok: true, jogador: nome, banido: false });
     });
 
+    // PAINEL SUPREMO V10 - SUSPENSAO TEMPORARIA
+    socket.on('admin_v10_suspender', async (dados, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        const nome = typeof dados?.nome === 'string'
+            ? dados.nome.trim()
+            : '';
+
+        const minutos = Number(dados?.minutos);
+
+        if (!nome || nome.toLowerCase() === 'dom') {
+            return resposta({ ok: false, erro: 'ALVO_PROTEGIDO' });
+        }
+
+        if (!Number.isInteger(minutos) ||
+            minutos < 1 || minutos > 10080) {
+            return resposta({ ok: false, erro: 'DURACAO_INVALIDA' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({ ok: false, erro: 'JOGADOR_NAO_ENCONTRADO' });
+        }
+
+        const ate = Date.now() + minutos * 60000;
+
+        try {
+            const resultado = await Estado.updateOne(
+                { _id: 'global' },
+                { $set: { ['bancoDados.' + nome + '.suspensoAte']: ate } }
+            );
+
+            if (!resultado.acknowledged ||
+                resultado.matchedCount !== 1) {
+                throw new Error('GRAVACAO_NAO_CONFIRMADA');
+            }
+
+            alvo.suspensoAte = ate;
+
+        } catch (erro) {
+            console.error('[ADMIN V10] Erro ao suspender:', erro);
+            return resposta({ ok: false, erro: 'ERRO_AO_SALVAR' });
+        }
+
+        const sid = Object.keys(online)
+            .find(id => online[id] === nome);
+
+        resposta({
+            ok: true,
+            jogador: nome,
+            suspensoAte: ate
+        });
+
+        if (sid) {
+            const conexao = io.sockets.sockets.get(sid);
+
+            if (conexao) {
+                conexao.emit('msg', {
+                    texto: '[SUSPENSO] Sua conta foi suspensa temporariamente.',
+                    cor: '#ffb347'
+                });
+
+                conexao.disconnect(true);
+            }
+        }
+    });
+
     socket.on('admin_v10_logout', () => {
         adminV10.sair(socket);
         socket.emit('admin_v10_sessao', { ok: false });
@@ -958,6 +1030,21 @@ io.on('connection', (socket) => {
                     texto: '[ACESSO BLOQUEADO] Conta banida pela Administracao.',
                     cor: '#ff3b5c'
                 });
+            }
+
+            // PAINEL SUPREMO V10 - SUSPENSAO TEMPORARIA
+            if (bancoDados[nome]) {
+                const ate = Number(bancoDados[nome].suspensoAte || 0);
+
+                if (Number.isFinite(ate) && ate > Date.now()) {
+                    const minutos = Math.ceil((ate - Date.now()) / 60000);
+
+                    return socket.emit('msg', {
+                        texto: '[SUSPENSO] Acesso bloqueado por mais ' +
+                               minutos + ' minuto(s).',
+                        cor: '#ffb347'
+                    });
+                }
             }
 
             if (!bancoDados[nome]) {
