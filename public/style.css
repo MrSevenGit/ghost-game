@@ -1,0 +1,2440 @@
+:root {
+  --bg: #020810;
+  --panel: #061521;
+  --cyan: #00eaff;
+  --green: #35ff83;
+  --red: #ff304f;
+  --gold: #ffdc39;
+  --text: #e8faff;
+  --muted: #91aeba;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ghost-app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 78px minmax(0, 1fr) 175px;
+  gap: 9px;
+  padding: 9px;
+  background:
+    radial-gradient(circle at 50% 40%, #073c5655, transparent 60%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 39px,
+      #00dfff08 40px
+    ),
+    #020810;
+}
+
+.ghost-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg, #071b2a, #020b13);
+  border: 1px solid #078fa8;
+  border-radius: 10px;
+  box-shadow:
+    0 0 13px #00eaff30,
+    inset 0 0 15px #00eaff09;
+}
+
+.ghost-panel h2 {
+  margin: 0;
+  padding: 11px 13px;
+  border-bottom: 1px solid #087a94;
+  color: var(--cyan);
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 0 10px #00eaff88;
+}
+
+.ghost-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.menu-toggle {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background: #062034;
+  border: 1px solid var(--cyan);
+  border-radius: 11px;
+  font-size: 29px;
+  color: var(--cyan);
+  box-shadow: 0 0 14px #00eaff44;
+}
+
+.player-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.player-avatar {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  box-shadow: 0 0 12px #00eaff55;
+}
+
+.player-profile strong {
+  display: block;
+  font-size: 18px;
+}
+
+.player-profile span,
+.player-profile small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.xp-bar {
+  width: 160px;
+  max-width: 100%;
+  height: 7px;
+  background: #192637;
+  border-radius: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.xp-fill {
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, #8b29ff, #ed54ff);
+}
+
+.header-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 120px;
+  padding: 12px;
+  height: 61px;
+  border: 1px solid #087f9c;
+  border-radius: 9px;
+  background: #061725;
+}
+
+.header-stat > span {
+  font-size: 25px;
+}
+
+.header-stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.header-stat strong {
+  display: block;
+  margin-top: 4px;
+}
+
+.ghost-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr) 250px;
+  gap: 9px;
+  min-height: 0;
+}
+
+.left-column,
+.right-column {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+  min-height: 0;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 9px;
+}
+
+.chat-tabs button {
+  flex: 1;
+  padding: 8px;
+  color: #b8d5df;
+  background: #071d2d;
+  border: 1px solid #17627a;
+  border-radius: 6px;
+}
+
+.chat-tabs .active {
+  color: white;
+  background: #008aa5;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.chat-messages b {
+  color: var(--gold);
+}
+
+.chat-form {
+  display: flex;
+  gap: 5px;
+  padding: 9px;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  background: #020c15;
+  border: 1px solid #087f9c;
+  border-radius: 6px;
+  color: white;
+}
+
+.chat-form button {
+  padding: 10px 15px;
+  color: var(--cyan);
+  background: #06364a;
+  border: 1px solid var(--cyan);
+  border-radius: 7px;
+}
+
+.players-panel {
+  overflow-y: auto;
+}
+
+.player-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid #173345;
+  font-size: 13px;
+}
+
+.player-row span {
+  color: var(--green);
+}
+
+.player-row small {
+  color: var(--muted);
+}
+
+.network-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.network-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #087a94;
+}
+
+.network-title h2 {
+  border: none;
+}
+
+.network-title span {
+  margin-right: 12px;
+  padding: 5px 8px;
+  color: var(--gold);
+  border: 1px solid #8d7227;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.network-map {
+  flex: 1;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at center, #07527755, transparent 65%),
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0 65px,
+      #00dfff0d 66px 67px
+    ),
+    #020d17;
+}
+
+.network-map svg {
+  width: 100%;
+  height: 100%;
+}
+
+.network-link {
+  stroke: #00cfff;
+  stroke-width: 2;
+  opacity: .65;
+}
+
+.network-link.danger {
+  stroke: var(--red);
+}
+
+.network-node {
+  cursor: pointer;
+}
+
+.network-node circle {
+  fill: #05283c;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 7px #00dfff);
+}
+
+.network-node text {
+  fill: white;
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.network-node.enemy circle {
+  fill: #390b17;
+  stroke: var(--red);
+  filter: drop-shadow(0 0 9px #ff304f);
+}
+
+.network-node.selected circle {
+  stroke: var(--gold);
+  stroke-width: 5;
+}
+
+.network-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #03111b;
+  border-top: 1px solid #086b86;
+}
+
+.network-actions small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+#target-name {
+  color: var(--cyan);
+}
+
+#hack-button {
+  padding: 12px 24px;
+  color: var(--cyan);
+  background: #06364a;
+  border: 1px solid var(--cyan);
+  border-radius: 8px;
+  font-weight: 900;
+}
+
+.mission-panel,
+.minimap-panel {
+  overflow-y: auto;
+}
+
+.mission-panel h3 {
+  color: var(--green);
+  padding: 0 13px;
+}
+
+.mission-panel p,
+.minimap-panel p {
+  padding: 0 13px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mission-reward {
+  padding: 10px 13px;
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.minimap-content {
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  color: var(--cyan);
+  font-weight: 900;
+}
+
+.ghost-bottom {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr .8fr;
+  gap: 9px;
+  min-height: 0;
+}
+
+.skills-list,
+.inventory-list {
+  display: flex;
+  gap: 9px;
+  padding: 10px;
+}
+
+.skills-list button,
+.inventory-list div {
+  flex: 1;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 5px;
+  text-align: center;
+  color: var(--text);
+  background: #061d2b;
+  border: 1px solid #126d87;
+  border-radius: 7px;
+}
+
+.skills-list button {
+  font-size: 23px;
+}
+
+.skills-list span,
+.skills-list small {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.inventory-list div {
+  font-size: 28px;
+}
+
+.inventory-list small {
+  display: block;
+  font-size: 12px;
+}
+
+.detection-panel {
+  padding-bottom: 10px;
+}
+
+.detection-bar {
+  height: 13px;
+  margin: 14px;
+  background: #18242d;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+#detection-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff8534, #ff304c);
+}
+
+#detection-value {
+  display: block;
+  padding: 0 14px;
+  color: var(--red);
+  font-size: 23px;
+}
+
+#detection-warning {
+  padding: 0 14px;
+  color: #ff7080;
+  font-size: 12px;
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #000b;
+}
+
+.menu-overlay[hidden] {
+  display: none;
+}
+
+.ghost-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  z-index: 100;
+  padding: 18px;
+  overflow-y: auto;
+  background: #04111e;
+  border-right: 2px solid var(--cyan);
+  box-shadow: 0 0 35px #00eaff44;
+  transform: translateX(-105%);
+  transition: transform .25s ease;
+}
+
+.ghost-menu.open {
+  transform: translateX(0);
+}
+
+.ghost-menu h2 {
+  color: var(--cyan);
+}
+
+.ghost-menu button {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 8px;
+  text-align: left;
+  color: var(--text);
+  background: #092235;
+  border: 1px solid #155875;
+  border-radius: 8px;
+}
+
+@media (max-width: 1100px) {
+  .ghost-layout {
+    grid-template-columns: 200px minmax(0, 1fr) 210px;
+  }
+
+  .header-stat {
+    min-width: 90px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 800px) {
+  .ghost-app {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto;
+  }
+
+  .ghost-header {
+    flex-wrap: wrap;
+  }
+
+  .player-profile {
+    flex-basis: 65%;
+  }
+
+  .header-stat {
+    flex: 1;
+  }
+
+  .ghost-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .network-panel {
+    height: 430px;
+    grid-row: 1;
+  }
+
+  .left-column,
+  .right-column {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 260px;
+  }
+
+  .ghost-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .left-column,
+  .right-column {
+    grid-template-columns: 1fr;
+    grid-template-rows: 220px 220px;
+  }
+
+  .network-actions {
+    flex-wrap: wrap;
+  }
+
+  .skills-list button {
+    font-size: 19px;
+  }
+}
+
+/* =========================================
+   GHOST NET - NETWORK MAP V2
+   ========================================= */
+
+.network-map {
+    position: relative;
+    isolation: isolate;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 48%,
+            rgba(0, 190, 255, 0.20),
+            transparent 42%
+        ),
+
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 59px,
+            rgba(0, 234, 255, 0.045) 60px
+        ),
+
+        repeating-linear-gradient(
+            0deg,
+            transparent 0 59px,
+            rgba(0, 234, 255, 0.045) 60px
+        ),
+
+        #010a13;
+
+    overflow: hidden;
+}
+
+/* Brilho ambiental */
+
+.network-map::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at center,
+            transparent 15%,
+            rgba(0, 0, 0, 0.65) 100%
+        );
+
+    z-index: 0;
+}
+
+/* Mapa SVG */
+
+.network-map svg {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Conexoes de rede */
+
+.network-link {
+    stroke: #00eaff;
+    stroke-width: 2.5;
+    opacity: 0.75;
+
+    stroke-dasharray: 12 7;
+
+    filter: drop-shadow(
+        0 0 5px rgba(0, 234, 255, 0.8)
+    );
+
+    animation: ghostNetworkFlow 12s linear infinite;
+}
+
+.network-link.danger {
+    stroke: #ff304f;
+
+    filter: drop-shadow(
+        0 0 7px rgba(255, 48, 79, 0.9)
+    );
+}
+
+/* Servidores */
+
+.network-node circle {
+    fill: #041c2d;
+    stroke: #00eaff;
+    stroke-width: 3;
+
+    filter:
+        drop-shadow(0 0 5px #00eaff)
+        drop-shadow(0 0 12px rgba(0, 234, 255, 0.5));
+
+    transition:
+        fill 0.2s ease,
+        stroke-width 0.2s ease,
+        filter 0.2s ease;
+}
+
+.network-node:hover circle,
+.network-node:focus circle {
+    fill: #07506b;
+    stroke-width: 5;
+
+    filter:
+        drop-shadow(0 0 9px #00eaff)
+        drop-shadow(0 0 20px #00eaff);
+}
+
+/* Servidor selecionado */
+
+.network-node.selected circle {
+    fill: #08364b;
+    stroke: #ffe033;
+    stroke-width: 5;
+
+    filter:
+        drop-shadow(0 0 8px #ffe033)
+        drop-shadow(0 0 18px rgba(255, 224, 51, 0.5));
+}
+
+/* Inimigos */
+
+.network-node.enemy circle {
+    fill: #350710;
+    stroke: #ff304f;
+
+    filter:
+        drop-shadow(0 0 8px #ff304f)
+        drop-shadow(0 0 18px rgba(255, 48, 79, 0.6));
+}
+
+/* Identificadores */
+
+.network-node text {
+    fill: #eaffff;
+    font-size: 14px;
+    font-weight: 900;
+
+    text-shadow: 0 0 8px #00eaff;
+
+    pointer-events: none;
+}
+
+/* Animacao de trafego */
+
+@keyframes ghostNetworkFlow {
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -228;
+    }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+    .network-link {
+        animation: none;
+    }
+
+    .network-node circle {
+        transition: none;
+    }
+}
+
+
+/* GHOST NET - HEXAGONAL NETWORK */
+
+.network-node polygon {
+    fill: #05263a;
+    stroke: #00eaff;
+    stroke-width: 3;
+    filter:
+        drop-shadow(0 0 7px #00eaff)
+        drop-shadow(0 0 15px #00eaff55);
+    transition: fill .2s, stroke-width .2s;
+}
+
+.network-node:hover polygon,
+.network-node:focus polygon {
+    fill: #09506a;
+    stroke-width: 5;
+}
+
+.network-node.selected polygon {
+    fill: #123d45;
+    stroke: #ffe033;
+    stroke-width: 5;
+    filter: drop-shadow(0 0 14px #ffe033);
+}
+
+.network-node.enemy polygon {
+    fill: #390915;
+    stroke: #ff304f;
+    filter: drop-shadow(0 0 13px #ff304f);
+}
+
+.network-node .node-icon {
+    font-size: 25px;
+    fill: #00eaff;
+}
+
+.network-node.enemy .node-icon {
+    fill: #ff304f;
+}
+
+.network-node text {
+    font-size: 12px;
+}
+
+
+/* GHOST NET - MINIMAP V2 */
+
+.minimap-content {
+    min-height: 120px;
+    padding: 10px;
+    display: grid;
+    place-items: center;
+}
+
+.minimap-content svg {
+    width: 100%;
+    max-height: 150px;
+    filter: drop-shadow(0 0 5px #00eaff66);
+}
+
+.minimap-legend {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11px !important;
+}
+
+.minimap-legend span:nth-child(1) {
+    color: #00eaff;
+}
+
+.minimap-legend span:nth-child(2) {
+    color: #ff304f;
+}
+
+.minimap-legend span:nth-child(3) {
+    color: #35ff83;
+}
+
+
+/* GHOST NET V3 - LAYOUT HORIZONTAL */
+
+@media (min-width: 801px) {
+  .ghost-layout {
+    grid-template-columns: 195px minmax(0, 1fr) 225px;
+  }
+
+  .left-column {
+    grid-template-rows: 0.85fr 1.15fr;
+  }
+}
+
+.chat-panel h2 {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.chat-messages {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 7px;
+}
+
+.chat-tabs button {
+  padding: 6px;
+  font-size: 12px;
+}
+
+.chat-form input {
+  padding: 7px;
+  font-size: 12px;
+}
+
+
+/* GHOST NET V3 - MAPA TECNOLOGICO */
+
+.network-map {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(0, 190, 255, 0.20),
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 49px,
+      rgba(0, 234, 255, 0.04) 50px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 49px,
+      rgba(0, 234, 255, 0.04) 50px
+    ),
+    #010912;
+}
+
+.network-map svg {
+  transform: scale(1.12);
+  transform-origin: center;
+}
+
+
+/* GHOST NET V3 - ENERGIA DOS SERVIDORES */
+
+.network-link {
+  stroke-width: 3;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 6px #00eaff);
+}
+
+.network-link.danger {
+  filter: drop-shadow(0 0 8px #ff304f);
+}
+
+.network-node polygon {
+  stroke-width: 4;
+  filter:
+    drop-shadow(0 0 9px #00eaff)
+    drop-shadow(0 0 18px #00eaff66);
+}
+
+.network-node[data-node="core"] polygon {
+  stroke-width: 5;
+  filter:
+    drop-shadow(0 0 12px #00eaff)
+    drop-shadow(0 0 25px #00eaff88);
+}
+
+.network-node.enemy polygon {
+  filter:
+    drop-shadow(0 0 12px #ff304f)
+    drop-shadow(0 0 24px #ff304f88);
+}
+
+.network-node.selected polygon {
+  stroke: #ffe033;
+  filter: drop-shadow(0 0 16px #ffe033);
+}
+
+
+/* GHOST NET V3 - RADAR TECNOLOGICO */
+
+.network-map {
+  isolation: isolate;
+}
+
+.network-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 65px,
+      rgba(0, 234, 255, 0.09) 66px,
+      transparent 67px
+    );
+}
+
+.network-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(0, 234, 255, 0.12),
+      transparent 55%
+    );
+}
+
+.network-map svg {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* GHOST NET V4 - PAINEL DO ALVO */
+
+.network-actions {
+  background: linear-gradient(90deg,#03111b,#073044,#03111b);
+  border-top: 2px solid #00eaff;
+  box-shadow: 0 -5px 18px #00eaff22;
+  padding: 12px 18px;
+}
+
+.network-actions small {
+  color: #8ebac9;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+#target-name {
+  color: #00eaff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: 0 0 12px #00eaff88;
+}
+
+
+/* GHOST NET V4 - BOTAO DE INVASAO */
+
+#hack-button {
+  min-width: 180px;
+  padding: 13px 22px;
+  color: #00121a;
+  background: linear-gradient(135deg,#00eaff,#008dbb);
+  border: 1px solid #6cffff;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 0 16px #00eaff66;
+  transition: transform .2s, box-shadow .2s;
+}
+
+#hack-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px #00eaffaa;
+}
+
+#hack-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hack-button {
+    transition: none;
+  }
+}
+
+
+/* GHOST NET V4 - MINIMAPA */
+
+.minimap-panel {
+  overflow: hidden;
+}
+
+.minimap-content {
+  height: 120px;
+  min-height: 0;
+  padding: 5px 10px;
+}
+
+.minimap-content svg {
+  width: 100%;
+  max-height: 115px;
+}
+
+.minimap-legend {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 5px;
+  font-size: 10px !important;
+}
+
+
+/* GHOST NET - HUD GTA RP */
+
+.online-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  height: 58px;
+  background: #061b29;
+  border: 1px solid #00eaff;
+  border-radius: 9px;
+  box-shadow: 0 0 12px #00eaff33;
+}
+
+.online-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #35ff83;
+  box-shadow: 0 0 10px #35ff83;
+}
+
+.online-top small {
+  display: block;
+  font-size: 10px;
+  color: #8ebac9;
+}
+
+.online-top strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+  color: white;
+}
+
+.left-column {
+  display: block;
+}
+
+.chat-panel {
+  height: 100%;
+}
+
+@media (max-width: 800px) {
+  .online-top {
+    height: 50px;
+  }
+}
+
+
+/* GHOST NET - ICONES V2 */
+
+.player-avatar,
+.header-stat > span {
+  filter: drop-shadow(0 0 8px #00eaff88);
+}
+
+.skills-list button,
+.inventory-list div {
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.skills-list button:hover,
+.inventory-list div:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 14px #00eaff44;
+}
+
+.network-node .node-icon {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-list button,
+  .inventory-list div {
+    transition: none;
+  }
+}
+
+
+/* GHOST NET V5 - HUD INFERIOR */
+
+@media (min-width: 801px) {
+  .ghost-bottom {
+    grid-template-columns:
+      minmax(0, 1.7fr)
+      minmax(0, 1.15fr)
+      minmax(170px, .55fr);
+  }
+}
+
+.detection-panel h2 {
+  font-size: 13px;
+  padding: 9px 11px;
+}
+
+.detection-bar {
+  height: 9px;
+  margin: 12px;
+}
+
+#detection-value {
+  font-size: 19px;
+  padding: 0 12px;
+}
+
+#detection-warning {
+  font-size: 11px;
+  padding: 0 12px;
+}
+
+
+/* GHOST NET V5 - EQUIPAMENTOS */
+
+.skills-list,
+.inventory-list {
+  gap: 7px;
+  padding: 9px;
+}
+
+.skills-list button,
+.inventory-list div {
+  position: relative;
+  min-height: 78px;
+  border: 1px solid #147f9c;
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg,#092c40,#04111d);
+  box-shadow: inset 0 0 15px #00eaff12;
+}
+
+.skills-list button {
+  color: #e8fbff;
+  font-size: 25px;
+}
+
+.skills-list button:nth-child(1) {
+  border-bottom: 3px solid #35ff83;
+}
+
+.skills-list button:nth-child(2) {
+  border-bottom: 3px solid #00eaff;
+}
+
+.skills-list button:nth-child(3) {
+  border-bottom: 3px solid #b36bff;
+}
+
+.skills-list button:nth-child(4) {
+  border-bottom: 3px solid #ffb83d;
+}
+
+.skills-list button:hover,
+.inventory-list div:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 15px #00eaff55;
+}
+
+.inventory-list div {
+  border-bottom: 3px solid #00baff;
+  font-size: 27px;
+}
+
+.inventory-list small {
+  color: #35ff83;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-list button,
+  .inventory-list div {
+    transition: none;
+  }
+}
+
+
+/* GHOST NET V5 - EQUIPAMENTOS */
+
+.skills-list,
+.inventory-list {
+  gap: 7px;
+  padding: 9px;
+}
+
+.skills-list button,
+.inventory-list div {
+  position: relative;
+  min-height: 78px;
+  border: 1px solid #147f9c;
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg,#092c40,#04111d);
+  box-shadow: inset 0 0 15px #00eaff12;
+}
+
+.skills-list button {
+  color: #e8fbff;
+  font-size: 25px;
+}
+
+.skills-list button:nth-child(1) {
+  border-bottom: 3px solid #35ff83;
+}
+
+.skills-list button:nth-child(2) {
+  border-bottom: 3px solid #00eaff;
+}
+
+.skills-list button:nth-child(3) {
+  border-bottom: 3px solid #b36bff;
+}
+
+.skills-list button:nth-child(4) {
+  border-bottom: 3px solid #ffb83d;
+}
+
+.skills-list button:hover,
+.inventory-list div:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 15px #00eaff55;
+}
+
+.inventory-list div {
+  border-bottom: 3px solid #00baff;
+  font-size: 27px;
+}
+
+.inventory-list small {
+  color: #35ff83;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-list button,
+  .inventory-list div {
+    transition: none;
+  }
+}
+
+
+/* GHOST NET - GHOST OS V1 */
+
+.ghost-os {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  background: rgba(0, 4, 10, .88);
+}
+
+.ghost-os[hidden] {
+  display: none;
+}
+
+.ghost-os-window {
+  width: min(950px, 96vw);
+  height: min(620px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  background: #04111e;
+  border: 2px solid #00eaff;
+  border-radius: 12px;
+  box-shadow: 0 0 35px #00eaff55;
+  overflow: hidden;
+}
+
+.ghost-os-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  color: #00eaff;
+  background: #071e30;
+  border-bottom: 1px solid #087f9c;
+}
+
+#ghost-os-close {
+  padding: 6px 12px;
+  color: #ff536d;
+  background: #210b16;
+  border: 1px solid #ff304f;
+  border-radius: 6px;
+}
+
+.ghost-os-desktop {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+
+.ghost-os-desktop button {
+  min-height: 85px;
+  color: #e8faff;
+  background: #09253a;
+  border: 1px solid #137b99;
+  border-radius: 9px;
+  font-weight: bold;
+}
+
+.ghost-os-desktop button:hover {
+  border-color: #00eaff;
+  box-shadow: 0 0 15px #00eaff44;
+}
+
+#ghost-os-content {
+  flex: 1;
+  min-height: 0;
+  margin: 0 20px 20px;
+  padding: 18px;
+  overflow-y: auto;
+  color: #a9d8e8;
+  background: #020b14;
+  border: 1px solid #12506b;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .ghost-os-window {
+    width: 100%;
+    height: 95dvh;
+  }
+
+  .ghost-os-desktop {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .ghost-os-desktop button {
+    min-height: 70px;
+    font-size: 12px;
+  }
+
+  #ghost-os-content {
+    margin: 0 12px 12px;
+    padding: 12px;
+  }
+}
+
+
+/* GHOST NET V7 - INVENTARIO NO GHOST OS */
+
+.inventory-panel {
+  display: none;
+}
+
+@media (min-width: 801px) {
+  .ghost-bottom {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+}
+
+@media (max-width: 800px) {
+  .ghost-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* GHOST NET V7 - BARRA DE HABILIDADES */
+
+.skills-panel {
+  min-width: 0;
+}
+
+.skills-list {
+  display: flex;
+  gap: 8px;
+  padding: 9px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #00eaff #04111e;
+}
+
+.skills-list button {
+  flex: 1 0 105px;
+  min-width: 105px;
+  min-height: 68px;
+  padding: 7px;
+  font-size: 21px;
+  border-radius: 9px;
+  background: linear-gradient(145deg,#08283b,#030e18);
+}
+
+.skills-list span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.skills-list small {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  color: #00eaff;
+  background: #03131f;
+  border: 1px solid #126b83;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+@media (max-width: 800px) {
+  .skills-list button {
+    flex: 0 0 95px;
+    min-width: 95px;
+  }
+
+  .skills-panel {
+    max-width: 100%;
+  }
+}
+
+
+/* GHOST NET V8 - PERFIL E HABILIDADES */
+
+.skills-panel {
+  display: none !important;
+}
+
+/* Detecção compacta */
+
+.ghost-bottom {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.detection-panel {
+  width: 210px;
+  min-height: 95px;
+  flex-shrink: 0;
+}
+
+/* Celulares */
+
+@media (max-width: 800px) {
+  .ghost-bottom {
+    justify-content: stretch;
+  }
+
+  .detection-panel {
+    width: 100%;
+    min-height: 90px;
+  }
+}
+
+
+/* GHOST NET - PERFIL V1 */
+
+.ghost-profile {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  background: rgba(0, 4, 12, .9);
+}
+
+.ghost-profile[hidden] {
+  display: none;
+}
+
+.ghost-profile-window {
+  width: min(850px, 96vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: #041421;
+  border: 2px solid #00eaff;
+  border-radius: 12px;
+  box-shadow: 0 0 30px #00eaff55;
+}
+
+.ghost-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  color: #00eaff;
+  border-bottom: 1px solid #087f9c;
+}
+
+#ghost-profile-close {
+  padding: 7px 12px;
+  background: #260b17;
+  color: #ff536d;
+  border: 1px solid #ff304f;
+  border-radius: 6px;
+}
+
+.ghost-profile-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 15px;
+  padding: 15px;
+}
+
+
+/* GHOST NET - PERFIL V2 */
+
+.profile-summary {
+  padding: 18px;
+  text-align: center;
+  background: #071d2d;
+  border: 1px solid #126b83;
+  border-radius: 10px;
+}
+
+.profile-big-avatar {
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  font-size: 55px;
+  border: 2px solid #00eaff;
+  border-radius: 18px;
+  box-shadow: 0 0 20px #00eaff55;
+}
+
+.profile-summary h2 {
+  color: #00eaff;
+  font-size: 18px;
+}
+
+.profile-summary p,
+.profile-summary small {
+  color: #a6c7d5;
+  font-size: 13px;
+}
+
+.profile-xp {
+  height: 10px;
+  margin: 14px 0;
+  overflow: hidden;
+  background: #172c3b;
+  border-radius: 10px;
+}
+
+.profile-xp span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg,#8b29ff,#ed54ff);
+}
+
+.profile-details {
+  min-width: 0;
+  padding: 15px;
+  background: #061a29;
+  border: 1px solid #126b83;
+  border-radius: 10px;
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.profile-tabs button {
+  flex: 1;
+  padding: 11px;
+  color: #a6c7d5;
+  background: #09253a;
+  border: 1px solid #126b83;
+  border-radius: 7px;
+}
+
+.profile-tabs button.active {
+  color: #00151d;
+  background: #00eaff;
+  font-weight: 900;
+}
+
+.profile-details h3 {
+  color: #00eaff;
+  font-size: 14px;
+  margin: 18px 0 12px;
+}
+
+.profile-details p {
+  color: #b8d5df;
+  font-size: 13px;
+}
+
+.profile-skill-slots {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+
+.profile-skill-slots div {
+  padding: 18px 5px;
+  text-align: center;
+  color: #829ca9;
+  background: #04111e;
+  border: 1px dashed #28627a;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .ghost-profile-body {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .profile-summary {
+    padding: 12px;
+  }
+
+  .profile-big-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 36px;
+  }
+
+  .profile-skill-slots {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .profile-tabs button {
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+}
+
+
+/* GHOST NET - PERFIL SUPREMO V2 */
+
+.ghost-profile-window {
+  width: min(980px, 96vw);
+  background:
+    radial-gradient(circle at 20% 10%, #073c55, transparent 45%),
+    linear-gradient(145deg, #061b2a, #020811);
+  border: 1px solid #00eaff;
+  box-shadow:
+    0 0 35px #00eaff44,
+    inset 0 0 25px #00eaff10;
+}
+
+.ghost-profile-header {
+  background: linear-gradient(90deg,#092c40,#04111d);
+  padding: 17px 20px;
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.profile-summary {
+  background:
+    linear-gradient(160deg,#0a3044,#04111d);
+  border: 1px solid #00a8c8;
+  box-shadow: inset 0 0 20px #00eaff12;
+}
+
+.profile-big-avatar {
+  border-radius: 22px;
+  background: #061724;
+  box-shadow:
+    0 0 20px #00eaff66,
+    inset 0 0 15px #00eaff22;
+}
+
+.profile-summary h2 {
+  font-size: 20px;
+  text-shadow: 0 0 12px #00eaff77;
+}
+
+.profile-xp {
+  height: 12px;
+  border: 1px solid #23506b;
+}
+
+.profile-xp span {
+  background: linear-gradient(90deg,#722aff,#e14bff);
+  box-shadow: 0 0 12px #c03aff;
+}
+
+
+/* GHOST NET - PERFIL SUPREMO V2 */
+
+.ghost-profile-window {
+  width: min(980px, 96vw);
+  background:
+    radial-gradient(circle at 20% 10%, #073c55, transparent 45%),
+    linear-gradient(145deg, #061b2a, #020811);
+  border: 1px solid #00eaff;
+  box-shadow:
+    0 0 35px #00eaff44,
+    inset 0 0 25px #00eaff10;
+}
+
+.ghost-profile-header {
+  background: linear-gradient(90deg,#092c40,#04111d);
+  padding: 17px 20px;
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.profile-summary {
+  background:
+    linear-gradient(160deg,#0a3044,#04111d);
+  border: 1px solid #00a8c8;
+  box-shadow: inset 0 0 20px #00eaff12;
+}
+
+.profile-big-avatar {
+  border-radius: 22px;
+  background: #061724;
+  box-shadow:
+    0 0 20px #00eaff66,
+    inset 0 0 15px #00eaff22;
+}
+
+.profile-summary h2 {
+  font-size: 20px;
+  text-shadow: 0 0 12px #00eaff77;
+}
+
+.profile-xp {
+  height: 12px;
+  border: 1px solid #23506b;
+}
+
+.profile-xp span {
+  background: linear-gradient(90deg,#722aff,#e14bff);
+  box-shadow: 0 0 12px #c03aff;
+}
+
+
+/* GHOST NET - PERFIL MOBILE V3 */
+
+@media (max-width: 800px) {
+
+  .ghost-profile {
+    padding: 8px;
+    align-items: center;
+  }
+
+  .ghost-profile-window {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    overflow-y: auto;
+  }
+
+  .ghost-profile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .profile-summary,
+  .profile-details {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .profile-summary {
+    padding: 12px;
+  }
+
+  .profile-big-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 35px;
+  }
+
+  .profile-skill-slots {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .ghost-profile-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #061b2a;
+  }
+}
+
+
+/* GHOST NET - PERFIL MOBILE V4 */
+
+@media (max-width: 800px) {
+
+  .ghost-profile {
+    position: fixed;
+    inset: 0;
+    padding: 8px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ghost-profile-window {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .ghost-profile-body {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .profile-summary,
+  .profile-details {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .profile-summary {
+    padding: 12px;
+  }
+
+  .profile-big-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 35px;
+  }
+
+  .profile-skill-slots {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .ghost-profile-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #061b2a;
+  }
+}
+
+
+/* GHOST NET - DASHBOARD MOBILE V4 */
+
+@media (max-width: 950px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .ghost-app {
+    width: 100%;
+    min-height: 100dvh;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ghost-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .player-profile {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .header-stat,
+  .online-top {
+    flex: 1 1 95px;
+    min-width: 95px;
+    height: 52px;
+    padding: 7px;
+  }
+
+  .ghost-layout {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .network-panel {
+    order: 1;
+    width: 100%;
+    height: 430px;
+    min-height: 430px;
+  }
+
+  .network-map {
+    flex: 1;
+    min-height: 280px;
+  }
+
+  .network-map svg {
+    transform: scale(1);
+  }
+
+  .left-column {
+    order: 2;
+    display: block;
+    width: 100%;
+  }
+
+  .chat-panel {
+    height: 220px;
+  }
+
+  .right-column {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: 200px;
+  }
+
+  .ghost-bottom {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .detection-panel {
+    width: 210px;
+    min-height: 95px;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .network-panel {
+    height: 380px;
+    min-height: 380px;
+  }
+
+  .network-map {
+    min-height: 240px;
+  }
+
+  .right-column {
+    grid-template-columns: 1fr;
+    grid-template-rows: 180px 180px;
+  }
+
+  .detection-panel {
+    width: 100%;
+  }
+}
+
+
+/* GHOST NET - DASHBOARD MOBILE V4 */
+
+@media (max-width: 950px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .ghost-app {
+    width: 100%;
+    min-height: 100dvh;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ghost-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .player-profile {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .header-stat,
+  .online-top {
+    flex: 1 1 95px;
+    min-width: 95px;
+    height: 52px;
+    padding: 7px;
+  }
+
+  .ghost-layout {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .network-panel {
+    order: 1;
+    width: 100%;
+    height: 430px;
+    min-height: 430px;
+  }
+
+  .network-map {
+    flex: 1;
+    min-height: 280px;
+  }
+
+  .network-map svg {
+    transform: scale(1);
+  }
+
+  .left-column {
+    order: 2;
+    display: block;
+    width: 100%;
+  }
+
+  .chat-panel {
+    height: 220px;
+  }
+
+  .right-column {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: 200px;
+  }
+
+  .ghost-bottom {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .detection-panel {
+    width: 210px;
+    min-height: 95px;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .network-panel {
+    height: 380px;
+    min-height: 380px;
+  }
+
+  .network-map {
+    min-height: 240px;
+  }
+
+  .right-column {
+    grid-template-columns: 1fr;
+    grid-template-rows: 180px 180px;
+  }
+
+  .detection-panel {
+    width: 100%;
+  }
+}
+
+
+/* GHOST NET - MOBILE GAME MODE */
+
+@media (max-width: 950px) and (orientation: landscape) {
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden !important;
+  }
+
+  .ghost-app {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: 55px minmax(0,1fr);
+    gap: 5px;
+    padding: 5px;
+    overflow: hidden;
+  }
+
+  .ghost-header {
+    height: 55px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    gap: 5px;
+  }
+
+  .player-profile {
+    flex: 1;
+    min-width: 115px;
+  }
+
+  .player-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+  }
+
+  .player-profile strong {
+    font-size: 12px;
+  }
+
+  .player-profile span,
+  .player-profile small {
+    font-size: 9px;
+  }
+
+  .header-stat,
+  .online-top {
+    min-width: 70px;
+    height: 43px;
+    padding: 5px;
+    font-size: 10px;
+  }
+
+  .header-stat > span {
+    font-size: 16px;
+  }
+
+  .menu-toggle {
+    width: 43px;
+    height: 43px;
+    font-size: 22px;
+  }
+
+  .ghost-layout {
+    display: block;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .network-panel {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .network-map {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .network-map svg {
+    transform: scale(.92);
+  }
+
+  .left-column,
+  .right-column,
+  .ghost-bottom {
+    display: none !important;
+  }
+
+  .network-actions {
+    padding: 5px 10px;
+  }
+
+  #hack-button {
+    padding: 8px 15px;
+    min-width: 120px;
+    font-size: 12px;
+  }
+}
+
+
+/* GHOST NET - MOBILE CONTROLS V1 */
+
+.mobile-controls {
+  display: none;
+}
+
+@media (max-width: 950px) and (orientation: landscape) {
+
+  .mobile-controls {
+    position: fixed;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .mobile-controls button {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: #00eaff;
+    background: #041725;
+    border: 1px solid #00eaff;
+    border-radius: 10px;
+    box-shadow: 0 0 12px #00eaff55;
+    font-size: 20px;
+  }
+
+  .mobile-controls button:active {
+    background: #07506b;
+  }
+}
+
+
+/* GHOST NET - MOBILE HUD V2 */
+
+@media (max-width: 950px) and (orientation: landscape) {
+
+  .ghost-app {
+    grid-template-rows: 46px minmax(0,1fr);
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .ghost-header {
+    height: 46px;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .player-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-stat,
+  .online-top {
+    height: 38px;
+  }
+
+  .network-map svg {
+    transform: scale(1.18);
+    transform-origin: center;
+  }
+
+  .mobile-controls {
+    right: 7px;
+    gap: 6px;
+  }
+
+  .mobile-controls button {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+}
+
+
+/* GHOST NET - MOBILE HEADER FIX */
+
+@media (max-width: 950px) and (orientation: landscape) {
+
+  .ghost-header {
+    height: 58px;
+    min-height: 58px;
+    align-items: center;
+    overflow: visible;
+  }
+
+  .ghost-app {
+    grid-template-rows: 58px minmax(0,1fr);
+  }
+
+  .player-profile {
+    min-width: 125px;
+    gap: 5px;
+  }
+
+  .player-profile strong {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .player-profile span,
+  .player-profile small {
+    font-size: 8px;
+    margin-top: 2px;
+  }
+
+  .xp-bar {
+    height: 4px;
+    margin-top: 3px;
+  }
+
+  .header-stat {
+    min-width: 0;
+    flex: 1 1 0;
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .header-stat small {
+    font-size: 8px;
+  }
+
+  .header-stat strong {
+    font-size: 11px;
+  }
+
+  .online-top {
+    min-width: 65px;
+    padding: 4px;
+  }
+}
+
+
+/* GHOST NET - MOBILE HUD SIMPLIFICADO */
+
+@media (max-width: 950px) and (orientation: landscape) {
+
+  .ghost-header .header-stat:nth-of-type(3),
+  .ghost-header .header-stat:nth-of-type(4),
+  .ghost-header .header-stat:nth-of-type(5) {
+    display: none;
+  }
+
+  .ghost-header {
+    gap: 8px;
+  }
+
+  .player-profile {
+    flex: 1;
+    min-width: 175px;
+  }
+
+  .player-profile strong {
+    font-size: 13px;
+  }
+
+  .player-profile span,
+  .player-profile small {
+    font-size: 10px;
+  }
+
+  .header-stat {
+    flex: 0 0 110px;
+    height: 42px;
+  }
+
+  .header-stat small {
+    font-size: 10px;
+  }
+
+  .header-stat strong {
+    font-size: 14px;
+  }
+
+  .online-top {
+    flex: 0 0 85px;
+    height: 42px;
+  }
+}
+
