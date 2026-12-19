@@ -897,6 +897,310 @@ io.on('connection', (socket) => {
         }
     });
 
+    // PAINEL SUPREMO V10 - CONSULTA FINANCEIRA
+    socket.on('admin_v10_consultar_gc', (nomeAlvo, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({
+                ok: false,
+                erro: 'ACESSO_NEGADO'
+            });
+        }
+
+        if (typeof nomeAlvo !== 'string') {
+            return resposta({
+                ok: false,
+                erro: 'ALVO_INVALIDO'
+            });
+        }
+
+        const nome = nomeAlvo.trim();
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({
+                ok: false,
+                erro: 'JOGADOR_NAO_ENCONTRADO'
+            });
+        }
+
+        const saldo = Number(alvo.dinheiro ?? 0);
+        const cofre = Number(alvo.bancoCofre ?? 0);
+
+        if (!Number.isSafeInteger(saldo) ||
+            !Number.isSafeInteger(cofre) ||
+            saldo < 0 || cofre < 0) {
+            return resposta({
+                ok: false,
+                erro: 'SALDO_INVALIDO'
+            });
+        }
+
+        resposta({
+            ok: true,
+            jogador: {
+                nome: alvo.nome,
+                id: alvo.id,
+                saldo,
+                cofre
+            }
+        });
+    });
+
+    // PAINEL SUPREMO V10 - ADICIONAR GHOSTCOINS
+    socket.on('admin_v10_adicionar_gc', async (dados, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        const nome = typeof dados?.nome === 'string'
+            ? dados.nome.trim()
+            : '';
+
+        const valor = dados?.valor;
+
+        if (!/^[a-zA-Z0-9_-]{1,15}$/.test(nome)) {
+            return resposta({ ok: false, erro: 'ALVO_INVALIDO' });
+        }
+
+        if (!Number.isSafeInteger(valor) ||
+            valor < 1) {
+            return resposta({ ok: false, erro: 'VALOR_INVALIDO' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({
+                ok: false,
+                erro: 'JOGADOR_NAO_ENCONTRADO'
+            });
+        }
+
+        const saldoAtual = Number(alvo.dinheiro ?? 0);
+        const novoSaldo = saldoAtual + valor;
+
+        if (!Number.isSafeInteger(saldoAtual) ||
+            saldoAtual < 0 ||
+            !Number.isSafeInteger(novoSaldo)) {
+            return resposta({
+                ok: false,
+                erro: 'SALDO_INVALIDO'
+            });
+        }
+
+        const hora = new Date().toLocaleTimeString(
+            'pt-BR',
+            { hour: '2-digit', minute: '2-digit' }
+        );
+
+        const registro = {
+            hora,
+            tipo: 'IN',
+            valor,
+            desc: 'Credito administrativo GHOST NET V10'
+        };
+
+        try {
+            const resultado = await Estado.updateOne(
+                {
+                    _id: 'global',
+                    ['bancoDados.' + nome + '.dinheiro']: saldoAtual
+                },
+                {
+                    $inc: {
+                        ['bancoDados.' + nome + '.dinheiro']: valor
+                    },
+                    $push: {
+                        ['bancoDados.' + nome + '.extrato']: {
+                            $each: [registro],
+                            $position: 0,
+                            $slice: 25
+                        }
+                    }
+                }
+            );
+
+            if (!resultado.acknowledged ||
+                resultado.matchedCount !== 1) {
+                return resposta({
+                    ok: false,
+                    erro: 'SALDO_ALTERADO_OU_GRAVACAO_NAO_CONFIRMADA'
+                });
+            }
+
+            alvo.dinheiro = novoSaldo;
+
+            if (!Array.isArray(alvo.extrato)) {
+                alvo.extrato = [];
+            }
+
+            alvo.extrato.unshift(registro);
+            alvo.extrato = alvo.extrato.slice(0, 25);
+
+        } catch (erro) {
+            console.error(
+                '[ADMIN V10] Falha ao adicionar GC:',
+                erro
+            );
+
+            return resposta({
+                ok: false,
+                erro: 'ERRO_AO_SALVAR'
+            });
+        }
+
+        Object.entries(online).forEach(([sid, jogador]) => {
+            if (jogador !== nome) return;
+
+            const conexao = io.sockets.sockets.get(sid);
+
+            if (conexao) atualizarHud(conexao);
+        });
+
+        console.log(
+            '[ADMIN V10] Credito de GC:',
+            nome,
+            valor
+        );
+
+        resposta({
+            ok: true,
+            jogador: nome,
+            valor,
+            saldoAnterior: saldoAtual,
+            novoSaldo
+        });
+    });
+
+    // PAINEL SUPREMO V10 - RETIRAR GHOSTCOINS
+    socket.on('admin_v10_retirar_gc', async (dados, resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({ ok: false, erro: 'ACESSO_NEGADO' });
+        }
+
+        const nome = typeof dados?.nome === 'string'
+            ? dados.nome.trim()
+            : '';
+
+        const valor = dados?.valor;
+
+        if (!/^[a-zA-Z0-9_-]{1,15}$/.test(nome)) {
+            return resposta({ ok: false, erro: 'ALVO_INVALIDO' });
+        }
+
+        if (!Number.isSafeInteger(valor) || valor < 1) {
+            return resposta({ ok: false, erro: 'VALOR_INVALIDO' });
+        }
+
+        const alvo = bancoDados[nome];
+
+        if (!alvo) {
+            return resposta({
+                ok: false,
+                erro: 'JOGADOR_NAO_ENCONTRADO'
+            });
+        }
+
+        const saldoAtual = Number(alvo.dinheiro ?? 0);
+
+        if (!Number.isSafeInteger(saldoAtual) ||
+            saldoAtual < valor) {
+            return resposta({
+                ok: false,
+                erro: 'SALDO_INSUFICIENTE'
+            });
+        }
+
+        const novoSaldo = saldoAtual - valor;
+
+        const registro = {
+            hora: new Date().toLocaleTimeString(
+                'pt-BR',
+                { hour: '2-digit', minute: '2-digit' }
+            ),
+            tipo: 'OUT',
+            valor,
+            desc: 'Debito administrativo GHOST NET V10'
+        };
+
+        try {
+            const resultado = await Estado.updateOne(
+                {
+                    _id: 'global',
+                    ['bancoDados.' + nome + '.dinheiro']: saldoAtual
+                },
+                {
+                    $inc: {
+                        ['bancoDados.' + nome + '.dinheiro']: -valor
+                    },
+                    $push: {
+                        ['bancoDados.' + nome + '.extrato']: {
+                            $each: [registro],
+                            $position: 0,
+                            $slice: 25
+                        }
+                    }
+                }
+            );
+
+            if (!resultado.acknowledged ||
+                resultado.matchedCount !== 1) {
+                return resposta({
+                    ok: false,
+                    erro: 'SALDO_ALTERADO_OU_GRAVACAO_NAO_CONFIRMADA'
+                });
+            }
+
+            alvo.dinheiro = novoSaldo;
+
+            if (!Array.isArray(alvo.extrato)) {
+                alvo.extrato = [];
+            }
+
+            alvo.extrato.unshift(registro);
+            alvo.extrato = alvo.extrato.slice(0, 25);
+
+        } catch (erro) {
+            console.error(
+                '[ADMIN V10] Falha ao retirar GC:',
+                erro
+            );
+
+            return resposta({
+                ok: false,
+                erro: 'ERRO_AO_SALVAR'
+            });
+        }
+
+        Object.entries(online).forEach(([sid, jogador]) => {
+            if (jogador !== nome) return;
+
+            const conexao = io.sockets.sockets.get(sid);
+
+            if (conexao) atualizarHud(conexao);
+        });
+
+        console.log(
+            '[ADMIN V10] Debito de GC:',
+            nome,
+            valor
+        );
+
+        resposta({
+            ok: true,
+            jogador: nome,
+            valor,
+            saldoAnterior: saldoAtual,
+            novoSaldo
+        });
+    });
+
     socket.on('admin_v10_logout', () => {
         adminV10.sair(socket);
         socket.emit('admin_v10_sessao', { ok: false });

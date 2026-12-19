@@ -402,6 +402,87 @@ css.textContent = `
   opacity:.5;
   cursor:wait;
 }
+
+#ghost-supremo-v10 #gs-financeiro-modal {
+ position:absolute;
+ inset:0;
+ z-index:55;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ background:rgba(0,5,15,.9);
+ padding:15px;
+}
+#ghost-supremo-v10 .gs-financeiro-box {
+ width:min(600px,96%);
+ max-height:90%;
+ overflow-y:auto;
+ background:#071527;
+ border:1px solid #ffbf35;
+ border-radius:12px;
+ padding:22px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ box-shadow:0 0 35px #ffbf3533;
+}
+#ghost-supremo-v10 .gs-financeiro-topo {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ color:#ffcf55;
+ font-size:17px;
+}
+#ghost-supremo-v10 .gs-financeiro-fechar {
+ background:#10243b;
+ color:white;
+ border:1px solid #00cfff;
+ padding:8px 12px;
+ cursor:pointer;
+}
+#ghost-supremo-v10 .gs-financeiro-box h3 {
+ color:#ffcf55;
+}
+#ghost-supremo-v10 .gs-financeiro-box input,
+#ghost-supremo-v10 .gs-financeiro-box select {
+ width:100%;
+ background:#020817;
+ color:white;
+ border:1px solid #805e20;
+ border-radius:6px;
+ padding:12px;
+}
+#ghost-supremo-v10 .gs-financeiro-saldos {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+#ghost-supremo-v10 .gs-financeiro-saldos div,
+#ghost-supremo-v10 .gs-financeiro-previa {
+ background:#102239;
+ padding:13px;
+ border:1px solid #29445b;
+ border-radius:7px;
+}
+#ghost-supremo-v10 .gs-financeiro-saldos strong,
+#ghost-supremo-v10 .gs-financeiro-previa strong {
+ color:#2dff8b;
+}
+#ghost-supremo-v10 .gs-financeiro-status {
+ color:#8edfff;
+}
+#ghost-supremo-v10 .gs-financeiro-confirmar {
+ padding:12px;
+ background:#755315;
+ color:white;
+ border:1px solid #ffbf35;
+ border-radius:7px;
+}
+#ghost-supremo-v10 .gs-financeiro-confirmar:disabled {
+ opacity:.45;
+ cursor:not-allowed;
+}
 #ghost-supremo-v10 .gs-footer {
  display:flex;
  justify-content:space-between;
@@ -927,6 +1008,302 @@ secoes.forEach(([icone,titulo,cor,acoes]) => {
              "Lista de jogadores carregada: " + resposta.total;
          }
        );
+       return;
+     }
+
+
+     if (acao === "Adicionar GC" || acao === "Retirar GC") {
+       const retirandoGC = acao === "Retirar GC";
+       let janela = root.querySelector("#gs-financeiro-modal");
+
+       if (!janela) {
+         janela = document.createElement("div");
+         janela.id = "gs-financeiro-modal";
+         janela.setAttribute("role", "dialog");
+         janela.setAttribute("aria-modal", "true");
+         janela.setAttribute("aria-label", "Adicionar GhostCoins");
+
+         janela.innerHTML = `
+           <div class="gs-financeiro-box">
+             <div class="gs-financeiro-topo">
+               <strong>🪙 ECONOMIA & GHOST BANK</strong>
+               <button type="button" class="gs-financeiro-fechar">✕</button>
+             </div>
+
+             <h3>ADICIONAR GHOSTCOINS</h3>
+
+             <label for="gs-financeiro-jogador">Jogador</label>
+             <select id="gs-financeiro-jogador"></select>
+
+             <div class="gs-financeiro-saldos">
+               <div>Carteira: <strong id="gs-saldo">---</strong></div>
+               <div>Cofre: <strong id="gs-cofre">---</strong></div>
+             </div>
+
+             <label for="gs-financeiro-valor">Quantidade de GC</label>
+             <input
+               id="gs-financeiro-valor"
+               type="number"
+               min="1"
+
+               step="1"
+               placeholder="Digite a quantidade"
+             >
+
+             <div class="gs-financeiro-previa">
+               Novo saldo previsto:
+               <strong id="gs-financeiro-novo">---</strong>
+             </div>
+
+             <p class="gs-financeiro-status" role="status"></p>
+
+             <button type="button" class="gs-financeiro-confirmar" disabled>
+               CONFIRMAR ADIÇÃO DE GC
+             </button>
+
+             <small>Operações administrativas registradas no extrato.</small>
+           </div>
+         `;
+
+         root.appendChild(janela);
+
+         janela.querySelector(".gs-financeiro-fechar")
+           .addEventListener("click", () => {
+             janela.style.display = "none";
+           });
+       }
+
+       janela.setAttribute(
+         "aria-label",
+         retirandoGC ? "Retirar GhostCoins" : "Spawnar GhostCoins"
+       );
+
+       janela.querySelector(".gs-financeiro-box h3").textContent =
+         retirandoGC ? "RETIRAR GHOSTCOINS" : "SPAWNAR GHOSTCOINS";
+
+       janela.querySelector(".gs-financeiro-confirmar").textContent =
+         retirandoGC ? "CONFIRMAR RETIRADA DE GC" : "CONFIRMAR SPAWN DE GC";
+
+       const seletor = janela.querySelector("#gs-financeiro-jogador");
+       const campo = janela.querySelector("#gs-financeiro-valor");
+       const status = janela.querySelector(".gs-financeiro-status");
+       const saldoEl = janela.querySelector("#gs-saldo");
+       const cofreEl = janela.querySelector("#gs-cofre");
+       const novoEl = janela.querySelector("#gs-financeiro-novo");
+
+       let saldoAtual = null;
+       let consultaAtual = 0;
+
+       const formatar = valor =>
+         Number(valor).toLocaleString("pt-BR") + " GC";
+
+       function atualizarPrevia() {
+         const valor = Number(campo.value);
+
+         novoEl.textContent =
+           saldoAtual !== null &&
+           campo.value.trim() !== "" &&
+           Number.isSafeInteger(valor) &&
+           valor >= 1 &&
+           valor > 0 &&
+           Number.isSafeInteger(saldoAtual + (retirandoGC ? -valor : valor)) && (!retirandoGC || valor <= saldoAtual)
+             ? formatar(saldoAtual + (retirandoGC ? -valor : valor))
+             : "---";
+       }
+
+       function consultar() {
+         const pedido = ++consultaAtual;
+         saldoAtual = null;
+         saldoEl.textContent = "---";
+         cofreEl.textContent = "---";
+         atualizarPrevia();
+
+         if (typeof socket === "undefined" || !socket.connected) {
+           status.textContent = "Servidor desconectado.";
+           return;
+         }
+
+         if (!seletor.value) {
+           status.textContent = "Selecione um jogador.";
+           return;
+         }
+
+         status.textContent = "Consultando saldo...";
+
+         socket.timeout(8000).emit(
+           "admin_v10_consultar_gc",
+           seletor.value,
+           (erro, resposta) => {
+             if (pedido !== consultaAtual) return;
+
+             if (erro || !resposta || !resposta.ok) {
+               status.textContent =
+                 "Consulta indisponível: " +
+                 (resposta?.erro || "sem resposta");
+               return;
+             }
+
+             const dados = resposta.jogador;
+
+             if (!dados ||
+                 !Number.isSafeInteger(dados.saldo) ||
+                 !Number.isSafeInteger(dados.cofre)) {
+               status.textContent = "Dados financeiros inválidos.";
+               return;
+             }
+
+             saldoAtual = dados.saldo;
+             saldoEl.textContent = formatar(dados.saldo);
+             cofreEl.textContent = formatar(dados.cofre);
+             status.textContent = "Saldo consultado com sucesso.";
+             atualizarPrevia();
+             validarGC();
+           }
+         );
+       }
+
+
+       const confirmarGC = janela.querySelector(".gs-financeiro-confirmar");
+
+       function validarGC() {
+         const valor = Number(campo.value);
+         const valido =
+           saldoAtual !== null &&
+           campo.value.trim() !== "" &&
+           Number.isSafeInteger(valor) &&
+           valor >= 1 &&
+           Number.isSafeInteger(saldoAtual + (retirandoGC ? -valor : valor)) && (!retirandoGC || valor <= saldoAtual);
+
+         confirmarGC.disabled = !valido;
+         return valido;
+       }
+
+       confirmarGC.onclick = () => {
+         if (!validarGC() || !seletor.value) return;
+
+         const nome = seletor.value;
+         const valor = Number(campo.value);
+         const saldoEsperado = saldoAtual;
+
+         const confirmacao = document.createElement("div");
+         confirmacao.className = "gs-kick-confirmar";
+         confirmacao.id = "gs-financeiro-confirmacao-final";
+
+         confirmacao.innerHTML = `
+           <div class="gs-kick-box">
+             <h3 class="gs-gc-titulo"></h3>
+             <p class="gs-gc-resumo"></p>
+             <div class="gs-kick-botoes">
+               <button type="button" class="gs-kick-cancelar">
+                 CANCELAR
+               </button>
+               <button type="button" class="gs-gc-executar">
+                 CONFIRMAR
+               </button>
+             </div>
+             <p class="gs-kick-resultado" role="status"></p>
+           </div>
+         `;
+
+         confirmacao.querySelector(".gs-gc-titulo").textContent =
+           retirandoGC ? "CONFIRMAR RETIRADA" : "CONFIRMAR SPAWN";
+
+         confirmacao.querySelector(".gs-gc-resumo").textContent =
+           nome + (retirandoGC ? " | -" : " | +") + formatar(valor) +
+           " | Saldo previsto: " + formatar(saldoEsperado + (retirandoGC ? -valor : valor));
+
+         confirmacao.querySelector(".gs-kick-cancelar").onclick =
+           () => confirmacao.remove();
+
+         confirmacao.querySelector(".gs-gc-executar").onclick = () => {
+           const executar = confirmacao.querySelector(".gs-gc-executar");
+           const resultado = confirmacao.querySelector(".gs-kick-resultado");
+
+           if (!socket.connected ||
+               seletor.value !== nome ||
+               saldoAtual !== saldoEsperado ||
+               Number(campo.value) !== valor) {
+             resultado.textContent = "Dados alterados. Consulte novamente.";
+             return;
+           }
+
+           executar.disabled = true;
+           confirmarGC.disabled = true;
+           resultado.textContent = "Processando...";
+
+           socket.timeout(10000).emit(
+             retirandoGC ? "admin_v10_retirar_gc" : "admin_v10_adicionar_gc",
+             { nome, valor },
+             (erro, resposta) => {
+               if (erro || !resposta || !resposta.ok) {
+                 resultado.textContent =
+                   "Não foi possível confirmar a operação: " +
+                   (resposta?.erro || "verifique o saldo antes de tentar novamente");
+                 return;
+               }
+
+               resultado.textContent = retirandoGC
+               ? "Retirada confirmada pelo servidor."
+               : "Spawn confirmado pelo servidor.";
+               campo.value = "";
+               saldoAtual = null;
+               novoEl.textContent = "---";
+               status.textContent = "Operação registrada. Atualizando saldo...";
+               setTimeout(() => {
+                 confirmacao.remove();
+                 consultar();
+               }, 1000);
+             }
+           );
+         };
+
+         janela.appendChild(confirmacao);
+       };
+
+       seletor.onchange = consultar;
+       campo.oninput = () => {
+         atualizarPrevia();
+         validarGC();
+       };
+
+       seletor.replaceChildren();
+       campo.value = "";
+       status.textContent = "Carregando jogadores...";
+       saldoAtual = null;
+       saldoEl.textContent = "---";
+       cofreEl.textContent = "---";
+       novoEl.textContent = "---";
+       janela.style.display = "flex";
+
+       if (typeof socket === "undefined" || !socket.connected) {
+         status.textContent = "Servidor desconectado.";
+         return;
+       }
+
+       socket.timeout(8000).emit(
+         "admin_v10_jogadores",
+         (erro, resposta) => {
+           if (janela.style.display !== "flex") return;
+
+           if (erro || !resposta || !resposta.ok) {
+             status.textContent = "Erro ao carregar jogadores.";
+             return;
+           }
+
+           const jogadores = Array.isArray(resposta.jogadores)
+             ? resposta.jogadores : [];
+
+           jogadores.forEach(j => {
+             const opcao = document.createElement("option");
+             opcao.value = j.nome;
+             opcao.textContent = "#" + (j.id ?? "?") + " " + j.nome;
+             seletor.appendChild(opcao);
+           });
+
+           consultar();
+         }
+       );
+
        return;
      }
 
