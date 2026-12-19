@@ -1,1 +1,14 @@
 node_modules
+
+# GHOST NET - ASSINATURA ANDROID
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+key.properties
+android/local.properties
+
+# BACKUPS LOCAIS
+*.bak
+*.bak-*
