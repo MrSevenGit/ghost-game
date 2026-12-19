@@ -650,6 +650,30 @@ io.on('connection', (socket) => {
         socket.emit('admin_v10_sessao', { ok: false });
     });
 
+    // PAINEL SUPREMO V10 - ESTATISTICAS
+    socket.on('admin_v10_status', (resposta) => {
+        if (typeof resposta !== 'function') return;
+
+        if (!adminV10.autorizado(socket, online, bancoDados)) {
+            return resposta({
+                ok: false,
+                erro: 'ACESSO_NEGADO'
+            });
+        }
+
+        resposta({
+            ok: true,
+            dados: {
+                online: Object.keys(online).length,
+                contas: Object.keys(bancoDados).length,
+                clas: Object.keys(clans).length,
+                ramMB: Math.round(
+                    process.memoryUsage().rss / 1024 / 1024
+                )
+            }
+        });
+    });
+
     socket.emit('versao', 'v5.3'); 
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 

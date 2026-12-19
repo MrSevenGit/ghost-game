@@ -380,11 +380,64 @@ root.querySelector("#gs-close")
    root.style.display = "none";
  });
 
+
+function carregarEstatisticasV10() {
+ const caixa = root.querySelector(".gs-right .gs-sidebox");
+
+ if (!caixa) return;
+
+ const mostrar = (texto) => {
+   let area = caixa.querySelector(".gs-stats-dados");
+
+   if (!area) {
+     area = document.createElement("div");
+     area.className = "gs-stats-dados";
+     caixa.querySelectorAll("p").forEach(p => p.remove());
+     caixa.appendChild(area);
+   }
+
+   area.textContent = texto;
+   area.style.padding = "12px";
+   area.style.lineHeight = "1.8";
+   area.style.whiteSpace = "pre-line";
+ };
+
+ if (typeof socket === "undefined" || !socket.connected) {
+   mostrar("Servidor desconectado.");
+   return;
+ }
+
+ mostrar("Consultando estatisticas...");
+
+ socket.timeout(8000).emit(
+   "admin_v10_status",
+   (erro, resposta) => {
+     if (erro || !resposta || !resposta.ok) {
+       mostrar("Consulta indisponivel ou acesso negado.");
+       return;
+     }
+
+     const d = resposta.dados || {};
+
+     const numero = (v) =>
+       Number.isFinite(v) && v >= 0 ? v : "N/D";
+
+     mostrar(
+       "Jogadores Online: " + numero(d.online) +
+       "\\nContas: " + numero(d.contas) +
+       "\\nClas: " + numero(d.clas) +
+       "\\nRAM: " + numero(d.ramMB) + " MB"
+     );
+   }
+ );
+}
+
 window.GhostSupremoDashboard = {
  abrir() {
    document.getElementById("modal-painel-dono")?.style
       .setProperty("display","none");
    root.style.display = "block";
+   carregarEstatisticasV10();
  },
  fechar() {
    root.style.display = "none";

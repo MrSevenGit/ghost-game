@@ -204,7 +204,10 @@
 
     window.abrirPainelDono = function (aba = "acoes") {
         if (desbloqueado && Date.now() < autorizadoAte) {
-            return abrirOriginal(aba);
+            if (window.GhostSupremoDashboard) {
+                return window.GhostSupremoDashboard.abrir();
+            }
+            return;
         }
 
         desbloqueado = false;
