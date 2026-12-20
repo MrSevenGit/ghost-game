@@ -30,15 +30,27 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Compilar APK Android
+      - name: Preparar assinatura permanente
+        env:
+          GHOST_NET_KEYSTORE_B64: ${{ secrets.GHOST_NET_KEYSTORE_B64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ghost-net"
+          echo "$GHOST_NET_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ghost-net/release.jks"
+          chmod 600 "$RUNNER_TEMP/ghost-net/release.jks"
+
+      - name: Compilar APK Android assinado
+        env:
+          GHOST_NET_KEYSTORE: ${{ runner.temp }}/ghost-net/release.jks
+          GHOST_NET_STORE_PASSWORD: ${{ secrets.GHOST_NET_STORE_PASSWORD }}
+          GHOST_NET_KEY_PASSWORD: ${{ secrets.GHOST_NET_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../GHOST-Network.apk
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../GHOST-NET-2.0.apk
 
       - name: Disponibilizar APK GHOST NET 2.0
         uses: actions/upload-artifact@v4
         with:
           name: GHOST-NET-2.0
-          path: GHOST-Network.apk
+          path: GHOST-NET-2.0.apk

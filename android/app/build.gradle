@@ -9,6 +9,21 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
     namespace = "com.ghostnetwork.game"
+
+    signingConfigs {
+        ghostNetRelease {
+            def caminho = System.getenv("GHOST_NET_KEYSTORE")
+            def senha = System.getenv("GHOST_NET_STORE_PASSWORD")
+            def senhaChave = System.getenv("GHOST_NET_KEY_PASSWORD")
+
+            if (caminho && senha && senhaChave) {
+                storeFile file(caminho)
+                storePassword senha
+                keyAlias "ghost-net"
+                keyPassword senhaChave
+            }
+        }
+    }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.ghostnetwork.game"
@@ -24,6 +39,7 @@ android {
     }
     buildTypes {
         release {
+            signingConfig signingConfigs.ghostNetRelease
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
