@@ -1784,7 +1784,7 @@ io.on('connection', (socket) => {
             const targetIp = partes[1];
             if (!targetIp) return socket.emit('msg', { texto: 'Use: hack <IP>', cor: '#ff3b5c' });
             if (targetIp === p.ip) return socket.emit('msg', { texto: 'Não pode atacar seu próprio IP.', cor: '#ff3b5c' });
-            const bot = (Array.isArray(bots) ? bots.find(b => b.ip === targetIp) : null) || (Array.isArray(p.radarAlvos) ? p.radarAlvos.find(b => b.ip === targetIp) : null);
+            const bot = botsCache[targetIp] || (Array.isArray(bots) ? bots.find(b => b.ip === targetIp) : null) || (Array.isArray(p.radarAlvos) ? p.radarAlvos.find(b => b.ip === targetIp) : null);
             const alvoPlayer = Object.values(bancoDados).find(u => u.ip === targetIp || u.nome.toLowerCase() === targetIp.toLowerCase());
             if (!bot && !alvoPlayer) return socket.emit('msg', { texto: 'IP não encontrado. Rode "scan" para novos alvos.', cor: '#ff3b5c' });
             if (alvoPlayer) {
