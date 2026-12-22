@@ -39,6 +39,7 @@ function finalizarDueloPvp(dueloId) {
 
     const atk = bancoDados[d.atacante];
     if (!atk) return;
+    const sAtk = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === atk.nome));
 
     if (d.isBot && d.bot) {
         const bot = d.bot;
@@ -146,7 +147,7 @@ function finalizarDueloPvp(dueloId) {
     const def = bancoDados[d.defensor];
     if (!def) return;
 
-    const sAtk = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === atk.nome));
+
     const sDef = io.sockets.sockets.get(Object.keys(online).find(id => online[id] === def.nome));
 
     if (d.defBloqueou) {
