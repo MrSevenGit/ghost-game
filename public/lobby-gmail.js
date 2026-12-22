@@ -8,7 +8,7 @@
             <div class="ghost-command-tag">
                 <span class="ghost-command-dot"></span>
                 GHOST NETWORK
-                <span class="ghost-command-edition">COMMAND OS</span>
+
             </div>
 
             <div class="ghost-command-logo">
@@ -49,9 +49,7 @@
             </button>
           </div>
 
-          <button onclick="mostrarFormLobby('gmail')" style="width:100%;background:linear-gradient(90deg,rgba(255,224,51,0.14),rgba(41,246,255,0.14));border:1px solid #ffe033;color:#ffe033;border-radius:9px;padding:11px;font-size:12.5px;font-weight:800;cursor:pointer;">
-            📧 VINCULAR GMAIL (+5.000 GC PRÊMIO)
-          </button>
+
 
           <!-- FORMULÁRIOS DINÂMICOS DO LOBBY -->
           <div id="lobby-form-area" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #1b3147;text-align:left;"></div>
