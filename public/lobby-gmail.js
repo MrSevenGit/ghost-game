@@ -3,8 +3,24 @@
   wrap.innerHTML = `
     <div id="ghost-lobby-screen" style="position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#0b2538 0%,#03070b 75%);z-index:12000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Segoe UI',Roboto,sans-serif;overflow-y:auto;">
       <div style="text-align:center;max-width:410px;width:100%;">
-        <div style="font-family:monospace;font-size:34px;font-weight:900;color:#1aff5c;letter-spacing:3px;text-shadow:0 0 20px rgba(26,255,92,0.45);">GHOST<span style="color:#29f6ff;">NET</span></div>
-        <div style="font-size:11px;color:#8fb899;letter-spacing:1.5px;margin-bottom:22px;">DARKNET MULTIPLAYER OS • v8.2</div>
+
+        <header class="ghost-command-header">
+            <div class="ghost-command-tag">
+                <span class="ghost-command-dot"></span>
+                GHOST NETWORK
+                <span class="ghost-command-edition">COMMAND OS</span>
+            </div>
+
+            <div class="ghost-command-logo">
+                GHOST<span>NET</span>
+            </div>
+
+            <div class="ghost-command-subtitle">
+                DARKNET MULTIPLAYER
+            </div>
+
+            <div class="ghost-command-divider"></div>
+        </header>
 
         <!-- FASE 1: BARRA DE CARREGAMENTO -->
         <div id="lobby-loading-box" style="background:#071019;border:1px solid #1c354d;border-radius:12px;padding:18px;">
@@ -130,6 +146,8 @@
       #btn-lobby-jogar { font-size:16px !important; }
     }
   `;
+
+  estiloLobby.textContent += "\n    /* GHOST COMMAND HEADER 589 */\n    .ghost-command-header {\n      margin-bottom: 25px;\n      text-align: center;\n    }\n\n    .ghost-command-tag {\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      gap: 8px;\n      color: #a6d9c8;\n      font-size: 10px;\n      font-weight: 800;\n      letter-spacing: 2px;\n      margin-bottom: 20px;\n    }\n\n    .ghost-command-dot {\n      width: 8px;\n      height: 8px;\n      border-radius: 50%;\n      background: #1aff5c;\n      box-shadow: 0 0 12px #1aff5c;\n    }\n\n    .ghost-command-edition {\n      color: #29f6ff;\n      border: 1px solid rgba(41,246,255,.35);\n      border-radius: 5px;\n      padding: 4px 7px;\n      letter-spacing: 1px;\n    }\n\n    .ghost-command-logo {\n      font-family: monospace;\n      font-size: clamp(40px,11vw,62px);\n      font-weight: 900;\n      letter-spacing: 4px;\n      line-height: 1.1;\n      color: #1aff5c;\n      text-shadow: 0 0 28px rgba(26,255,92,.3);\n    }\n\n    .ghost-command-logo span {\n      color: #29f6ff;\n    }\n\n    .ghost-command-subtitle {\n      margin-top: 12px;\n      color: #a3c8c5;\n      font-size: 11px;\n      letter-spacing: 3px;\n      font-weight: 700;\n    }\n\n    .ghost-command-divider {\n      width: 80px;\n      height: 3px;\n      margin: 22px auto 0;\n      border-radius: 5px;\n      background: linear-gradient(90deg,#1aff5c,#29f6ff);\n      box-shadow: 0 0 16px rgba(41,246,255,.3);\n    }\n\n    @media(max-width:380px) {\n      .ghost-command-logo {\n        letter-spacing: 2px;\n      }\n\n      .ghost-command-header {\n        margin-bottom: 18px;\n      }\n    }\n";
 
   document.head.appendChild(estiloLobby);
 
