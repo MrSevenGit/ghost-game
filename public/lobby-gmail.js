@@ -43,6 +43,98 @@
       </div>
     </div>
   `;
+
+  /* GHOST LOBBY PREMIUM 564 */
+  const estiloLobby = document.createElement("style");
+
+  estiloLobby.textContent = `
+    #ghost-lobby-screen {
+      background:
+        radial-gradient(circle at 50% 25%, #103047 0%, #071521 45%, #020609 100%) !important;
+      padding: 22px !important;
+    }
+
+    #ghost-lobby-screen > div {
+      width: 100% !important;
+      max-width: 440px !important;
+    }
+
+    #lobby-loading-box,
+    #lobby-menu-box {
+      background: linear-gradient(160deg, rgba(13,32,46,0.96), rgba(4,12,20,0.98)) !important;
+      border: 1px solid rgba(41,246,255,0.32) !important;
+      border-radius: 20px !important;
+      padding: 22px !important;
+      box-shadow:
+        0 18px 55px rgba(0,0,0,0.65),
+        inset 0 1px 0 rgba(255,255,255,0.06) !important;
+    }
+
+    #lobby-salvo-badge {
+      background: rgba(26,255,92,0.08) !important;
+      border: 1px solid rgba(26,255,92,0.55) !important;
+      border-radius: 12px !important;
+      padding: 12px !important;
+      margin-bottom: 16px !important;
+    }
+
+    #btn-lobby-jogar {
+      background: linear-gradient(100deg,#00b83f,#1aff5c,#00d98a) !important;
+      border-radius: 14px !important;
+      padding: 18px 12px !important;
+      font-size: 17px !important;
+      letter-spacing: 0.5px !important;
+      box-shadow: 0 8px 28px rgba(26,255,92,0.22) !important;
+      transition: transform 0.2s, filter 0.2s !important;
+    }
+
+    #btn-lobby-jogar:active {
+      transform: scale(0.97);
+      filter: brightness(1.15);
+    }
+
+    #lobby-menu-box button:not(#btn-lobby-jogar) {
+      border-radius: 12px !important;
+      min-height: 48px;
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    #lobby-menu-box button:active {
+      transform: scale(0.97);
+    }
+
+    #lobby-form-area input {
+      background: #06111b !important;
+      border: 1px solid #31516a !important;
+      border-radius: 10px !important;
+      padding: 13px !important;
+      color: #fff !important;
+      outline: none;
+    }
+
+    #lobby-form-area input:focus {
+      border-color: #29f6ff !important;
+      box-shadow: 0 0 0 2px rgba(41,246,255,0.12);
+    }
+
+    @media (max-width: 380px) {
+      #ghost-lobby-screen {
+        padding: 12px !important;
+      }
+
+      #lobby-loading-box,
+      #lobby-menu-box {
+        padding: 15px !important;
+      }
+
+      #btn-lobby-jogar {
+        font-size: 15px !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(estiloLobby);
+
   document.body.appendChild(wrap); const c=document.getElementById("instant-boot-cover"); if(c) c.remove();
 
   const savedUser = localStorage.getItem("ghost_user") || "";
