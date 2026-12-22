@@ -44,92 +44,90 @@
     </div>
   `;
 
-  /* GHOST LOBBY PREMIUM 564 */
+  /* GHOST LOBBY PREMIUM 571 */
   const estiloLobby = document.createElement("style");
 
   estiloLobby.textContent = `
     #ghost-lobby-screen {
       background:
-        radial-gradient(circle at 50% 25%, #103047 0%, #071521 45%, #020609 100%) !important;
-      padding: 22px !important;
+        radial-gradient(circle at 50% 20%,rgba(0,255,150,.13),transparent 35%),
+        radial-gradient(circle at 85% 80%,rgba(41,246,255,.09),transparent 45%),
+        linear-gradient(160deg,#071824,#020509) !important;
+      padding:20px !important;
     }
 
     #ghost-lobby-screen > div {
-      width: 100% !important;
-      max-width: 440px !important;
+      width:100% !important;
+      max-width:430px !important;
     }
 
     #lobby-loading-box,
     #lobby-menu-box {
-      background: linear-gradient(160deg, rgba(13,32,46,0.96), rgba(4,12,20,0.98)) !important;
-      border: 1px solid rgba(41,246,255,0.32) !important;
-      border-radius: 20px !important;
-      padding: 22px !important;
+      background:linear-gradient(145deg,#0b2230,#050d15) !important;
+      border:1px solid rgba(41,246,255,.45) !important;
+      border-radius:22px !important;
+      padding:24px !important;
       box-shadow:
-        0 18px 55px rgba(0,0,0,0.65),
-        inset 0 1px 0 rgba(255,255,255,0.06) !important;
+        0 25px 65px rgba(0,0,0,.75),
+        0 0 35px rgba(41,246,255,.07),
+        inset 0 1px 0 rgba(255,255,255,.08) !important;
     }
 
     #lobby-salvo-badge {
-      background: rgba(26,255,92,0.08) !important;
-      border: 1px solid rgba(26,255,92,0.55) !important;
-      border-radius: 12px !important;
-      padding: 12px !important;
-      margin-bottom: 16px !important;
+      background:linear-gradient(90deg,rgba(26,255,92,.12),rgba(41,246,255,.07)) !important;
+      border:1px solid rgba(26,255,92,.65) !important;
+      border-radius:14px !important;
+      padding:14px !important;
+      margin-bottom:18px !important;
+      font-size:13px !important;
     }
 
     #btn-lobby-jogar {
-      background: linear-gradient(100deg,#00b83f,#1aff5c,#00d98a) !important;
-      border-radius: 14px !important;
-      padding: 18px 12px !important;
-      font-size: 17px !important;
-      letter-spacing: 0.5px !important;
-      box-shadow: 0 8px 28px rgba(26,255,92,0.22) !important;
-      transition: transform 0.2s, filter 0.2s !important;
+      background:linear-gradient(110deg,#00aa48,#1aff5c,#00e6a0) !important;
+      color:#00190b !important;
+      border-radius:16px !important;
+      padding:21px 12px !important;
+      font-size:18px !important;
+      letter-spacing:.8px !important;
+      box-shadow:0 12px 35px rgba(26,255,92,.25) !important;
+      transition:transform .2s,filter .2s !important;
     }
 
     #btn-lobby-jogar:active {
-      transform: scale(0.97);
-      filter: brightness(1.15);
+      transform:scale(.97);
+      filter:brightness(1.15);
     }
 
     #lobby-menu-box button:not(#btn-lobby-jogar) {
-      border-radius: 12px !important;
-      min-height: 48px;
-      transition: transform 0.2s, filter 0.2s;
+      min-height:54px !important;
+      border-radius:14px !important;
+      font-size:12px !important;
+      transition:transform .2s,filter .2s;
     }
 
     #lobby-menu-box button:active {
-      transform: scale(0.97);
+      transform:scale(.97);
     }
 
     #lobby-form-area input {
-      background: #06111b !important;
-      border: 1px solid #31516a !important;
-      border-radius: 10px !important;
-      padding: 13px !important;
-      color: #fff !important;
-      outline: none;
+      background:#06111b !important;
+      border:1px solid #31516a !important;
+      border-radius:12px !important;
+      padding:14px !important;
+      color:#fff !important;
+      outline:none;
     }
 
     #lobby-form-area input:focus {
-      border-color: #29f6ff !important;
-      box-shadow: 0 0 0 2px rgba(41,246,255,0.12);
+      border-color:#29f6ff !important;
+      box-shadow:0 0 0 2px rgba(41,246,255,.15);
     }
 
-    @media (max-width: 380px) {
-      #ghost-lobby-screen {
-        padding: 12px !important;
-      }
-
+    @media(max-width:380px) {
+      #ghost-lobby-screen { padding:12px !important; }
       #lobby-loading-box,
-      #lobby-menu-box {
-        padding: 15px !important;
-      }
-
-      #btn-lobby-jogar {
-        font-size: 15px !important;
-      }
+      #lobby-menu-box { padding:17px !important; }
+      #btn-lobby-jogar { font-size:16px !important; }
     }
   `;
 
