@@ -1777,7 +1777,7 @@ function atualizarDisplay() { textoCmd.textContent = buffer; }
 function setCmd(t) { vibrar(15); buffer = t; atualizarDisplay(); }
 function limparTela() { log.innerHTML = `<div class="log-banner">=== TERMINAL LIMPO ===</div>`; }
 function addLog(t, c = "#1aff5c") { const d = document.createElement("div"); d.className = "log-line"; d.style.color = c; d.innerHTML = formatarClicavel(t); log.appendChild(d); log.scrollTop = log.scrollHeight; }
-function rapido(c) { vibrar(15); addLog(`$ ${c}`, "#7ca386"); if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); } socket.emit("comando", c); }
+function rapido(c) { vibrar(15); addLog(c.toLowerCase().startsWith("login ") ? "$ login [CREDENCIAIS OCULTAS]" : `$ ${c}`, "#7ca386"); if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); } socket.emit("comando", c); }
 // SACAR GHOSTCOINS DO COFRE DO CLÃ
 function executarSaqueClan() {
     const campo = document.getElementById('inp-sacar-clan');
@@ -1834,7 +1834,7 @@ function pressionarTecla(t) {
                     if (c.toLowerCase() === "cls" || c.toLowerCase() === "clear") limparTela();
                     else {
                         if (c.toLowerCase().startsWith("login ")) { const pts = c.trim().split(" "); if (pts[1] && pts[2]) localStorage.setItem("ghost_auth", pts[1]+" "+pts[2]); }
-                        addLog(`$ ${c}`, "#7ca386");
+                        addLog(c.toLowerCase().startsWith("login ") ? "$ login [CREDENCIAIS OCULTAS]" : `$ ${c}`, "#7ca386");
                         socket.emit("comando", c);
                     }
                     buffer = "";
