@@ -7,8 +7,7 @@
     "allowNavigation": [
       "https://onrender.com",
       "*.onrender.com"
-    ],
-    "url": "https://ghost-game-of1u.onrender.com"
+    ]
   },
   "android": {
     "backgroundColor": "#040905"
