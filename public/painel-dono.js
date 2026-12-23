@@ -63,7 +63,11 @@
           <button class="btn-buy" style="padding:0 9px;font-size:11px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)__admRun('admin_gc '+u+' '+v);">+GC</button>
           <button class="btn-cmd" style="border-color:#29f6ff;color:#29f6ff;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v)__admRun('admin_nivel '+u+' '+v);">NV</button>
           <button class="btn-cmd" style="border-color:#ff8b3b;color:#ff8b3b;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||10;if(u)__admRun('admin_hardware '+u+' '+v);">HW</button>
-          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||30;if(u)__admRun('admin_vip '+u+' '+v);">VIP</button>
+          <button class="btn-cmd" style="border-color:#ffe033;color:#ffe033;padding:0 9px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value;if(u&&v&&Number(v)>0)__admRun('admin_vip '+u+' '+v);">+VIP</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button class="btn-cmd" style="flex:1;border-color:#ff8b3b;color:#ff8b3b;padding:8px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=Number(document.getElementById('adm-valor').value);if(u&&Number.isInteger(v)&&v>0)__admRun('admin_vip '+u+' -'+v);">➖ REDUZIR VIP</button>
+          <button class="btn-cmd" style="flex:1;border-color:#ff3b5c;color:#ff3b5c;padding:8px;font-size:11px;font-weight:800;" onclick="const u=document.getElementById('adm-alvo').value.trim();if(u&&confirm('Desativar VIP de '+u+'?'))__admRun('admin_vip '+u+' 0');">🚫 ZERAR VIP</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;">
           <button class="btn-cmd" style="border-color:#38f2ff;color:#38f2ff;padding:6px 2px;font-size:10px;" onclick="const u=document.getElementById('adm-alvo').value.trim();const v=document.getElementById('adm-valor').value||15;if(u)__admRun('admin_softwares '+u+' '+v);">💾 SOFT</button>

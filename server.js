@@ -1250,13 +1250,26 @@ io.on('connection', (socket) => {
       }
       if (acao === 'admin_vip') {
         const alvo = buscarJogador(partes[1]);
-        const dias = parseInt(partes[2]) || 30;
-        if (!alvo) return socket.emit("msg", { texto: "Uso: admin_vip <nick> <dias>", cor: "#ffe033" });
-        alvo.vipAte = Math.max(Date.now(), alvo.vipAte || 0) + (dias * 86400000);
+        const valor = partes[2];
+        const dias = Number(valor);
+        if (!alvo || valor === undefined || !Number.isSafeInteger(dias) || Math.abs(dias) > 36500)
+          return socket.emit("msg", { texto: "Uso: admin_vip <nick> <dias> (0 zera, negativo reduz)", cor: "#ffe033" });
+        if (dias === 0) {
+          alvo.vipAte = 0;
+        } else if (dias > 0) {
+          alvo.vipAte = Math.max(Date.now(), alvo.vipAte || 0) + dias * 86400000;
+        } else {
+          alvo.vipAte = Math.max(0, (alvo.vipAte || 0) + dias * 86400000);
+        }
         salvarBanco();
         const sid = Object.keys(online).find(id => online[id] === alvo.nome);
         if (sid && io.sockets.sockets.get(sid)) atualizarHud(io.sockets.sockets.get(sid));
-        return socket.emit("msg", { texto: `[ADMIN] +${dias} dias de VIP ativados para ${alvo.nome}!`, cor: "#ffe033" });
+        const mensagemVip = dias === 0
+          ? `[ADMIN] VIP desativado para ${alvo.nome}!`
+          : dias < 0
+          ? `[ADMIN] ${Math.abs(dias)} dias de VIP removidos de ${alvo.nome}!`
+          : `[ADMIN] +${dias} dias de VIP adicionados para ${alvo.nome}!`;
+        return socket.emit("msg", { texto: mensagemVip, cor: "#ffe033" });
       }
       if (acao === 'admin_zerar') {
         p.rastreamento = 0; p.pvpCooldownAte = 0;
