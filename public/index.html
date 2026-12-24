@@ -641,6 +641,25 @@ body.crt-on::after { opacity: 0.22 !important; }
       <div id="guia-conteudo" style="max-height: 62dvh; overflow-y: auto;"></div>
         </div>
     </div>
+        <div id="modal-mercado-dark" class="modal-overlay">
+        <div class="modal-box" style="border-color:#b86bff">
+            <div class="modal-top">
+                <span class="modal-title" style="color:#e099ff">🏪 MERCADO DARK</span>
+                <button class="btn-close" onclick="fecharModais()">FECHAR ✕</button>
+            </div>
+
+            <div class="tab-row" style="grid-template-columns:1fr 1fr;">
+                <button class="tab-btn" onclick="abrirMercadoDark('empresas')">🏢 EMPRESAS</button>
+                <button class="tab-btn" onclick="abrirMercadoDark('produtos')">📦 PRODUTOS</button>
+            </div>
+
+            <div id="mercado-dark-conteudo"
+                 style="max-height:62dvh;overflow-y:auto;padding:10px;">
+                Carregando Mercado Dark...
+            </div>
+        </div>
+    </div>
+
         <div id="modal-loja" class="modal-overlay">
         <div class="modal-box" style="border-color:var(--neon-gold)">
             <div class="modal-top">
@@ -1581,7 +1600,148 @@ function abrirPortalBanco(aba = "pix") {
     `;
 }
 
-function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; }
+function abrirEstoqueEmpresa(empresa) {
+    if (!playerAtual || !empresa ||
+        playerAtual.nome !== empresa.proprietario) return;
+
+    const conteudo = document.getElementById('mercado-dark-conteudo');
+    if (!conteudo) return;
+
+    conteudo.replaceChildren();
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = '📦 ESTOQUE - ' + empresa.nome;
+    titulo.style.color = '#ffe033';
+
+    const dados = document.createElement('div');
+    dados.id = 'estoque-empresa-dados';
+    dados.textContent = 'Carregando estoque...';
+
+    const voltar = document.createElement('button');
+    voltar.className = 'btn-cmd';
+    voltar.textContent = '← VOLTAR';
+    voltar.addEventListener('click', () => gerenciarEmpresaDark(empresa));
+
+    conteudo.append(titulo, dados, voltar);
+
+    socket.emit('comando', 'consultar_estoque_empresa');
+}
+
+function gerenciarEmpresaDark(empresa) {
+    if (!playerAtual || !empresa ||
+        playerAtual.nome !== empresa.proprietario) {
+        return;
+    }
+
+    const conteudo = document.getElementById('mercado-dark-conteudo');
+    if (!conteudo) return;
+
+    conteudo.replaceChildren();
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = '⚙️ GERENCIAR ' + empresa.nome;
+    titulo.style.color = '#ffe033';
+    conteudo.appendChild(titulo);
+
+    const opcoes = [
+        ['📦 ESTOQUE', 'Gerenciamento de produtos e capacidade.'],
+        ['👥 FUNCIONÁRIOS', 'Contratação e permissões.'],
+        ['💰 FINANCEIRO', 'Caixa, vendas e despesas.'],
+        ['🏢 MELHORIAS', 'Expansões da empresa.']
+    ];
+
+    opcoes.forEach(([nome, descricao]) => {
+        const botao = document.createElement('button');
+        botao.className = 'btn-cmd';
+        botao.style.width = '100%';
+        botao.style.marginBottom = '8px';
+        botao.textContent = nome;
+
+        botao.addEventListener('click', () => {
+            if (nome.includes('ESTOQUE')) {
+                abrirEstoqueEmpresa(empresa);
+            } else {
+                alert(descricao + ' Em desenvolvimento.');
+            }
+        });
+
+        conteudo.appendChild(botao);
+    });
+
+    const voltar = document.createElement('button');
+    voltar.className = 'btn-cmd';
+    voltar.textContent = '← VOLTAR';
+    voltar.addEventListener('click', () => abrirEmpresaDark(empresa));
+    conteudo.appendChild(voltar);
+}
+
+function abrirEmpresaDark(empresa) {
+    const conteudo = document.getElementById('mercado-dark-conteudo');
+    if (!conteudo || !empresa) return;
+
+    conteudo.replaceChildren();
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = '🏪 ' + (empresa.nome || 'Empresa');
+    titulo.style.color = '#ffe033';
+
+    const descricao = document.createElement('p');
+    descricao.textContent =
+        'Proprietario: ' + (empresa.proprietario || 'Desconhecido') +
+        ' | Nivel: ' + (empresa.nivel || 1) +
+        ' | Produtos: ' + (empresa.produtos || 0);
+
+    const voltar = document.createElement('button');
+    voltar.className = 'btn-cmd';
+    voltar.textContent = '← VOLTAR';
+    voltar.addEventListener('click', () => abrirMercadoDark('empresas'));
+
+    conteudo.append(titulo, descricao);
+
+    const souDono = playerAtual &&
+        playerAtual.nome === empresa.proprietario;
+
+    if (souDono) {
+        const gerenciar = document.createElement('button');
+        gerenciar.className = 'btn-cmd';
+        gerenciar.textContent = '⚙️ GERENCIAR';
+        gerenciar.addEventListener('click', () => {
+            gerenciarEmpresaDark(empresa);
+        });
+        conteudo.appendChild(gerenciar);
+    }
+
+    conteudo.appendChild(voltar);
+}
+
+function abrirMercadoDark(aba = 'empresas') {
+    fecharModais();
+
+    const modal = document.getElementById('modal-mercado-dark');
+    const conteudo = document.getElementById('mercado-dark-conteudo');
+
+    if (!modal || !conteudo) return;
+
+    modal.style.display = 'flex';
+
+    if (aba === 'empresas') {
+        conteudo.textContent = 'Carregando empresas...';
+        socket.emit('comando', 'listar_empresas');
+    } else {
+        conteudo.innerHTML = `
+            <div style="text-align:center;padding:20px;color:#94a3b8;">
+                📦 Produtos do Mercado Dark
+                <p>Os anuncios serao carregados aqui.</p>
+                <button class="btn-cmd"
+                    onclick="rapido('mercado')">
+                    VER ANUNCIOS
+                </button>
+            </div>
+        `;
+    }
+}
+
+function fecharModais() { modalOps.style.display = 'none'; modalCfg.style.display = 'none'; modalClan.style.display = 'none'; const mg = document.getElementById('modal-guia'); if (mg) mg.style.display = 'none'; const ml = document.getElementById('modal-loja'); if (ml) ml.style.display = 'none'; const mp = document.getElementById('modal-pc'); if (mp) mp.style.display = 'none'; const mb = document.getElementById('modal-bank'); if (mb) mb.style.display = 'none'; bankDesbloqueado = false; bankSenhaInput = ''; const mr = document.getElementById('modal-rank'); if (mr) mr.style.display = 'none'; const mv = document.getElementById('modal-vip'); if (mv) mv.style.display = 'none'; const mmd = document.getElementById('modal-mercado-dark'); if (mmd) mmd.style.display = 'none'; }
 
         function toggleVkb() { document.body.classList.toggle("force-kb"); }
 function toggleDicas() { dicasOn = !dicasOn; document.getElementById("btn-dica").textContent = `Dicas: ${dicasOn ? "ON" : "OFF"}`; }
@@ -1618,7 +1778,7 @@ function renderEssenciais(p) {
         <button class="btn-cmd" id="btn-atalho-minerar" onclick="usarAtalhoMinerar()">🔒 MINERAR</button>
         <button class="btn-cmd" id="btn-atalho-limpar" onclick="usarAtalhoLimpar()">🔒 LIMPAR</button>
         <button class="btn-cmd dark" onclick="setCmd('chat ')">CHAT DARK</button>
-        <button class="btn-cmd dark" onclick="rapido('mercado')">MERCADO</button>
+        <button class="btn-cmd dark" onclick="abrirMercadoDark('empresas')">MERCADO</button>
         <button class="btn-cmd clan" onclick="rapido('clan')">${p.clan ? "MEU CLÃ" : "CLÃS"}</button>
     `;
 }
@@ -2343,6 +2503,103 @@ socket.on("auth_banco_ok", (ok) => {
         });
 
         socket.on("msg", d => typeof d === "string" ? addLog(`> ${d}`) : addLog(`> ${d.texto}`, d.cor));
+socket.on("estoque_empresa", dados => {
+    const area = document.getElementById("estoque-empresa-dados");
+    if (!area || !dados) return;
+
+    area.replaceChildren();
+
+    const resumo = document.createElement("p");
+    resumo.textContent =
+        "Nivel do estoque: " + dados.nivel +
+        " | Ocupacao: " + dados.usados + "/" + dados.capacidade;
+
+    area.appendChild(resumo);
+
+    const proximo = document.createElement("p");
+
+    if (dados.proximoNivel === null) {
+        proximo.textContent = "Estoque no nivel maximo!";
+    } else {
+        proximo.textContent =
+            "Proximo nivel: " + dados.proximoNivel +
+            " | Capacidade: " + dados.proximaCapacidade +
+            " | Custo: " + dados.custo + " GC";
+    }
+
+    area.appendChild(proximo);
+
+    if (dados.proximoNivel !== null) {
+        const botao = document.createElement("button");
+        botao.className = "btn-buy";
+        botao.textContent = "📦 EXPANDIR ESTOQUE";
+
+        botao.addEventListener("click", () => {
+            const custo = Number(dados.custo);
+
+            if (!Number.isSafeInteger(custo) || custo <= 0) return;
+
+            if (!playerAtual || (playerAtual.dinheiro || 0) < custo) {
+                alert("Saldo insuficiente para esta expansao.");
+                return;
+            }
+
+            if (confirm(
+                "Expandir estoque para " + dados.proximaCapacidade +
+                " produtos por " + custo + " GC?"
+            )) {
+                socket.emit("comando", "expandir_estoque_empresa");
+            }
+        });
+
+        area.appendChild(botao);
+    }
+});
+
+socket.on("mercado_empresas", lista => {
+    const conteudo = document.getElementById("mercado-dark-conteudo");
+    if (!conteudo || !Array.isArray(lista)) return;
+
+    conteudo.replaceChildren();
+
+    if (lista.length === 0) {
+        conteudo.textContent = "Nenhuma empresa cadastrada no momento.";
+        return;
+    }
+
+    lista.forEach(empresa => {
+        const card = document.createElement("div");
+        card.className = "shop-item";
+
+        const info = document.createElement("div");
+        info.className = "shop-info";
+
+        const titulo = document.createElement("div");
+        titulo.className = "shop-name";
+        titulo.textContent = empresa.nome || "Empresa";
+
+        const descricao = document.createElement("div");
+        descricao.className = "shop-desc";
+        descricao.textContent =
+            "Proprietario: " + (empresa.proprietario || "Desconhecido") +
+            " | Nivel: " + (empresa.nivel || 1) +
+            " | Produtos: " + (empresa.produtos || 0);
+
+        info.append(titulo, descricao);
+        card.appendChild(info);
+
+        const botao = document.createElement("button");
+        botao.className = "btn-buy";
+        botao.textContent = "🏪 ABRIR";
+        botao.addEventListener("click", () => {
+            abrirEmpresaDark(empresa);
+        });
+
+        card.appendChild(botao);
+        conteudo.appendChild(card);
+    });
+});
+
 socket.on("hud", p => {
     playerAtual = p; document.getElementById("status-dot").classList.add("online");
     document.getElementById("h-user").textContent = `#${p.id || 1} ${p.clan ? "["+p.clan+"] " : ""}${p.nome}`;

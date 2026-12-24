@@ -453,12 +453,15 @@ const MONGO_URI = process.env.MONGO_URI;
 if (!MONGO_URI) {
     throw new Error("MONGO_URI não configurada!");
 }
-mongoose.connect(MONGO_URI).then(() => console.log('MongoDB Atlas conectado!')).catch(err => console.error('Erro Mongo:', err));
+// A conexao MongoDB sera aguardada na inicializacao do servidor.
 
 const EstadoSchema = new mongoose.Schema({
     _id: String,
     bancoDados: { type: Object, default: {} },
-    clans: { type: Object, default: {} }
+    clans: { type: Object, default: {} },
+    mercadoDark: { type: Array, default: [] },
+    nextDadoId: { type: Number, default: 100 },
+    empresas: { type: Object, default: {} }
 }, { minimize: false });
 const Estado = mongoose.model('Estado', EstadoSchema);
 
@@ -466,6 +469,7 @@ const CUSTO_CRIAR_CLAN = 50000;
 let modoManutencao = false;
 let bancoDados = {};
 let clans = {};
+let empresas = {};
 
 async function carregarBanco() {
     try {
@@ -473,6 +477,13 @@ async function carregarBanco() {
         if (!doc) doc = await Estado.create({ _id: 'global', bancoDados: {}, clans: {} });
         bancoDados = doc.bancoDados || {};
         clans = doc.clans || {};
+        empresas = doc.empresas || {};
+        mercadoDark = Array.isArray(doc.mercadoDark) ? doc.mercadoDark : [];
+        const idsExistentes = [
+            ...mercadoDark,
+            ...Object.values(bancoDados).flatMap(u => Array.isArray(u.inventario) ? u.inventario : [])
+        ].map(item => Number(item.id)).filter(Number.isSafeInteger);
+        nextDadoId = Math.max(100, Number(doc.nextDadoId) || 100, ...idsExistentes.map(id => id + 1));
         let maxId = 1;
         if (bancoDados['dom']) bancoDados['dom'].id = 1;
         Object.values(bancoDados).forEach(u => {
@@ -480,17 +491,72 @@ async function carregarBanco() {
             else if (u.id > maxId) maxId = u.id;
         });
         console.log('Dados carregados da nuvem!');
-    } catch (e) { console.error(e); }
+    } catch (e) {
+        console.error("Falha ao carregar dados do MongoDB:", e);
+        throw e;
+    }
+}
+
+let filaGravacaoEstado = Promise.resolve();
+
+function enfileirarGravacaoEstado(operacao) {
+    const resultado = filaGravacaoEstado.then(() => operacao());
+
+    filaGravacaoEstado = resultado.catch(erro => {
+        console.error("Falha na fila de gravacao:", erro);
+    });
+
+    return resultado;
 }
 
 let salvando = false;
+let salvamentoPendente = false;
+
 async function salvarBanco() {
-    if (salvando) return;
+    if (salvando) {
+        salvamentoPendente = true;
+        return;
+    }
+
     salvando = true;
+
     try {
-        await Estado.findByIdAndUpdate('global', { bancoDados, clans }, { upsert: true });
-    } catch (e) { console.error(e); }
-    salvando = false;
+        do {
+            salvamentoPendente = false;
+            let gravado = false;
+
+            for (let tentativa = 1; tentativa <= 3; tentativa++) {
+                try {
+                    await enfileirarGravacaoEstado(() =>
+                        Estado.findByIdAndUpdate(
+                            'global',
+                            { bancoDados, clans, mercadoDark, nextDadoId, empresas },
+                            { upsert: true }
+                        )
+                    );
+                    gravado = true;
+                    break;
+                } catch (erro) {
+                    console.error(`Falha ao salvar banco (tentativa ${tentativa}/3):`, erro);
+
+                    if (tentativa < 3) {
+                        await new Promise(resolve =>
+                            setTimeout(resolve, tentativa * 1000)
+                        );
+                    }
+                }
+            }
+
+            if (!gravado) {
+                console.error("ALERTA: Banco nao salvo apos 3 tentativas.");
+                return;
+            }
+        } while (salvamentoPendente);
+    } catch (e) {
+        console.error("Erro ao salvar banco:", e);
+    } finally {
+        salvando = false;
+    }
 }
 
 
@@ -503,6 +569,96 @@ setInterval(() => {
         p.cofreBotnet = (p.cofreBotnet || 0) + ganhoCiclo;
     });
 }, 45000);
+
+async function salvarTransacaoEmpresa() {
+    for (let tentativa = 1; tentativa <= 3; tentativa++) {
+        try {
+            await enfileirarGravacaoEstado(() =>
+                Estado.findByIdAndUpdate(
+                    'global',
+                    { bancoDados, clans, mercadoDark, nextDadoId, empresas },
+                    { upsert: true }
+                )
+            );
+            return true;
+        } catch (erro) {
+            console.error(`Falha na transacao da empresa (${tentativa}/3):`, erro);
+
+            if (tentativa < 3) {
+                await new Promise(resolve =>
+                    setTimeout(resolve, tentativa * 1000)
+                );
+            }
+        }
+    }
+
+    return false;
+}
+
+function prepararExpansaoEstoque(nick, empresa, proximo, saldo) {
+    if (!nick || !empresa || !proximo) return null;
+
+    const custo = Number(proximo.custo);
+    const dinheiro = Number(saldo);
+    const nivelAtual = Number(empresa.nivelEstoque || 1);
+
+    if (
+        empresa.proprietario !== nick ||
+        !Number.isSafeInteger(custo) ||
+        custo <= 0 ||
+        !Number.isSafeInteger(dinheiro) ||
+        dinheiro < custo ||
+        proximo.nivel !== nivelAtual + 1
+    ) {
+        return null;
+    }
+
+    return {
+        jogador: nick,
+        empresaId: empresa.id,
+        nivelEsperado: nivelAtual,
+        nivelNovo: proximo.nivel,
+        capacidadeNova: proximo.capacidade,
+        custo
+    };
+}
+
+const comprasEstoqueEmAndamento = new Set();
+
+const NIVEIS_ESTOQUE_EMPRESA = [
+    { nivel: 1, capacidade: 10, custo: 0 },
+    { nivel: 2, capacidade: 25, custo: 25000 },
+    { nivel: 3, capacidade: 50, custo: 75000 },
+    { nivel: 4, capacidade: 100, custo: 200000 },
+    { nivel: 5, capacidade: 250, custo: 500000 },
+    { nivel: 6, capacidade: 500, custo: 1500000 },
+    { nivel: 7, capacidade: 1000, custo: 5000000 }
+];
+
+function criarGhostMarket() {
+    if (empresas["ghost-market"]) {
+        return empresas["ghost-market"];
+    }
+
+    const empresa = {
+        id: "ghost-market",
+        nome: "GHOST MARKET",
+        proprietario: "dom",
+        tipo: "mercado",
+        nivel: 1,
+        nivelEstoque: 1,
+        caixa: 0,
+        estoque: [],
+        capacidadeEstoque: 10,
+        funcionarios: [],
+        convitesPendentes: [],
+        historico: [],
+        ativa: true
+    };
+
+    empresas[empresa.id] = empresa;
+    return empresa;
+}
 
 const botsCache = {};
 function gerarBotsInfinitos(cpuNivel = 1) {
@@ -701,7 +857,7 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('comando', (raw) => {
+    socket.on('comando', async (raw) => {
         const partes = raw.trim().split(' ');
         const acao = partes[0].toLowerCase();
         const nick = online[socket.id];
@@ -1485,8 +1641,197 @@ io.on('connection', (socket) => {
             item.vendedor = p.nome; item.preco = preco;
             mercadoDark.push(item); salvarBanco();
             io.emit('msg', { texto: `[MERCADO DARK] ${p.nome} vende #${item.id} ${item.nome} (${item.vitima}) por ${preco} GC -> comprar_dados ${item.id}`, cor: '#ff55ff' });
+        } else if (acao === 'criar_ghost_market') {
+            if (p.nome !== 'dom' || p.id !== 1) {
+                return socket.emit('msg', {
+                    texto: '[ACESSO NEGADO] Apenas o proprietario pode cadastrar a GHOST MARKET.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            if (empresas["ghost-market"]) {
+                return socket.emit('msg', {
+                    texto: 'GHOST MARKET ja cadastrada.',
+                    cor: '#ffe033'
+                });
+            }
+
+            const empresa = criarGhostMarket();
+            salvarBanco();
+
+            socket.emit('msg', {
+                texto: `[EMPRESA CRIADA] ${empresa.nome} | Proprietario: ${empresa.proprietario} | Estoque: ${empresa.capacidadeEstoque} espacos`,
+                cor: '#1aff5c'
+            });
+        } else if (acao === 'consultar_estoque_empresa') {
+            const empresa = empresas["ghost-market"];
+
+            if (!empresa || empresa.proprietario !== p.nome) {
+                return socket.emit('msg', {
+                    texto: '[ACESSO NEGADO] Estoque indisponivel.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            const nivelAtual = empresa.nivelEstoque || 1;
+            const proximo = NIVEIS_ESTOQUE_EMPRESA.find(
+                n => n.nivel === nivelAtual + 1
+            );
+
+            socket.emit('estoque_empresa', {
+                id: empresa.id,
+                nivel: nivelAtual,
+                usados: Array.isArray(empresa.estoque) ? empresa.estoque.length : 0,
+                capacidade: empresa.capacidadeEstoque,
+                proximoNivel: proximo ? proximo.nivel : null,
+                proximaCapacidade: proximo ? proximo.capacidade : null,
+                custo: proximo ? proximo.custo : null
+            });
+        } else if (acao === 'expandir_estoque_empresa') {
+            return socket.emit('msg', {
+                texto: '[GHOST MARKET] Expansoes temporariamente indisponiveis durante os testes de seguranca.',
+                cor: '#ffe033'
+            });
+            const empresa = empresas["ghost-market"];
+
+            if (comprasEstoqueEmAndamento.has("ghost-market")) {
+                return socket.emit('msg', {
+                    texto: 'Uma expansao ja esta sendo processada. Aguarde.',
+                    cor: '#ffe033'
+                });
+            }
+
+            if (!empresa || empresa.proprietario !== p.nome) {
+                return socket.emit('msg', {
+                    texto: '[ACESSO NEGADO] Empresa nao encontrada ou sem permissao.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            const nivelAtual = empresa.nivelEstoque || 1;
+            const proximo = NIVEIS_ESTOQUE_EMPRESA.find(n => n.nivel === nivelAtual + 1);
+
+            if (!proximo) {
+                return socket.emit('msg', {
+                    texto: 'Estoque ja esta no nivel maximo.',
+                    cor: '#ffe033'
+                });
+            }
+
+            if ((p.dinheiro || 0) < proximo.custo) {
+                return socket.emit('msg', {
+                    texto: `Saldo insuficiente. Expansao custa ${proximo.custo} GC.`,
+                    cor: '#ff3b5c'
+                });
+            }
+
+            comprasEstoqueEmAndamento.add("ghost-market");
+            try {
+            p.dinheiro -= proximo.custo;
+            empresa.nivelEstoque = proximo.nivel;
+            empresa.capacidadeEstoque = proximo.capacidade;
+
+            if (!Array.isArray(empresa.historico)) empresa.historico = [];
+            empresa.historico.unshift({
+                tipo: 'EXPANSAO_ESTOQUE',
+                nivel: proximo.nivel,
+                custo: proximo.custo,
+                data: Date.now()
+            });
+
+            salvarBanco();
+            atualizarHud(socket);
+
+            socket.emit('msg', {
+                texto: `[GHOST MARKET] Estoque expandido para ${proximo.capacidade} produtos! Custo: ${proximo.custo} GC.`,
+                cor: '#1aff5c'
+            });
+            } finally {
+                comprasEstoqueEmAndamento.delete("ghost-market");
+            }
+        } else if (acao === 'gerenciar_empresa') {
+            const empresa = empresas["ghost-market"];
+
+            if (!empresa) {
+                return socket.emit('msg', {
+                    texto: 'Empresa nao cadastrada.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            if (empresa.proprietario !== p.nome) {
+                return socket.emit('msg', {
+                    texto: '[ACESSO NEGADO] Gerenciamento exclusivo do proprietario.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            socket.emit('msg', {
+                texto: `--- GERENCIAR ${empresa.nome} ---`,
+                cor: '#ffe033'
+            });
+
+            socket.emit('msg', {
+                texto: `Estoque: ${empresa.estoque.length}/${empresa.capacidadeEstoque} | Caixa: ${empresa.caixa} GC | Funcionarios: ${empresa.funcionarios.length}`,
+                cor: '#29f6ff'
+            });
+
+            socket.emit('msg', {
+                texto: 'Opcoes futuras: estoque | produtos | funcionarios | financeiro | melhorias',
+                cor: '#1aff5c'
+            });
+        } else if (acao === 'minha_empresa') {
+            const empresa = empresas["ghost-market"];
+
+            if (!empresa) {
+                return socket.emit('msg', {
+                    texto: 'GHOST MARKET ainda nao cadastrada.',
+                    cor: '#ffe033'
+                });
+            }
+
+            if (empresa.proprietario !== p.nome) {
+                return socket.emit('msg', {
+                    texto: 'Voce nao e proprietario desta empresa.',
+                    cor: '#ff3b5c'
+                });
+            }
+
+            socket.emit('msg', {
+                texto: `[GHOST MARKET] Empresa: ${empresa.nome} | Estoque: ${empresa.estoque.length}/${empresa.capacidadeEstoque} | Caixa: ${empresa.caixa} GC | Gerenciar: em desenvolvimento`,
+                cor: '#ffe033'
+            });
+        } else if (acao === 'listar_empresas') {
+            const lista = Object.values(empresas)
+                .filter(e => e && e.ativa)
+                .map(e => ({
+                    id: e.id,
+                    nome: e.nome,
+                    proprietario: e.proprietario,
+                    nivel: e.nivel,
+                    produtos: Array.isArray(e.estoque) ? e.estoque.length : 0
+                }));
+
+            socket.emit('mercado_empresas', lista);
         } else if (acao === 'mercado') {
-            if (!mercadoDark.length) return socket.emit('msg', { texto: 'Mercado vazio no momento.', cor: '#888' });
+            socket.emit('msg', {
+                texto: '--- MERCADO DARK | EMPRESAS ---',
+                cor: '#ffe033'
+            });
+
+            Object.values(empresas).forEach(e => {
+                if (e.ativa) {
+                    socket.emit('msg', {
+                        texto: `[EMPRESA] ${e.nome} | Proprietario: ${e.proprietario} | Estoque: ${e.estoque.length}/${e.capacidadeEstoque}`,
+                        cor: '#29f6ff'
+                    });
+                }
+            });
+
+            if (!mercadoDark.length) return socket.emit('msg', {
+                texto: 'Nenhum produto anunciado no momento.',
+                cor: '#888'
+            });
             socket.emit('msg', { texto: '--- MERCADO DARK (Toque para comprar) ---', cor: '#ff55ff' });
             mercadoDark.forEach(m => socket.emit('msg', `#${m.id} ${m.nome} (${m.vitima}) | ${m.preco} GC | Vendedor: ${m.vendedor} -> comprar_dados ${m.id}`));
         }
@@ -1839,6 +2184,23 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-carregarBanco().then(() => {
-    server.listen(PORT, () => console.log(`Servidor GHOST Cloud rodando na porta ${PORT}`));
-});
+
+async function iniciarServidor() {
+    try {
+        await mongoose.connect(MONGO_URI, {
+            serverSelectionTimeoutMS: 10000
+        });
+        console.log("MongoDB Atlas conectado!");
+
+        await carregarBanco();
+
+        server.listen(PORT, () => {
+            console.log(`Servidor GHOST Cloud rodando na porta ${PORT}`);
+        });
+    } catch (erro) {
+        console.error("Falha na inicializacao do GHOST Network:", erro);
+        process.exit(1);
+    }
+}
+
+iniciarServidor();
