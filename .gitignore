@@ -5,3 +5,7 @@ node_modules
 *.keystore
 keystore.properties
 android/local.properties
+
+# Python - arquivos temporarios
+__pycache__/
+*.pyc

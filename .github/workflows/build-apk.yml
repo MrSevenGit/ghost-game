@@ -59,9 +59,81 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+
+      - name: Validar versao oficial para manifesto
+        if: startsWith(github.ref, 'refs/tags/apk-v')
+        run: |
+          TAG="${GITHUB_REF_NAME#apk-v}"
+          VERSAO=$(grep -m1 'versionName ' android/app/build.gradle | cut -d '"' -f2)
+          CODIGO=$(awk '/versionCode / {print $2; exit}' android/app/build.gradle)
+
+          if [ -z "$VERSAO" ] || [ -z "$CODIGO" ]; then
+            echo "ERRO: versao Android nao encontrada"
+            exit 1
+          fi
+
+          if [ "$TAG" != "$VERSAO" ]; then
+            echo "ERRO: tag e versao Android diferentes"
+            exit 1
+          fi
+
+          echo "VERSAO OFICIAL VALIDADA: $VERSAO"
+          echo "CODIGO: $CODIGO"
+          echo "Manifesto aguardando publicacao controlada"
+
       - name: Publicar APK Oficial
         if: startsWith(github.ref, 'refs/tags/apk-v')
         uses: softprops/action-gh-release@v2
         with:
           files: GHOST-Network.apk
           generate_release_notes: true
+
+      - name: Confirmar publicacao oficial
+        if: startsWith(github.ref, 'refs/tags/apk-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --json assets \
+            --jq '.assets[].name' |
+            grep -Fxq 'GHOST-Network.apk' ||
+            { echo "ERRO: APK oficial nao encontrado"; exit 1; }
+
+          echo "APK OFICIAL CONFIRMADO"
+
+      - name: Preparar manifesto da versao publicada
+        if: startsWith(github.ref, 'refs/tags/apk-v')
+        run: |
+          VERSAO="${GITHUB_REF_NAME#apk-v}"
+          CODIGO=$(awk '/versionCode / {print $2; exit}' android/app/build.gradle)
+          python scripts/atualizar-manifesto-apk.py "$VERSAO" "$CODIGO"
+          python -m json.tool public/ghost-apk-version.json >/dev/null
+          echo "MANIFESTO PREPARADO: $VERSAO"
+
+      - name: Enviar manifesto para main
+        if: startsWith(github.ref, 'refs/tags/apk-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          ARQUIVO="public/ghost-apk-version.json"
+
+          SHA=$(gh api \
+            "repos/$GITHUB_REPOSITORY/contents/$ARQUIVO?ref=main" \
+            --jq '.sha')
+
+          gh api \
+            "repos/$GITHUB_REPOSITORY/contents/$ARQUIVO?ref=main" \
+            --jq '.content' | base64 --decode | \
+            python -c 'import json,sys; remoto=json.load(sys.stdin); novo=json.load(open("public/ghost-apk-version.json")); assert int(novo["versionCode"]) > int(remoto["versionCode"]), "Versao nao superior"; print("VERSAO SUPERIOR CONFIRMADA")'
+
+          CONTEUDO=$(base64 -w 0 "$ARQUIVO")
+
+          gh api --method PUT \
+            "repos/$GITHUB_REPOSITORY/contents/$ARQUIVO" \
+            -f message="Atualiza manifesto APK $GITHUB_REF_NAME" \
+            -f branch="main" \
+            -f sha="$SHA" \
+            -f content="$CONTEUDO"
+
+          echo "MANIFESTO ENVIADO PARA MAIN"
