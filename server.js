@@ -778,7 +778,7 @@ function verificarRastro(p, s) {
     }
 }
 io.on('connection', (socket) => {
-    socket.emit('versao', 'v5.5');
+    socket.emit('versao', 'v5.6');
     socket.emit('msg', { texto: 'Digite: login SeuNome SuaSenha', cor: '#1aff5c' });
 
     
