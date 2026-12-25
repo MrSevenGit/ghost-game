@@ -48,3 +48,11 @@ jobs:
           ./gradlew assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../GHOST-Network.apk
 
+
+      - name: Disponibilizar APK assinado
+        uses: actions/upload-artifact@v4
+        with:
+          name: GHOST-Network-Release
+          path: GHOST-Network.apk
+          if-no-files-found: error
+          retention-days: 30
