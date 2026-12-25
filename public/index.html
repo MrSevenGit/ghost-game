@@ -812,7 +812,25 @@ body.crt-on::after { opacity: 0.22 !important; }
                 localStorage.setItem('gv', v);
 
                 if (origemLocal) {
-                    window.location.replace(servidorOnline + "/?v=" + encodeURIComponent(v));
+                    (async () => {
+                        const destino = new URL(servidorOnline + "/");
+                        destino.searchParams.set("v", v);
+
+                        try {
+                            const cap = window.Capacitor;
+                            if (cap?.isNativePlatform?.() && cap.Plugins?.App?.getInfo) {
+                                const info = await cap.Plugins.App.getInfo();
+                                const build = Number(info.build);
+                                if (Number.isSafeInteger(build) && build > 0) {
+                                    destino.searchParams.set("ghostBuild", String(build));
+                                }
+                            }
+                        } catch (_) {
+                            console.warn("Versao nativa indisponivel");
+                        }
+
+                        window.location.replace(destino.href);
+                    })();
                 }
             }
         });
@@ -2782,4 +2800,5 @@ socket.on("acao_progresso", d => {
 <script src="/fix-bank.js"></script>
 <script src="/painel-dono.js"></script>
 <script src="/temas-vip.js"></script>
+<script src="/ghost-update.js"></script>
 </body></html>
