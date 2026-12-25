@@ -1,1 +1,7 @@
 node_modules
+
+# GHOST Network - arquivos privados de assinatura
+*.jks
+*.keystore
+keystore.properties
+android/local.properties

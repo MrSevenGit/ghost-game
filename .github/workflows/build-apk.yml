@@ -30,17 +30,21 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Compilar APK Android
+      - name: Preparar assinatura permanente
+        env:
+          GHOST_RELEASE_KEYSTORE_B64: ${{ secrets.GHOST_RELEASE_KEYSTORE_B64 }}
+        run: |
+          mkdir -p android/app
+          printf '%s' "$GHOST_RELEASE_KEYSTORE_B64" | base64 --decode > android/app/ghost-release.jks
+          printf 'storeFile=app/ghost-release.jks\nkeyAlias=ghostnetwork\n' > android/keystore.properties
+
+      - name: Compilar APK Android assinado
+        env:
+          GHOST_STORE_PASSWORD: ${{ secrets.GHOST_RELEASE_STORE_PASSWORD }}
+          GHOST_KEY_PASSWORD: ${{ secrets.GHOST_RELEASE_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../GHOST-Network.apk
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../GHOST-Network.apk
 
-      - name: Publicar APK Automatico no Site de Download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: GHOST Network APK Oficial
-          files: GHOST-Network.apk
-          

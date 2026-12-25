@@ -7,6 +7,20 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def ghostReleaseSigning = new Properties()
+def ghostSigningFile = rootProject.file("keystore.properties")
+if (ghostSigningFile.exists()) {
+    ghostSigningFile.withInputStream {
+        ghostReleaseSigning.load(it)
+    }
+}
+
+def ghostStorePassword = System.getenv("GHOST_STORE_PASSWORD")
+def ghostKeyPassword = System.getenv("GHOST_KEY_PASSWORD")
+def ghostSigningEnabled = ghostSigningFile.exists() &&
+    ghostStorePassword &&
+    ghostKeyPassword
+
 android {
     namespace = "com.ghostnetwork.game"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +36,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (ghostSigningEnabled) {
+            ghostRelease {
+                storeFile rootProject.file(ghostReleaseSigning.getProperty("storeFile"))
+                storePassword ghostStorePassword
+                keyAlias ghostReleaseSigning.getProperty("keyAlias")
+                keyPassword ghostKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ghostSigningEnabled) {
+                signingConfig signingConfigs.ghostRelease
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
