@@ -33,6 +33,12 @@ const duelosPvp = {};
 function finalizarDueloPvp(dueloId) {
     const d = duelosPvp[dueloId];
     if (!d || d.finalizado) return;
+
+    if (modoManutencao) {
+        clearTimeout(d.timer);
+        delete duelosPvp[dueloId];
+        return;
+    }
     d.finalizado = true;
     clearTimeout(d.timer);
     delete duelosPvp[dueloId];
@@ -64,7 +70,7 @@ function finalizarDueloPvp(dueloId) {
         const multOc = (atk.overclockAte && atk.overclockAte > Date.now()) ? 2 : 1;
         const multVip = (atk.vipAte && atk.vipAte > Date.now()) ? 1.25 : 1;
         let ganho = Math.floor(bot.recompensa * getBonusClan(atk) * bonusRam * multOc * multVip * multCrit * multDef);
-        const xpGanho = Math.floor(bot.xp * (1 + ((atk.monitor || 0) * 0.15)) * multCrit);
+        const xpGanho = Math.floor(bot.xp * multCrit);
         atk.xp = (atk.xp || 0) + xpGanho;
         if (d.contraAtaqueDisparado && !d.defBloqueou) {
             atk.rastreamento = Math.min(100, (atk.rastreamento || 0) + 25);
@@ -466,7 +472,7 @@ const EstadoSchema = new mongoose.Schema({
 const Estado = mongoose.model('Estado', EstadoSchema);
 
 const CUSTO_CRIAR_CLAN = 50000;
-let modoManutencao = false;
+let modoManutencao = true;
 let bancoDados = {};
 let clans = {};
 let empresas = {};
@@ -786,6 +792,13 @@ io.on('connection', (socket) => {
         const nick = online[socket.id];
         const p = nick ? bancoDados[nick] : null;
         if (!p || !alvoIp) return;
+
+        if (modoManutencao && !(p.id === 1 && p.nome.toLowerCase() === 'dom')) {
+            return socket.emit("msg", {
+                texto: "[MANUTENCAO] Invasoes temporariamente bloqueadas.",
+                cor: "#ffe033"
+            });
+        }
         const alvo = Object.values(bancoDados).find(u => u.ip === alvoIp || u.nome.toLowerCase() === alvoIp.toLowerCase());
         if (!alvo || alvo.nome === p.nome) return socket.emit("msg", { texto: "Alvo inválido para invasão PvP.", cor: "#ff3b5c" });
         if (p.clan && p.clan === alvo.clan) return socket.emit("msg", { texto: "Não é permitido atacar membros do mesmo clã!", cor: "#ffe033" });
@@ -918,6 +931,13 @@ io.on('connection', (socket) => {
 
         if (!nick) return socket.emit('msg', { texto: 'Use: login SeuNome SuaSenha', cor: '#ff3b5c' });
         const p = bancoDados[nick];
+
+        if (modoManutencao && !(p && p.id === 1 && p.nome.toLowerCase() === 'dom')) {
+            return socket.emit('msg', {
+                texto: '[MANUTENCAO] Servidor temporariamente fechado para atualizacoes.',
+                cor: '#ffe033'
+            });
+        }
 
         if (acao === 'top') {
             const lista = Object.values(bancoDados)
@@ -1893,6 +1913,19 @@ io.on('connection', (socket) => {
             socket.emit('msg', { texto: `[ADMIN] Pacote ${cod.toUpperCase()} entregue para ${alvo.nome}!`, cor: '#1aff5c' });
         } else if (acao === 'tema') {
             const t = (partes[1] || "matrix").toLowerCase();
+            const temasValidos = new Set([
+                "matrix", "quantum", "synthwave", "gold",
+                "blood", "toxic", "eclipse",
+                "inferno", "phantom", "zero",
+                "nebula", "storm", "reaper",
+                "cyber"
+            ]);
+            if (!temasValidos.has(t)) {
+                return socket.emit('msg', {
+                    texto: '[GHOST PRIME] Tema inexistente.',
+                    cor: '#ff3b5c'
+                });
+            }
             const permitidos = p.temas || ["matrix"];
             const isVip = p.vipAte && p.vipAte > Date.now();
             if (!isVip && !permitidos.includes(t)) return socket.emit('msg', { texto: 'Tema exclusivo GHOST PRIME! Assine na 💎 Loja VIP.', cor: '#ffe033' });
@@ -1953,7 +1986,20 @@ io.on('connection', (socket) => {
             socket.emit('msg', { texto: '=== UTILITÁRIOS TÁTICOS ===', cor: '#e099ff' });
             socket.emit('msg', `Escudo Fantasma 30min (350 GC) [BUY:escudo] | Proxy Tor (120 GC) [BUY:proxy]`);
         } else if (acao === 'comprar') {
+            return socket.emit('msg', {
+                texto: '[LOJA TECH 2.0] Compras temporariamente indisponiveis durante a reformulacao.',
+                cor: '#ffe033'
+            });
+
             const item = (partes[1] || '').toLowerCase();
+
+            if (item === 'monitor') {
+                return socket.emit('msg', {
+                    texto: '[LOJA TECH] Monitor Ultrawide indisponivel. Bonus de XP removido para equilibrar o jogo.',
+                    cor: '#ffe033'
+                });
+            }
+
             const precos = {
                 cpu: p.cpu * 220,
                 firewall: p.firewall * 220,

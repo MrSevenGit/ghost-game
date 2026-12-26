@@ -1,0 +1,421 @@
+/*
+ GHOST NETWORK
+ GHOST PRIME EXPERIENCE
+ Estrutura visual premium
+*/
+
+/* Transicoes suaves */
+body[class*="tema-"] .hud,
+body[class*="tema-"] .box-term,
+body[class*="tema-"] .modal-box,
+body[class*="tema-"] .btn-cmd,
+body[class*="tema-"] .key {
+  transition:
+    background-color .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    box-shadow .25s ease;
+}
+
+/* Paineis premium */
+body[class*="tema-"] .hud,
+body[class*="tema-"] .box-term,
+body[class*="tema-"] .modal-box {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Botoes premium */
+body[class*="tema-"] .btn-cmd,
+body[class*="tema-"] .key {
+  transition:
+    transform .15s ease,
+    box-shadow .25s ease;
+}
+
+/* Feedback ao tocar */
+body[class*="tema-"] .btn-cmd:active,
+body[class*="tema-"] .key:active {
+  transform: scale(.97);
+}
+
+/* Respeitar preferencias de movimento */
+@media (prefers-reduced-motion: reduce) {
+  body[class*="tema-"] *,
+  body[class*="tema-"] *::before,
+  body[class*="tema-"] *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* GHOST PRIME - TEMAS PREMIUM V1 */
+
+body.tema-quantum {
+  --prime-cor: #00f0ff;
+  --prime-brilho: rgba(0,240,255,.35);
+  --prime-fundo: #041824;
+}
+
+body.tema-synthwave {
+  --prime-cor: #ff2a85;
+  --prime-brilho: rgba(255,42,133,.35);
+  --prime-fundo: #190726;
+}
+
+body.tema-gold {
+  --prime-cor: #ffd700;
+  --prime-brilho: rgba(255,215,0,.35);
+  --prime-fundo: #1a1303;
+}
+
+body.tema-blood {
+  --prime-cor: #ff2a4b;
+  --prime-brilho: rgba(255,42,75,.35);
+  --prime-fundo: #1f0409;
+}
+
+body.tema-toxic {
+  --prime-cor: #a3ff12;
+  --prime-brilho: rgba(163,255,18,.35);
+  --prime-fundo: #101c04;
+}
+
+body.tema-eclipse {
+  --prime-cor: #cbd5e1;
+  --prime-brilho: rgba(203,213,225,.30);
+  --prime-fundo: #0f131f;
+}
+
+/* Paineis com profundidade */
+body[class*="tema-"] .hud,
+body[class*="tema-"] .box-term,
+body[class*="tema-"] .modal-box {
+  border: 1px solid var(--prime-cor);
+  background-image:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.055),
+      transparent 45%,
+      rgba(0,0,0,.18)
+    );
+  box-shadow:
+    0 0 16px var(--prime-brilho),
+    inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* Botoes com iluminacao */
+body[class*="tema-"] .btn-cmd,
+body[class*="tema-"] .key {
+  border: 1px solid var(--prime-cor);
+  box-shadow:
+    inset 0 0 8px var(--prime-brilho),
+    0 0 8px rgba(0,0,0,.4);
+}
+
+/* Interacao premium */
+@media (hover: hover) {
+  body[class*="tema-"] .btn-cmd:hover,
+  body[class*="tema-"] .key:hover {
+    box-shadow:
+      0 0 18px var(--prime-brilho),
+      inset 0 0 12px var(--prime-brilho);
+  }
+}
+
+/* Ajustes para celulares */
+@media (max-width: 600px) {
+  body[class*="tema-"] .hud,
+  body[class*="tema-"] .box-term,
+  body[class*="tema-"] .modal-box {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+}
+
+/* GHOST PRIME - NOVOS TEMAS V1 */
+
+/* INFERNO GHOST */
+body.tema-inferno {
+  --prime-cor: #ff4d00;
+  --prime-brilho: rgba(255,77,0,.38);
+  --prime-fundo: #200600;
+  background: radial-gradient(circle at 50% 0%, #5c1600, #090201 75%) !important;
+  color: #ffe0cc !important;
+}
+
+/* PHANTOM ROYAL */
+body.tema-phantom {
+  --prime-cor: #b86cff;
+  --prime-brilho: rgba(184,108,255,.38);
+  --prime-fundo: #180826;
+  background: radial-gradient(circle at 50% 0%, #3b1459, #07030c 75%) !important;
+  color: #f2dcff !important;
+}
+
+/* ZERO ABSOLUTO */
+body.tema-zero {
+  --prime-cor: #55e7ff;
+  --prime-brilho: rgba(85,231,255,.35);
+  --prime-fundo: #031a29;
+  background: radial-gradient(circle at 50% 0%, #12435c, #02070d 75%) !important;
+  color: #d8faff !important;
+}
+
+/* NEBULA X */
+body.tema-nebula {
+  --prime-cor: #a855f7;
+  --prime-brilho: rgba(168,85,247,.38);
+  --prime-fundo: #170827;
+  background: radial-gradient(circle at 50% 0%, #39205e, #05030b 75%) !important;
+  color: #eedcff !important;
+}
+
+/* CYBER STORM */
+body.tema-storm {
+  --prime-cor: #3b82f6;
+  --prime-brilho: rgba(59,130,246,.4);
+  --prime-fundo: #06152b;
+  background: radial-gradient(circle at 50% 0%, #123c75, #02050d 75%) !important;
+  color: #dbeafe !important;
+}
+
+/* DARK REAPER */
+body.tema-reaper {
+  --prime-cor: #a8b2c1;
+  --prime-brilho: rgba(168,178,193,.3);
+  --prime-fundo: #101318;
+  background: radial-gradient(circle at 50% 0%, #29313b, #030405 75%) !important;
+  color: #e5e7eb !important;
+}
+
+/* COMPONENTES PREMIUM */
+:is(
+  body.tema-inferno,
+  body.tema-phantom,
+  body.tema-zero,
+  body.tema-nebula,
+  body.tema-storm,
+  body.tema-reaper
+) :is(.hud, .box-term, .modal-box) {
+  background-color: var(--prime-fundo) !important;
+  border-color: var(--prime-cor) !important;
+  box-shadow:
+    0 0 18px var(--prime-brilho),
+    inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+/* BOTOES PREMIUM */
+:is(
+  body.tema-inferno,
+  body.tema-phantom,
+  body.tema-zero,
+  body.tema-nebula,
+  body.tema-storm,
+  body.tema-reaper
+) :is(.btn-cmd, .key) {
+  background: var(--prime-fundo) !important;
+  color: var(--prime-cor) !important;
+  border-color: var(--prime-cor) !important;
+}
+
+/* GHOST PRIME - ANIMACOES V1 */
+
+@keyframes ghostPrimePulse {
+  0%, 100% {
+    box-shadow:
+      0 0 12px var(--prime-brilho),
+      inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  50% {
+    box-shadow:
+      0 0 22px var(--prime-brilho),
+      inset 0 1px 0 rgba(255,255,255,.12);
+  }
+}
+
+@keyframes ghostPrimeGlow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.12);
+  }
+}
+
+/* Animacao de paineis */
+body[class*="tema-"] .hud,
+body[class*="tema-"] .box-term,
+body[class*="tema-"] .modal-box {
+  animation: ghostPrimePulse 5s ease-in-out infinite;
+}
+
+/* Brilho de botoes */
+body[class*="tema-"] .btn-cmd:active,
+body[class*="tema-"] .key:active {
+  animation: ghostPrimeGlow .35s ease-in-out;
+}
+
+/* Economia de recursos */
+@media (max-width: 600px) {
+  body[class*="tema-"] .hud,
+  body[class*="tema-"] .box-term,
+  body[class*="tema-"] .modal-box {
+    animation-duration: 8s;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  body[class*="tema-"] .hud,
+  body[class*="tema-"] .box-term,
+  body[class*="tema-"] .modal-box,
+  body[class*="tema-"] .btn-cmd,
+  body[class*="tema-"] .key {
+    animation: none !important;
+  }
+}
+
+/* GHOST PRIME - TERMINAL WATERMARK V1 */
+
+/* Terminal preparado para decoracao */
+#log {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Camada decorativa */
+#log::before {
+  content: "";
+  position: absolute;
+  display: block;
+  right: 8px;
+  bottom: 8px;
+  width: 42%;
+  height: 180px;
+  pointer-events: none;
+  opacity: .08;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  z-index: -1;
+}
+
+/* Mensagens permanecem legiveis */
+#log .log-line,
+#log .log-banner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ajuste para Android */
+@media (max-width: 600px) {
+  #log::before {
+    width: 38%;
+    height: 135px;
+    opacity: .07;
+  }
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  #log::before {
+    animation: none !important;
+  }
+}
+
+/* GHOST PRIME - ANONYMOUS MATRIX V1 */
+
+/* Marca d'agua exclusiva do tema Matrix */
+body:not([class*="tema-"]) #log::before {
+  background-image: url("/ghost-prime-art/ghost-anonymous.png");
+  opacity: .08;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Android */
+@media (max-width: 600px) {
+  body:not([class*="tema-"]) #log::before {
+    opacity: .07;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  body:not([class*="tema-"]) #log::before {
+    animation: none !important;
+  }
+}
+
+/* GHOST PRIME - QUANTUM WATERMARK V1 */
+
+/* Cubo holografico exclusivo do Quantum Zero-Day */
+body.tema-quantum #log::before {
+  background-image: url("/ghost-prime-art/ghost-quantum.png");
+  opacity: .08;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Android */
+@media (max-width: 600px) {
+  body.tema-quantum #log::before {
+    opacity: .11;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  body.tema-quantum #log::before {
+    animation: none !important;
+  }
+}
+
+/* GHOST PRIME - TOKYO WATERMARK V1 */
+
+/* Cidade cyberpunk exclusiva do Tokyo Synthwave 2099 */
+body.tema-synthwave #log::before {
+  background-image: url("/ghost-prime-art/ghost-tokyo.png");
+  opacity: .09;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Android */
+@media (max-width: 600px) {
+  body.tema-synthwave #log::before {
+    opacity: .10;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  body.tema-synthwave #log::before {
+    animation: none !important;
+  }
+}
+
+/* GHOST PRIME - GOLD WATERMARK V1 */
+
+/* Leao coroado exclusivo do Imperial Sovereign Gold */
+body.tema-gold #log::before {
+  background-image: url("/ghost-prime-art/ghost-gold.png");
+  opacity: .08;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Android */
+@media (max-width: 600px) {
+  body.tema-gold #log::before {
+    opacity: .09;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  body.tema-gold #log::before {
+    animation: none !important;
+  }
+}

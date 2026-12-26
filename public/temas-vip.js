@@ -94,11 +94,17 @@
     { id: "gold", nome: "Imperial Sovereign Gold", desc: "Ouro líquido de elite sobre obsidiana.", cores: ["#ffd700", "#332404", "#1a1303"], vip: true },
     { id: "blood", nome: "Crimson Demon Core", desc: "Alerta nuclear vermelho carmesim.", cores: ["#ff2a4b", "#3b050e", "#1f0409"], vip: true },
     { id: "toxic", nome: "Toxic Biohazard", desc: "Verde radioativo ácido e contenção.", cores: ["#a3ff12", "#1c3305", "#101c04"], vip: true },
+    { id: "inferno", nome: "Inferno Ghost", desc: "Energia incandescente e vermelho infernal.", cores: ["#ff4d00", "#5c1600", "#200600"], vip: true },
+    { id: "phantom", nome: "Phantom Royal", desc: "Roxo imperial e elegancia fantasma.", cores: ["#b86cff", "#3b1459", "#180826"], vip: true },
+    { id: "zero", nome: "Zero Absoluto", desc: "Gelo digital e ciano glacial.", cores: ["#55e7ff", "#12435c", "#031a29"], vip: true },
+    { id: "nebula", nome: "Nebula X", desc: "Energia cosmica e violeta profundo.", cores: ["#a855f7", "#39205e", "#170827"], vip: true },
+    { id: "storm", nome: "Cyber Storm", desc: "Tempestade eletrica azul.", cores: ["#3b82f6", "#123c75", "#06152b"], vip: true },
+    { id: "reaper", nome: "Dark Reaper", desc: "Sombras metalicas e prata espectral.", cores: ["#a8b2c1", "#29313b", "#101318"], vip: true },
     { id: "eclipse", nome: "Abyssal Eclipse", desc: "Prata lunar e índigo fantasma.", cores: ["#e2e8f0", "#1e2438", "#0f131f"], vip: true }
   ];
 
   window.aplicarClasseTema = function(t) {
-    document.body.classList.remove("tema-quantum", "tema-synthwave", "tema-gold", "tema-blood", "tema-cyber", "tema-toxic", "tema-eclipse");
+    document.body.classList.remove("tema-quantum", "tema-synthwave", "tema-gold", "tema-blood", "tema-cyber", "tema-toxic", "tema-eclipse", "tema-inferno", "tema-phantom", "tema-zero", "tema-nebula", "tema-storm", "tema-reaper");
     if (t && t !== "matrix") document.body.classList.add("tema-" + t);
     localStorage.setItem("ghost_tema_local", t || "matrix");
   };
@@ -115,7 +121,7 @@
 
       vc.innerHTML = `
         <div style="background:linear-gradient(90deg,rgba(255,215,0,0.12),rgba(0,240,255,0.12));border:1px solid #ffd700;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:#fff3c4;">
-          👑 Assinantes <b>GHOST PRIME</b> desbloqueiam todos os <b>6 Temas Exclusivos</b> com efeitos completos na interface!
+          👑 Assinantes <b>GHOST PRIME</b> desbloqueiam todos os <b>12 Temas Exclusivos</b> com efeitos completos na interface!
         </div>
       ` + TODOS_TEMAS.map(tm => {
         const ativo = atual === tm.id;
