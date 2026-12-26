@@ -419,3 +419,130 @@ body.tema-gold #log::before {
     animation: none !important;
   }
 }
+
+
+/* GHOST PRIME - WATERMARK FIXA V2 */
+
+/* Desativa camada que acompanha a rolagem */
+#log::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Fundo fixo em relacao a area visivel do terminal */
+#log {
+  background-repeat: no-repeat !important;
+  background-position: right 8px bottom 8px !important;
+  background-size: 38% auto !important;
+  background-attachment: local;
+}
+
+/* Imagens exclusivas por tema */
+body:not([class*="tema-"]) #log {
+  background-image:
+    linear-gradient(rgba(6,10,14,.93),rgba(6,10,14,.93)),
+    url("/ghost-prime-art/ghost-anonymous.png") !important;
+}
+
+body.tema-quantum #log {
+  background-image:
+    linear-gradient(rgba(6,10,14,.89),rgba(6,10,14,.89)),
+    url("/ghost-prime-art/ghost-quantum.png") !important;
+}
+
+body.tema-synthwave #log {
+  background-image:
+    linear-gradient(rgba(6,10,14,.90),rgba(6,10,14,.90)),
+    url("/ghost-prime-art/ghost-tokyo.png") !important;
+}
+
+body.tema-gold #log {
+  background-image:
+    linear-gradient(rgba(6,10,14,.91),rgba(6,10,14,.91)),
+    url("/ghost-prime-art/ghost-gold.png") !important;
+}
+
+/* Temas sem imagem nao herdam artes anteriores */
+body[class*="tema-"]:not(.tema-quantum):not(.tema-synthwave):not(.tema-gold) #log {
+  background-image: none !important;
+}
+
+/* GHOST PRIME - WATERMARK FRAME V3 */
+
+/* Container externo fixo no layout */
+#ghost-log-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  isolation: isolate;
+}
+
+/* Terminal continua rolando normalmente */
+#ghost-log-frame #log {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background-image: none !important;
+  background-color: #060a0e !important;
+  z-index: 1;
+}
+
+/* Marca d'agua independente da rolagem */
+#ghost-log-watermark {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 38%;
+  height: 135px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: .08;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Artes por tema */
+body:not([class*="tema-"]) #ghost-log-watermark {
+  background-image: url("/ghost-prime-art/ghost-anonymous.png");
+  opacity: .07;
+}
+
+body.tema-quantum #ghost-log-watermark {
+  background-image: url("/ghost-prime-art/ghost-quantum.png");
+  opacity: .11;
+}
+
+body.tema-synthwave #ghost-log-watermark {
+  background-image: url("/ghost-prime-art/ghost-tokyo.png");
+  opacity: .10;
+}
+
+body.tema-gold #ghost-log-watermark {
+  background-image: url("/ghost-prime-art/ghost-gold.png");
+  opacity: .09;
+}
+
+/* Temas sem arte */
+body[class*="tema-"]:not(.tema-quantum):not(.tema-synthwave):not(.tema-gold) #ghost-log-watermark {
+  background-image: none;
+}
+
+/* Ajustes para telas maiores */
+@media (min-width: 820px) {
+  #ghost-log-watermark {
+    width: 28%;
+    height: 200px;
+  }
+}
+
+/* Acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+  #ghost-log-watermark {
+    animation: none !important;
+  }
+}

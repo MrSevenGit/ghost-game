@@ -109,8 +109,8 @@
     localStorage.setItem("ghost_tema_local", t || "matrix");
   };
 
-  const _origAbrirVip = window.abrirVip;
-  window.abrirVip = function(aba = "vip") {
+  const _origAbrirVip = window.abrirLojaVip;
+  window.abrirLojaVip = function(aba = "prime") {
     if (typeof _origAbrirVip === "function") _origAbrirVip(aba);
     if (aba === "temas") {
       const vc = document.getElementById("vip-conteudo");
